@@ -1,29 +1,29 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #090a0d;
-  --bg-surface: #12141a;
-  --bg-elevated: #181b22;
-  --ink-primary: #f8fafc;
-  --ink-secondary: #cbd5e1;
-  --ink-muted: #94a3b8;
+  --bg-canvas: #f8f9fb;
+  --bg-surface: #ffffff;
+  --bg-muted: #f1f5f9;
+  --ink-primary: #111318;
+  --ink-secondary: #334155;
+  --ink-muted: #64748b;
   --accent-blaze: #ff4d1c;
   --accent-blaze-hover: #e53e10;
-  --accent-emerald: #10b981;
-  --border-subtle: rgba(255, 255, 255, 0.1);
+  --accent-emerald: #059669;
+  --border-subtle: #e5e7eb;
 }
 
 @theme inline {
   --color-canvas: var(--bg-canvas);
   --color-surface: var(--bg-surface);
-  --color-elevated: var(--bg-elevated);
+  --color-muted: var(--bg-muted);
   --color-ink: var(--ink-primary);
   --color-ink-secondary: var(--ink-secondary);
   --color-ink-muted: var(--ink-muted);
   --color-blaze: var(--accent-blaze);
   --color-emerald-accent: var(--accent-emerald);
-  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
-  --font-display: var(--font-space-grotesk), var(--font-inter), system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-jakarta), system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
@@ -45,22 +45,23 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Smooth GPU-accelerated horizontal runway glide */
-.runway-card {
+/* Smooth GPU-accelerated spatial map transitions */
+.map-node {
   transition:
-    transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 380ms cubic-bezier(0.22, 1, 0.36, 1),
-    filter 380ms ease;
-  will-change: transform, opacity;
+    left 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    top 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 320ms ease;
+  will-change: left, top, transform, opacity;
 }
 
-/* Dark matte IDR budget range slider */
+/* Light-surface slider (used in /katalog sidebar) */
 input[type="range"].budget-slider {
   -webkit-appearance: none;
   appearance: none;
   height: 5px;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.14);
+  background: #e2e8f0;
   outline: none;
   cursor: pointer;
 }
@@ -68,36 +69,69 @@ input[type="range"].budget-slider {
 input[type="range"].budget-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   border-radius: 9999px;
-  background: #f8fafc;
-  border: 3px solid #12141a;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+  background: #111318;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
   transition: transform 150ms ease, background-color 150ms ease;
 }
 
 input[type="range"].budget-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.12);
+  transform: scale(1.1);
   background: #ff4d1c;
 }
 
 input[type="range"].budget-slider::-moz-range-thumb {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   border-radius: 9999px;
-  background: #f8fafc;
-  border: 3px solid #12141a;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+  background: #111318;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
   transition: transform 150ms ease, background-color 150ms ease;
 }
 
-input[type="range"].budget-slider::-moz-range-thumb:hover {
+/* Dark-surface slider (used inside the floating dark bottom command bar) */
+input[type="range"].budget-slider-dark {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.16);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].budget-slider-dark::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 3px solid #111318;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+
+input[type="range"].budget-slider-dark::-webkit-slider-thumb:hover {
   transform: scale(1.12);
   background: #ff4d1c;
 }
 
-/* Subtle dark scrollbar */
+input[type="range"].budget-slider-dark::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 3px solid #111318;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+
+/* Subtle light scrollbar */
 .subtle-scroll::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -108,12 +142,12 @@ input[type="range"].budget-slider::-moz-range-thumb:hover {
 }
 
 .subtle-scroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.16);
+  background: #cbd5e1;
   border-radius: 9999px;
 }
 
 .subtle-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.28);
+  background: #94a3b8;
 }
 
 @keyframes modalFadeUp {
@@ -129,10 +163,4 @@ input[type="range"].budget-slider::-moz-range-thumb:hover {
 
 .animate-modal-in {
   animation: modalFadeUp 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-/* Dark select option legibility */
-select option {
-  background-color: #12141a;
-  color: #f8fafc;
 }

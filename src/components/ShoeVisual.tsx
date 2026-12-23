@@ -45,7 +45,7 @@ export function ShoeVisual({
           src={`${basePath}/images/shoes/${shoe.slug}.webp`}
           alt={`${shoe.brand} ${shoe.name}`}
           loading={priority ? 'eager' : 'lazy'}
-          className="h-full w-full object-contain drop-shadow-[0_22px_32px_rgba(0,0,0,0.55)]"
+          className="h-full w-full object-contain drop-shadow-[0_12px_20px_rgba(15,23,42,0.18)]"
         />
       </div>
     );
@@ -60,14 +60,14 @@ export function ShoeVisual({
   const isVeryLightUpper = ['#FFFFFF', '#F8FAFC', '#F1F5F9', '#E2E8F0', '#E5E7EB'].includes(
     primary.toUpperCase()
   );
-  const upperBase = isVeryDarkUpper ? '#222630' : isVeryLightUpper ? '#ECEFF4' : primary;
-  const upperShadow = isVeryDarkUpper ? '#12151B' : isVeryLightUpper ? '#C9D0DC' : primary;
-  const midsoleTop = secondary === '#0F172A' ? '#252934' : '#F4F6FA';
-  const midsoleBot = secondary === '#0F172A' ? '#161922' : '#D5DCE6';
-  const outsoleColor = outsole === '#0F172A' ? '#13161D' : outsole;
-  const laceColor = isVeryLightUpper ? '#334155' : 'rgba(248,250,252,0.88)';
-  const plateColor = shoe.plate === 'carbon' ? '#090A0D' : '#64748B';
-  const meshStroke = isVeryLightUpper ? 'rgba(15,23,42,0.1)' : 'rgba(255,255,255,0.14)';
+  const upperBase = isVeryDarkUpper ? '#222630' : isVeryLightUpper ? '#F1F5F9' : primary;
+  const upperShadow = isVeryDarkUpper ? '#12151B' : isVeryLightUpper ? '#CBD5E1' : primary;
+  const midsoleTop = secondary === '#0F172A' ? '#252934' : '#FFFFFF';
+  const midsoleBot = secondary === '#0F172A' ? '#161922' : '#E2E8F0';
+  const outsoleColor = outsole === '#0F172A' ? '#171B24' : outsole;
+  const laceColor = isVeryLightUpper ? '#334155' : 'rgba(248,250,252,0.9)';
+  const plateColor = shoe.plate === 'carbon' ? '#111318' : '#64748B';
+  const meshStroke = isVeryLightUpper ? 'rgba(15,23,42,0.12)' : 'rgba(255,255,255,0.18)';
 
   // Archetype geometry adjustments
   const heelStackBoost =
@@ -97,9 +97,9 @@ export function ShoeVisual({
 
           {/* Studio top-light highlight */}
           <linearGradient id={`spec-${uid}`} x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity={isVeryLightUpper ? '0.55' : '0.28'} />
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity={isVeryLightUpper ? '0.55' : '0.26'} />
             <stop offset="45%" stopColor="#FFFFFF" stopOpacity="0" />
-            <stop offset="100%" stopColor="#000000" stopOpacity="0.2" />
+            <stop offset="100%" stopColor="#0F172A" stopOpacity="0.16" />
           </linearGradient>
 
           {/* Midsole sculpted foam gradient */}
@@ -111,9 +111,9 @@ export function ShoeVisual({
 
           {/* Ambient contact shadow */}
           <radialGradient id={`sh-${uid}`} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="rgba(0,0,0,0.68)" />
-            <stop offset="60%" stopColor="rgba(0,0,0,0.28)" />
-            <stop offset="100%" stopColor="rgba(0,0,0,0)" />
+            <stop offset="0%" stopColor="rgba(15,23,42,0.22)" />
+            <stop offset="65%" stopColor="rgba(15,23,42,0.08)" />
+            <stop offset="100%" stopColor="rgba(15,23,42,0)" />
           </radialGradient>
 
           {/* Accent gloss stripe */}
@@ -125,13 +125,13 @@ export function ShoeVisual({
 
         {/* Ground studio reflection shadow */}
         {showShadow && (
-          <ellipse cx="164" cy="148" rx="126" ry="9" fill={`url(#sh-${uid})`} />
+          <ellipse cx="164" cy="148" rx="126" ry="8.5" fill={`url(#sh-${uid})`} />
         )}
 
         {/* Inner collar recess */}
         <path
           d={`M ${collarX - 6} ${upperTopY + 12} C ${collarX + 18} ${upperTopY + 14}, ${collarX + 52} ${upperTopY + 16}, ${collarX + 78} ${upperTopY - 8} L ${collarX + 68} ${midsoleTopY} L ${collarX - 10} ${midsoleTopY} Z`}
-          fill="#0C0F14"
+          fill="#1E293B"
         />
 
         {/* Main Upper Body */}
@@ -148,8 +148,8 @@ export function ShoeVisual({
             Z
           `}
           fill={`url(#u-${uid})`}
-          stroke="rgba(255,255,255,0.14)"
-          strokeWidth="1"
+          stroke="rgba(15,23,42,0.18)"
+          strokeWidth="1.2"
           strokeLinejoin="round"
         />
 

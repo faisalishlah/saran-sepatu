@@ -8,19 +8,23 @@ import {
   getRecommendedOption,
   matchRunningShoes,
 } from '@/lib/matching/running-matcher';
+import type { MapYAxis } from '@/lib/matching/map-layout';
 import { parseAnswersFromHash, serializeAnswersToHash } from '@/lib/url-state';
 import { trackEvent } from '@/lib/analytics';
-import type { FinderAnswers, FinderStepId, MatchResult } from '@/lib/types';
-import { KineticRunway } from '@/components/KineticRunway';
+import type { FinderAnswers, FinderStepId, MatchResult, RunningShoe } from '@/lib/types';
+import { SpatialValueMap } from '@/components/SpatialValueMap';
 import { KineticQuizBar } from '@/components/KineticQuizBar';
 import { ShoeDetailModal } from '@/components/ShoeDetailModal';
 
 export default function FinderPage() {
   const [answers, setAnswers] = useState<FinderAnswers>({});
   const [stepIndex, setStepIndex] = useState(0);
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [yAxis, setYAxis] = useState<MapYAxis>('weight');
   const [hydrated, setHydrated] = useState(false);
-  const [activeDetail, setActiveDetail] = useState<MatchResult | null>(null);
+  const [activeDetail, setActiveDetail] = useState<{
+    shoe: RunningShoe;
+    match?: MatchResult;
+  } | null>(null);
 
   // Hydrate answers from URL hash
   useEffect(() => {
@@ -49,32 +53,6 @@ export default function FinderPage() {
     [answers]
   );
 
-  // Reset runway focus back to #1 whenever filters change
-  useEffect(() => {
-    setActiveIndex(0);
-  }, [answers]);
-
-  // Keyboard ArrowLeft / ArrowRight runway gliding
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (activeDetail) return;
-      const target = e.target as HTMLElement | null;
-      if (
-        target &&
-        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')
-      ) {
-        return;
-      }
-      if (e.key === 'ArrowLeft') {
-        setActiveIndex((prev) => Math.max(0, prev - 1));
-      } else if (e.key === 'ArrowRight') {
-        setActiveIndex((prev) => Math.min(Math.max(0, matchOutput.results.length - 1), prev + 1));
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [activeDetail, matchOutput.results.length]);
-
   const currentStep =
     stepIndex < RUNNING_FINDER_STEPS.length ? RUNNING_FINDER_STEPS[stepIndex] : null;
 
@@ -94,7 +72,7 @@ export default function FinderPage() {
   }, [currentStep, answers]);
 
   const hasAnyAnswer = Object.keys(answers).length > 0;
-  const activeResult = matchOutput.results[activeIndex] ?? matchOutput.results[0] ?? null;
+  const topResult = matchOutput.results[0] ?? null;
 
   const handleSelectChoice = (stepId: FinderStepId, value: string) => {
     const nextAnswers: FinderAnswers = { ...answers, [stepId]: value };
@@ -137,31 +115,32 @@ export default function FinderPage() {
   const handleReset = () => {
     setAnswers({});
     setStepIndex(0);
-    setActiveIndex(0);
     window.history.replaceState(null, '', window.location.pathname);
   };
 
   return (
-    <main className="relative flex h-[calc(100dvh-3.5rem)] min-h-[600px] flex-col overflow-hidden bg-[#090A0D]">
-      {/* Horizontal 3D-perspective shoe runway */}
+    <main className="relative flex h-[calc(100dvh-3.5rem)] min-h-[620px] flex-col overflow-hidden bg-[#F8F9FB]">
+      {/* Interactive 2D Spatial Value Map */}
       <div className="relative min-h-0 flex-1">
-        <KineticRunway
+        <SpatialValueMap
+          allShoes={RUNNING_SHOES}
           results={matchOutput.results}
-          activeIndex={activeIndex}
           totalMatched={matchOutput.totalMatched}
-          totalCatalog={RUNNING_SHOES.length}
+          overBudgetFallback={matchOutput.overBudgetFallback}
+          answers={answers}
           hasAnyAnswer={hasAnyAnswer}
-          onChangeIndex={setActiveIndex}
-          onInspectShoe={(result) => setActiveDetail(result)}
+          yAxis={yAxis}
+          onChangeYAxis={setYAxis}
+          onSelectShoe={(shoe, match) => setActiveDetail({ shoe, match })}
         />
       </div>
 
-      {/* Bottom dark command console */}
+      {/* Sleek Dark Floating Command Console */}
       <div className="relative z-20 shrink-0">
         <KineticQuizBar
           stepIndex={stepIndex}
           answers={answers}
-          activeResult={activeResult}
+          activeResult={topResult}
           topResults={matchOutput.results}
           totalMatched={matchOutput.totalMatched}
           overBudgetFallback={matchOutput.overBudgetFallback}
@@ -176,12 +155,12 @@ export default function FinderPage() {
         />
       </div>
 
-      {/* Spec sheet modal */}
+      {/* Spec Sheet Modal */}
       <ShoeDetailModal
         shoe={activeDetail?.shoe ?? null}
-        matchScore={hasAnyAnswer ? activeDetail?.score : undefined}
-        matchBadges={hasAnyAnswer ? activeDetail?.badges : undefined}
-        matchReasons={hasAnyAnswer ? activeDetail?.reasons : undefined}
+        matchScore={hasAnyAnswer ? activeDetail?.match?.score : undefined}
+        matchBadges={hasAnyAnswer ? activeDetail?.match?.badges : undefined}
+        matchReasons={hasAnyAnswer ? activeDetail?.match?.reasons : undefined}
         onClose={() => setActiveDetail(null)}
       />
     </main>

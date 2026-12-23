@@ -13,6 +13,11 @@ import {
   parseAnswersFromHash,
   serializeAnswersToHash,
 } from '@/lib/url-state';
+import {
+  computeMapLayout,
+  metricToYPct,
+  priceToXPct,
+} from '@/lib/matching/map-layout';
 
 describe('Dataset integrity', () => {
   it('validates all 56 running shoes against Zod schema with unique slugs', () => {
@@ -147,5 +152,39 @@ describe('Affiliate & URL state helpers', () => {
     expect(query).toContain('terrain=road');
     expect(query).toContain('maxPrice=1500000');
     expect(query).toContain('origin=local');
+  });
+});
+
+describe('Spatial Value Map layout engine', () => {
+  it('maps prices and Y metrics monotonically within safe bounds', () => {
+    expect(priceToXPct(300_000)).toBeLessThan(priceToXPct(1_500_000));
+    expect(priceToXPct(1_500_000)).toBeLessThan(priceToXPct(4_500_000));
+
+    const light = getShoeBySlug('asics-metaspeed-sky-paris')!;
+    const heavy = getShoeBySlug('asics-gel-kayano-31')!;
+    expect(metricToYPct(light, 'weight')).toBeLessThan(metricToYPct(heavy, 'weight'));
+
+    const highStack = getShoeBySlug('nike-vomero-18')!;
+    const lowStack = getShoeBySlug('new-balance-fuelcell-rebel-v4')!;
+    expect(metricToYPct(highStack, 'stack')).toBeLessThan(metricToYPct(lowStack, 'stack'));
+  });
+
+  it('assigns exactly 3 hero nodes and keeps all coordinates valid in both axis modes', () => {
+    const output = matchRunningShoes(RUNNING_SHOES, { terrain: 'road', budgetMax: 2_200_000 });
+    for (const axis of ['weight', 'stack'] as const) {
+      const nodes = computeMapLayout(RUNNING_SHOES, output.results, axis);
+      expect(nodes.length).toBe(RUNNING_SHOES.length);
+      expect(nodes.filter((n) => n.displayMode === 'hero').length).toBe(3);
+      expect(nodes.filter((n) => n.displayMode === 'filtered-out').length).toBeGreaterThan(0);
+
+      for (const n of nodes) {
+        expect(Number.isFinite(n.xPct)).toBe(true);
+        expect(Number.isFinite(n.yPct)).toBe(true);
+        expect(n.xPct).toBeGreaterThanOrEqual(6);
+        expect(n.xPct).toBeLessThanOrEqual(94);
+        expect(n.yPct).toBeGreaterThanOrEqual(11);
+        expect(n.yPct).toBeLessThanOrEqual(85);
+      }
+    }
   });
 });

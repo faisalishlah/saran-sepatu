@@ -158,7 +158,7 @@ export function KineticQuizBar({
       aria-label="Kontrol pencari sepatu lari"
       className="mx-auto w-full max-w-5xl px-3 pb-3 sm:px-6 sm:pb-4"
     >
-      <div className="rounded-2xl border border-white/10 bg-[#12141A]/94 p-3.5 shadow-[0_20px_60px_rgba(0,0,0,0.6)] backdrop-blur-xl sm:rounded-3xl sm:p-4">
+      <div className="rounded-2xl border border-black/10 bg-[#111318]/96 p-3.5 shadow-[0_18px_48px_rgba(15,23,42,0.22)] backdrop-blur-xl sm:rounded-3xl sm:p-4">
         {/* Top Interactive Step Breadcrumb Strip */}
         <div className="mb-3 flex items-center justify-between gap-2 border-b border-white/[0.08] pb-2.5">
           <div className="flex min-w-0 items-center gap-1 overflow-x-auto subtle-scroll">
@@ -317,7 +317,7 @@ export function KineticQuizBar({
                     const val = Number(e.target.value);
                     onBudgetChange(val >= BUDGET_MAX ? null : val);
                   }}
-                  className="budget-slider w-full"
+                  className="budget-slider-dark w-full"
                   aria-label="Batas budget maksimal dalam Rupiah"
                 />
                 <div className="mt-2 flex flex-wrap gap-1.5">

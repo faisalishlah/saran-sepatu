@@ -99,7 +99,7 @@ export default async function ShoeDetailPage({
 
       <Link
         href="/katalog"
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#94A3B8] transition-colors hover:text-[#F8FAFC]"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#64748B] transition-colors hover:text-[#111318]"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         Kembali ke Katalog
@@ -107,55 +107,55 @@ export default async function ShoeDetailPage({
 
       {/* Hero Split */}
       <div className="mt-5 grid grid-cols-1 gap-8 lg:grid-cols-12">
-        <div className="flex items-center justify-center rounded-3xl border border-white/10 bg-[#12141A] p-8 lg:col-span-7">
+        <div className="flex items-center justify-center rounded-3xl border border-[#E5E7EB] bg-white p-8 lg:col-span-7">
           <ShoeVisual shoe={shoe} priority className="h-56 w-full max-w-md sm:h-72" />
         </div>
 
         <div className="flex flex-col justify-center lg:col-span-5">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#94A3B8]">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#64748B]">
               {shoe.brand}
             </span>
             <span
               className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
                 shoe.brandOrigin === 'local'
-                  ? 'border border-[#10B981]/30 bg-[#10B981]/15 text-[#34D399]'
-                  : 'bg-white/12 text-[#CBD5E1]'
+                  ? 'border border-[#10B981]/30 bg-[#ECFDF5] text-[#047857]'
+                  : 'bg-[#E2E8F0] text-[#334155]'
               }`}
             >
               {shoe.brandOrigin === 'local' ? 'Brand Lokal ID' : 'Brand Global'}
             </span>
           </div>
 
-          <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-[#F8FAFC] sm:text-4xl">
+          <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-[#111318] sm:text-4xl">
             {shoe.name}
           </h1>
 
           <div className="mt-3">
-            <span className="text-xs font-medium text-[#94A3B8]">Estimasi harga retail Indonesia</span>
-            <div className="font-mono-nums text-2xl font-bold text-[#F8FAFC]">
+            <span className="text-xs font-medium text-[#64748B]">Estimasi harga retail Indonesia</span>
+            <div className="font-mono-nums text-2xl font-bold text-[#111318]">
               {formatIdr(shoe.priceIdr)}
             </div>
           </div>
 
-          <p className="mt-4 text-sm leading-relaxed text-[#CBD5E1]">{shoe.summaryId}</p>
+          <p className="mt-4 text-sm leading-relaxed text-[#334155]">{shoe.summaryId}</p>
 
           <div className="mt-5 grid grid-cols-3 gap-2">
-            <div className="rounded-xl border border-white/10 bg-[#12141A] p-3">
-              <div className="text-[11px] text-[#94A3B8]">Berat</div>
-              <div className="font-mono-nums text-sm font-bold text-[#F8FAFC]">
+            <div className="rounded-xl border border-[#E5E7EB] bg-white p-3">
+              <div className="text-[11px] text-[#64748B]">Berat</div>
+              <div className="font-mono-nums text-sm font-bold text-[#111318]">
                 {formatWeight(shoe.weightGrams)}
               </div>
             </div>
-            <div className="rounded-xl border border-white/10 bg-[#12141A] p-3">
-              <div className="text-[11px] text-[#94A3B8]">Drop</div>
-              <div className="font-mono-nums text-sm font-bold text-[#F8FAFC]">
+            <div className="rounded-xl border border-[#E5E7EB] bg-white p-3">
+              <div className="text-[11px] text-[#64748B]">Drop</div>
+              <div className="font-mono-nums text-sm font-bold text-[#111318]">
                 {formatMm(shoe.dropMm)}
               </div>
             </div>
-            <div className="rounded-xl border border-white/10 bg-[#12141A] p-3">
-              <div className="text-[11px] text-[#94A3B8]">Stack</div>
-              <div className="font-mono-nums text-sm font-bold text-[#F8FAFC]">
+            <div className="rounded-xl border border-[#E5E7EB] bg-white p-3">
+              <div className="text-[11px] text-[#64748B]">Stack</div>
+              <div className="font-mono-nums text-sm font-bold text-[#111318]">
                 {formatMm(shoe.stackHeelMm)}
               </div>
             </div>
@@ -169,11 +169,11 @@ export default async function ShoeDetailPage({
 
       {/* Specs & Pros */}
       <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <section className="rounded-3xl border border-white/10 bg-[#12141A] p-6 lg:col-span-5">
-          <h2 className="font-display text-lg font-bold text-[#F8FAFC]">Kelebihan Utama</h2>
+        <section className="rounded-3xl border border-[#E5E7EB] bg-white p-6 lg:col-span-5">
+          <h2 className="font-display text-lg font-bold text-[#111318]">Kelebihan Utama</h2>
           <ul className="mt-4 space-y-3">
             {shoe.prosId.map((pro) => (
-              <li key={pro} className="flex items-start gap-2.5 text-sm text-[#CBD5E1]">
+              <li key={pro} className="flex items-start gap-2.5 text-sm text-[#334155]">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#FF4D1C]" />
                 <span>{pro}</span>
               </li>
@@ -181,13 +181,13 @@ export default async function ShoeDetailPage({
           </ul>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-[#12141A] p-6 lg:col-span-7">
-          <h2 className="font-display text-lg font-bold text-[#F8FAFC]">Spesifikasi Lengkap</h2>
-          <dl className="mt-4 divide-y divide-white/[0.08]">
+        <section className="rounded-3xl border border-[#E5E7EB] bg-white p-6 lg:col-span-7">
+          <h2 className="font-display text-lg font-bold text-[#111318]">Spesifikasi Lengkap</h2>
+          <dl className="mt-4 divide-y divide-[#F1F5F9]">
             {specs.map((row) => (
               <div key={row.label} className="flex items-center justify-between gap-4 py-2.5 text-sm">
-                <dt className="text-[#94A3B8]">{row.label}</dt>
-                <dd className="text-right font-semibold text-[#F8FAFC]">{row.value}</dd>
+                <dt className="text-[#64748B]">{row.label}</dt>
+                <dd className="text-right font-semibold text-[#111318]">{row.value}</dd>
               </div>
             ))}
           </dl>
@@ -196,13 +196,13 @@ export default async function ShoeDetailPage({
 
       {/* Local Alternative Spotlight (for Global shoes) */}
       {localAlt.length > 0 && (
-        <section className="mt-10 rounded-3xl border border-white/10 bg-[#12141A] p-6">
+        <section className="mt-10 rounded-3xl border border-[#E5E7EB] bg-white p-6">
           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
             <div>
-              <span className="rounded-full border border-[#10B981]/30 bg-[#10B981]/15 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#34D399]">
+              <span className="rounded-full border border-[#10B981]/30 bg-[#10B981]/15 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#047857]">
                 Alternatif Lokal Lebih Hemat
               </span>
-              <h2 className="mt-2 font-display text-xl font-bold text-[#F8FAFC]">
+              <h2 className="mt-2 font-display text-xl font-bold text-[#111318]">
                 Opsi Brand Indonesia Mirip {shoe.name}
               </h2>
             </div>
@@ -219,19 +219,19 @@ export default async function ShoeDetailPage({
               <Link
                 key={alt.slug}
                 href={`/sepatu/${alt.slug}`}
-                className="flex items-center gap-4 rounded-2xl border border-white/10 bg-[#181B22]/60 p-4 transition-colors hover:border-[#FF4D1C]/40 hover:bg-[#12141A]"
+                className="flex items-center gap-4 rounded-2xl border border-[#E5E7EB] bg-[#F8F9FB] p-4 transition-colors hover:border-[#FF4D1C]/40 hover:bg-white"
               >
                 <ShoeVisual shoe={alt} showShadow={false} className="h-16 w-28 shrink-0" />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="truncate font-display text-sm font-bold text-[#F8FAFC]">
+                    <span className="truncate font-display text-sm font-bold text-[#111318]">
                       {alt.brand} {alt.name}
                     </span>
                     <span className="font-mono-nums text-xs font-bold text-[#FF4D1C]">
                       {similarity}%
                     </span>
                   </div>
-                  <div className="font-mono-nums text-xs font-semibold text-[#CBD5E1]">
+                  <div className="font-mono-nums text-xs font-semibold text-[#334155]">
                     {formatIdr(alt.priceIdr)}
                   </div>
                   <div className="mt-1 flex flex-wrap gap-1">
@@ -254,7 +254,7 @@ export default async function ShoeDetailPage({
       {/* Similar Shoes */}
       <section className="mt-10">
         <div className="flex items-end justify-between gap-2">
-          <h2 className="font-display text-xl font-bold text-[#F8FAFC]">Sepatu Mirip Lainnya</h2>
+          <h2 className="font-display text-xl font-bold text-[#111318]">Sepatu Mirip Lainnya</h2>
           <Link
             href={`/mirip?shoe=${shoe.slug}`}
             className="text-xs font-semibold text-[#FF4D1C] hover:underline"
@@ -268,22 +268,22 @@ export default async function ShoeDetailPage({
             <Link
               key={item.slug}
               href={`/sepatu/${item.slug}`}
-              className="group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#12141A] transition-all hover:border-white/25 hover:shadow-md"
+              className="group flex flex-col overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white transition-all hover:border-[#CBD5E1] hover:shadow-md"
             >
-              <div className="relative flex h-32 items-center justify-center bg-[#181B22] p-3">
+              <div className="relative flex h-32 items-center justify-center bg-[#F1F5F9] p-3">
                 <span className="absolute left-2.5 top-2.5 rounded-full bg-[#FF4D1C] px-2 py-0.5 font-mono-nums text-[10px] font-bold text-white">
                   {similarity}% mirip
                 </span>
                 <ShoeVisual shoe={item} showShadow={false} className="h-24 w-full" />
               </div>
               <div className="p-3.5">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
                   {item.brand}
                 </div>
-                <div className="truncate font-display text-sm font-bold text-[#F8FAFC] group-hover:text-[#FF4D1C]">
+                <div className="truncate font-display text-sm font-bold text-[#111318] group-hover:text-[#FF4D1C]">
                   {item.name}
                 </div>
-                <div className="mt-1 font-mono-nums text-xs font-semibold text-[#CBD5E1]">
+                <div className="mt-1 font-mono-nums text-xs font-semibold text-[#334155]">
                   {formatIdrShort(item.priceIdr)} · {formatWeight(item.weightGrams)}
                 </div>
               </div>

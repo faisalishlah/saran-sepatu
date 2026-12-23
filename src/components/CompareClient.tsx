@@ -176,18 +176,18 @@ export function CompareClient() {
 
   return (
     <main className="mx-auto max-w-7xl px-4 pb-24 pt-6 sm:px-6">
-      <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-5 md:flex-row md:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b border-[#E5E7EB] pb-5 md:flex-row md:items-end">
         <div>
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-[#F8FAFC] sm:text-3xl">
+          <h1 className="font-display text-2xl font-extrabold tracking-tight text-[#111318] sm:text-3xl">
             Bandingkan Sepatu
           </h1>
-          <p className="mt-1 text-sm text-[#94A3B8]">
+          <p className="mt-1 text-sm text-[#64748B]">
             Bandingkan hingga 6 sepatu lari secara berdampingan lengkap dengan harga dan spesifikasi teknis.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/10 bg-[#12141A] px-3 py-2 text-xs font-semibold text-[#CBD5E1]">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs font-semibold text-[#334155]">
             <input
               type="checkbox"
               checked={onlyDiff}
@@ -202,9 +202,9 @@ export function CompareClient() {
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-[#12141A] px-3 py-2 text-xs font-semibold text-[#F8FAFC] transition-colors hover:bg-[#181B22]"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs font-semibold text-[#111318] transition-colors hover:bg-[#F1F5F9]"
               >
-                {copied ? <Check className="h-3.5 w-3.5 text-[#34D399]" /> : <Copy className="h-3.5 w-3.5" />}
+                {copied ? <Check className="h-3.5 w-3.5 text-[#047857]" /> : <Copy className="h-3.5 w-3.5" />}
                 {copied ? 'Tautan Disalin' : 'Salin Tautan'}
               </button>
               <button
@@ -213,7 +213,7 @@ export function CompareClient() {
                   clearCompare();
                   router.replace('/bandingkan', { scroll: false });
                 }}
-                className="inline-flex items-center gap-1 rounded-xl px-3 py-2 text-xs font-semibold text-[#94A3B8] hover:bg-white/12/60 hover:text-[#F8FAFC]"
+                className="inline-flex items-center gap-1 rounded-xl px-3 py-2 text-xs font-semibold text-[#64748B] hover:bg-[#E2E8F0]/60 hover:text-[#111318]"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 Bersihkan
@@ -230,7 +230,7 @@ export function CompareClient() {
             <select
               value={pickerValue}
               onChange={(e) => handleAddFromPicker(e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-[#12141A] px-3.5 py-2.5 text-sm font-medium text-[#F8FAFC] focus:border-[#FF4D1C] focus:outline-none"
+              className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-sm font-medium text-[#111318] focus:border-[#FF4D1C] focus:outline-none"
               aria-label="Tambah sepatu untuk dibandingkan"
             >
               <option value="">+ Tambah sepatu ke tabel perbandingan...</option>
@@ -249,7 +249,7 @@ export function CompareClient() {
                 setCompareList(sample);
                 router.replace(`/bandingkan?ids=${sample.join(',')}`, { scroll: false });
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#F8FAFC] px-4 py-2.5 text-xs font-semibold text-[#090A0D] hover:bg-[#FF4D1C] hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#111318] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#FF4D1C] hover:text-white"
             >
               <Plus className="h-3.5 w-3.5" />
               Coba Contoh Perbandingan
@@ -259,53 +259,53 @@ export function CompareClient() {
       )}
 
       {shoes.length === 0 ? (
-        <div className="mt-8 rounded-3xl border border-white/10 bg-[#12141A] px-6 py-16 text-center">
-          <p className="font-display text-lg font-bold text-[#F8FAFC]">
+        <div className="mt-8 rounded-3xl border border-[#E5E7EB] bg-white px-6 py-16 text-center">
+          <p className="font-display text-lg font-bold text-[#111318]">
             Belum ada sepatu yang dipilih untuk dibandingkan
           </p>
-          <p className="mt-1 text-sm text-[#94A3B8]">
+          <p className="mt-1 text-sm text-[#64748B]">
             Pilih dari menu dropdown di atas atau tambahkan sepatu dari halaman Katalog &amp; Cari Mirip.
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             <Link
               href="/katalog"
-              className="rounded-xl bg-[#F8FAFC] px-5 py-2.5 text-sm font-semibold text-[#090A0D] hover:bg-[#FF4D1C] hover:text-white"
+              className="rounded-xl bg-[#111318] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#FF4D1C] hover:text-white"
             >
               Jelajahi Katalog
             </Link>
             <Link
               href="/mirip"
-              className="rounded-xl border border-white/10 bg-[#12141A] px-5 py-2.5 text-sm font-semibold text-[#F8FAFC] hover:bg-[#181B22]"
+              className="rounded-xl border border-[#E5E7EB] bg-white px-5 py-2.5 text-sm font-semibold text-[#111318] hover:bg-[#F1F5F9]"
             >
               Cari Sepatu Mirip
             </Link>
           </div>
         </div>
       ) : (
-        <div className="mt-6 overflow-x-auto rounded-3xl border border-white/10 bg-[#12141A] shadow-[0_8px_28px_rgba(15,23,42,0.04)] subtle-scroll">
+        <div className="mt-6 overflow-x-auto rounded-3xl border border-[#E5E7EB] bg-white shadow-[0_8px_28px_rgba(15,23,42,0.04)] subtle-scroll">
           <table className="w-full min-w-[640px] border-collapse text-left">
             <thead>
-              <tr className="border-b border-white/10 bg-[#181B22]/65">
-                <th className="w-44 p-4 align-bottom text-xs font-bold uppercase tracking-wider text-[#94A3B8]">
+              <tr className="border-b border-[#E5E7EB] bg-[#F8F9FB]">
+                <th className="w-44 p-4 align-bottom text-xs font-bold uppercase tracking-wider text-[#64748B]">
                   Spesifikasi
                 </th>
                 {shoes.map((shoe) => (
                   <th key={shoe.slug} className="min-w-[180px] p-4 align-top">
-                    <div className="relative rounded-2xl border border-white/10 bg-[#12141A] p-3">
+                    <div className="relative rounded-2xl border border-[#E5E7EB] bg-white p-3">
                       <button
                         type="button"
                         onClick={() => handleRemove(shoe.slug)}
-                        className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-white/[0.07] text-[#94A3B8] hover:bg-white/12 hover:text-[#F8FAFC]"
+                        className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-[#F1F5F9] text-[#64748B] hover:bg-[#E2E8F0] hover:text-[#111318]"
                         aria-label={`Hapus ${shoe.name}`}
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
                       <Link href={`/sepatu/${shoe.slug}`} className="block">
                         <ShoeVisual shoe={shoe} showShadow={false} className="h-24 w-full" />
-                        <div className="mt-2 text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">
+                        <div className="mt-2 text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
                           {shoe.brand}
                         </div>
-                        <div className="font-display text-sm font-bold text-[#F8FAFC] hover:text-[#FF4D1C]">
+                        <div className="font-display text-sm font-bold text-[#111318] hover:text-[#FF4D1C]">
                           {shoe.name}
                         </div>
                       </Link>
@@ -337,7 +337,7 @@ export function CompareClient() {
                               source: 'compare_page',
                             })
                           }
-                          className="inline-flex items-center justify-center gap-1 rounded-lg bg-[#F8FAFC] px-2 py-1.5 text-[10px] font-semibold text-[#090A0D]"
+                          className="inline-flex items-center justify-center gap-1 rounded-lg bg-[#111318] px-2 py-1.5 text-[10px] font-semibold text-white"
                         >
                           TikTok
                           <ExternalLink className="h-2.5 w-2.5" />
@@ -348,7 +348,7 @@ export function CompareClient() {
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.08]">
+            <tbody className="divide-y divide-[#F1F5F9]">
               {visibleRows.map((row) => {
                 const numericValues = row.getNumeric ? shoes.map(row.getNumeric) : [];
                 const bestVal =
@@ -359,8 +359,8 @@ export function CompareClient() {
                     : null;
 
                 return (
-                  <tr key={row.key} className="hover:bg-[#181B22]/75">
-                    <td className="p-4 text-xs font-semibold text-[#94A3B8]">{row.label}</td>
+                  <tr key={row.key} className="hover:bg-[#F1F5F9]/75">
+                    <td className="p-4 text-xs font-semibold text-[#64748B]">{row.label}</td>
                     {shoes.map((shoe) => {
                       const val = row.getValue(shoe);
                       const isBest =
@@ -373,12 +373,12 @@ export function CompareClient() {
                           key={shoe.slug}
                           className={`p-4 text-xs ${
                             row.getNumeric ? 'font-mono-nums' : ''
-                          } ${isBest ? 'font-bold text-[#F8FAFC]' : 'font-medium text-[#CBD5E1]'}`}
+                          } ${isBest ? 'font-bold text-[#111318]' : 'font-medium text-[#334155]'}`}
                         >
                           <div className="flex flex-wrap items-center gap-1.5">
                             <span>{val}</span>
                             {isBest && (
-                              <span className="rounded-full border border-[#10B981]/30 bg-[#10B981]/15 px-1.5 py-0.5 font-sans text-[9px] font-extrabold uppercase text-[#34D399]">
+                              <span className="rounded-full border border-[#10B981]/30 bg-[#10B981]/15 px-1.5 py-0.5 font-sans text-[9px] font-extrabold uppercase text-[#047857]">
                                 {row.key === 'price' ? 'Termurah' : 'Teringan'}
                               </span>
                             )}

@@ -155,7 +155,8 @@ export function CompareClient() {
   };
 
   const handleCopyLink = async () => {
-    const url = `${window.location.origin}/bandingkan?ids=${compareSlugs.join(',')}`;
+    const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
+    const url = `${window.location.origin}${basePath}/bandingkan/?ids=${compareSlugs.join(',')}`;
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);

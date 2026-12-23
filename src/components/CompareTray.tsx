@@ -13,7 +13,7 @@ export function CompareTray() {
   const { compareShoes, removeCompare, clearCompare } = useCompare();
 
   // Hide on compare page itself or finder root (unless user explicitly adds items on catalog/similar)
-  if (compareShoes.length === 0 || pathname === '/bandingkan') {
+  if (compareShoes.length === 0 || pathname.startsWith('/bandingkan')) {
     return null;
   }
 

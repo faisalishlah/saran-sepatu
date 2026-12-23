@@ -28,10 +28,11 @@ export function ShoeVisual({
   const hasWebp = AVAILABLE_IMAGE_SET.has(shoe.slug);
 
   if (hasWebp) {
+    const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
     return (
       <div className={`relative flex items-center justify-center select-none ${className}`}>
         <img
-          src={`/images/shoes/${shoe.slug}.webp`}
+          src={`${basePath}/images/shoes/${shoe.slug}.webp`}
           alt={`${shoe.brand} ${shoe.name}`}
           loading={priority ? 'eager' : 'lazy'}
           className="h-full w-full object-contain drop-shadow-[0_14px_22px_rgba(15,23,42,0.14)]"

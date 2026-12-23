@@ -11,31 +11,32 @@ import {
 import { parseAnswersFromHash, serializeAnswersToHash } from '@/lib/url-state';
 import { trackEvent } from '@/lib/analytics';
 import type { FinderAnswers, FinderStepId, MatchResult } from '@/lib/types';
-import { RunLabSidebar } from '@/components/RunLabSidebar';
-import { RunLabResults } from '@/components/RunLabResults';
+import { KineticRunway } from '@/components/KineticRunway';
+import { KineticQuizBar } from '@/components/KineticQuizBar';
 import { ShoeDetailModal } from '@/components/ShoeDetailModal';
 
-export default function RunLabPage() {
+export default function FinderPage() {
   const [answers, setAnswers] = useState<FinderAnswers>({});
-  const [activeStepId, setActiveStepId] = useState<FinderStepId>('terrain');
+  const [stepIndex, setStepIndex] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(0);
   const [hydrated, setHydrated] = useState(false);
   const [activeDetail, setActiveDetail] = useState<MatchResult | null>(null);
 
+  // Hydrate answers from URL hash
   useEffect(() => {
     const parsed = parseAnswersFromHash(window.location.hash);
     if (Object.keys(parsed).length > 0) {
       setAnswers(parsed);
-      const firstUnanswered = RUNNING_FINDER_STEPS.find((step) => {
+      const firstUnanswered = RUNNING_FINDER_STEPS.findIndex((step) => {
         if (step.id === 'budgetMax') return parsed.budgetMax === undefined;
         return parsed[step.id] === undefined;
       });
-      if (firstUnanswered) {
-        setActiveStepId(firstUnanswered.id);
-      }
+      setStepIndex(firstUnanswered === -1 ? RUNNING_FINDER_STEPS.length : firstUnanswered);
     }
     setHydrated(true);
   }, []);
 
+  // Sync answers to URL hash
   useEffect(() => {
     if (!hydrated) return;
     const hash = serializeAnswersToHash(answers);
@@ -48,42 +49,61 @@ export default function RunLabPage() {
     [answers]
   );
 
-  const availabilityByStep = useMemo(() => {
-    const map = {} as Record<FinderStepId, Record<string, number>>;
-    for (const step of RUNNING_FINDER_STEPS) {
-      if (step.type === 'choice' && step.options) {
-        map[step.id] = getOptionAvailability(
-          step.id,
-          answers,
-          RUNNING_SHOES,
-          step.options.map((o) => o.value)
-        );
-      } else {
-        map[step.id] = {};
-      }
-    }
-    return map;
+  // Reset runway focus back to #1 whenever filters change
+  useEffect(() => {
+    setActiveIndex(0);
   }, [answers]);
 
-  const recommendedByStep = useMemo(() => {
-    const map = {} as Record<FinderStepId, string | null>;
-    for (const step of RUNNING_FINDER_STEPS) {
-      map[step.id] = getRecommendedOption(step.id, answers);
-    }
-    return map;
-  }, [answers]);
+  // Keyboard ArrowLeft / ArrowRight runway gliding
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (activeDetail) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')
+      ) {
+        return;
+      }
+      if (e.key === 'ArrowLeft') {
+        setActiveIndex((prev) => Math.max(0, prev - 1));
+      } else if (e.key === 'ArrowRight') {
+        setActiveIndex((prev) => Math.min(Math.max(0, matchOutput.results.length - 1), prev + 1));
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [activeDetail, matchOutput.results.length]);
+
+  const currentStep =
+    stepIndex < RUNNING_FINDER_STEPS.length ? RUNNING_FINDER_STEPS[stepIndex] : null;
+
+  const availability = useMemo(() => {
+    if (!currentStep || currentStep.type !== 'choice' || !currentStep.options) return {};
+    return getOptionAvailability(
+      currentStep.id,
+      answers,
+      RUNNING_SHOES,
+      currentStep.options.map((o) => o.value)
+    );
+  }, [currentStep, answers]);
+
+  const recommendedValue = useMemo(() => {
+    if (!currentStep) return null;
+    return getRecommendedOption(currentStep.id, answers);
+  }, [currentStep, answers]);
 
   const hasAnyAnswer = Object.keys(answers).length > 0;
+  const activeResult = matchOutput.results[activeIndex] ?? matchOutput.results[0] ?? null;
 
-  const handleSelectChoice = (stepId: FinderStepId, value: string, advanceNext: boolean) => {
+  const handleSelectChoice = (stepId: FinderStepId, value: string) => {
     const nextAnswers: FinderAnswers = { ...answers, [stepId]: value };
     setAnswers(nextAnswers);
-    trackEvent('quiz_step', { stepId, value });
+    trackEvent('quiz_step', { stepId, value, stepIndex: stepIndex + 1 });
 
-    const currentIdx = RUNNING_FINDER_STEPS.findIndex((s) => s.id === stepId);
-    if (advanceNext && currentIdx >= 0 && currentIdx < RUNNING_FINDER_STEPS.length - 1) {
-      setActiveStepId(RUNNING_FINDER_STEPS[currentIdx + 1].id);
-    } else if (currentIdx === RUNNING_FINDER_STEPS.length - 1) {
+    const nextIdx = Math.min(RUNNING_FINDER_STEPS.length, stepIndex + 1);
+    setStepIndex(nextIdx);
+    if (nextIdx === RUNNING_FINDER_STEPS.length) {
       const finalMatch = matchRunningShoes(RUNNING_SHOES, nextAnswers);
       trackEvent('quiz_complete', {
         matched: finalMatch.totalMatched,
@@ -96,57 +116,67 @@ export default function RunLabPage() {
     setAnswers((prev) => ({ ...prev, budgetMax: value }));
   };
 
+  const handleNext = () => {
+    if (currentStep?.id === 'budgetMax' && answers.budgetMax === undefined) {
+      setAnswers((prev) => ({ ...prev, budgetMax: null }));
+    }
+    const nextIdx = Math.min(RUNNING_FINDER_STEPS.length, stepIndex + 1);
+    setStepIndex(nextIdx);
+    if (nextIdx === RUNNING_FINDER_STEPS.length) {
+      trackEvent('quiz_complete', {
+        matched: matchOutput.totalMatched,
+        topSlug: matchOutput.results[0]?.shoe.slug,
+      });
+    }
+  };
+
+  const handleBack = () => {
+    setStepIndex((prev) => Math.max(0, prev - 1));
+  };
+
   const handleReset = () => {
     setAnswers({});
-    setActiveStepId('terrain');
+    setStepIndex(0);
+    setActiveIndex(0);
     window.history.replaceState(null, '', window.location.pathname);
   };
 
   return (
-    <main className="mx-auto max-w-7xl px-4 pb-24 pt-6 sm:px-6 sm:pt-8">
-      {/* Compact Editorial Intro Strip */}
-      <header className="mb-6 flex flex-col justify-between gap-3 border-b border-[#DFD9CC] pb-5 md:flex-row md:items-end">
-        <div className="max-w-2xl">
-          <div className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#D94E28]">
-            SaranSepatu Run Lab · {RUNNING_SHOES.length} Model Terkurasi
-          </div>
-          <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-[#141413] sm:text-4xl">
-            Racik profil larimu, lihat peringkat sepatu secara langsung.
-          </h1>
-        </div>
-        <p className="max-w-sm text-xs leading-relaxed text-[#706B60] sm:text-sm">
-          Pilih atau ubah parameter kapan saja di panel kiri. Peringkat utama, alternatif lokal, dan tautan harga menyesuaikan otomatis.
-        </p>
-      </header>
-
-      {/* Original 2-Column Split-Studio Layout */}
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-        <div className="lg:sticky lg:top-22 lg:col-span-5">
-          <RunLabSidebar
-            answers={answers}
-            activeStepId={activeStepId}
-            availabilityByStep={availabilityByStep}
-            recommendedByStep={recommendedByStep}
-            onSelectStep={setActiveStepId}
-            onSelectChoice={handleSelectChoice}
-            onBudgetChange={handleBudgetChange}
-            onReset={handleReset}
-          />
-        </div>
-
-        <div className="lg:col-span-7">
-          <RunLabResults
-            results={matchOutput.results}
-            totalMatched={matchOutput.totalMatched}
-            overBudgetFallback={matchOutput.overBudgetFallback}
-            answers={answers}
-            hasAnyAnswer={hasAnyAnswer}
-            onInspectShoe={(result) => setActiveDetail(result)}
-          />
-        </div>
+    <main className="relative flex h-[calc(100dvh-3.5rem)] min-h-[600px] flex-col overflow-hidden bg-[#090A0D]">
+      {/* Horizontal 3D-perspective shoe runway */}
+      <div className="relative min-h-0 flex-1">
+        <KineticRunway
+          results={matchOutput.results}
+          activeIndex={activeIndex}
+          totalMatched={matchOutput.totalMatched}
+          totalCatalog={RUNNING_SHOES.length}
+          hasAnyAnswer={hasAnyAnswer}
+          onChangeIndex={setActiveIndex}
+          onInspectShoe={(result) => setActiveDetail(result)}
+        />
       </div>
 
-      {/* Detailed Spec Sheet Modal */}
+      {/* Bottom dark command console */}
+      <div className="relative z-20 shrink-0">
+        <KineticQuizBar
+          stepIndex={stepIndex}
+          answers={answers}
+          activeResult={activeResult}
+          topResults={matchOutput.results}
+          totalMatched={matchOutput.totalMatched}
+          overBudgetFallback={matchOutput.overBudgetFallback}
+          availability={availability}
+          recommendedValue={recommendedValue}
+          onJumpToStep={setStepIndex}
+          onSelectChoice={handleSelectChoice}
+          onBudgetChange={handleBudgetChange}
+          onNext={handleNext}
+          onBack={handleBack}
+          onReset={handleReset}
+        />
+      </div>
+
+      {/* Spec sheet modal */}
       <ShoeDetailModal
         shoe={activeDetail?.shoe ?? null}
         matchScore={hasAnyAnswer ? activeDetail?.score : undefined}

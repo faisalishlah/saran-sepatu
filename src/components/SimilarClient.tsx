@@ -90,22 +90,22 @@ export function SimilarClient() {
     <main className="mx-auto max-w-6xl px-4 pb-24 pt-6 sm:px-6">
       {/* Header */}
       <div>
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-[#141413] sm:text-3xl">
+        <h1 className="font-display text-2xl font-extrabold tracking-tight text-[#F8FAFC] sm:text-3xl">
           Cari Sepatu Mirip
         </h1>
-        <p className="mt-1 max-w-2xl text-sm text-[#706B60]">
+        <p className="mt-1 max-w-2xl text-sm text-[#94A3B8]">
           Sudah cocok dengan sepatu yang sekarang dipakai? Pilih model acuan untuk menemukan pengganti serupa, opsi lebih hemat, atau alternatif brand lokal.
         </p>
       </div>
 
       {/* Reference Shoe Picker */}
-      <div className="mt-6 rounded-3xl border border-[#DFD9CC] bg-[#FFFDF9] p-4 shadow-[0_8px_28px_rgba(15,23,42,0.05)] sm:p-6">
+      <div className="mt-6 rounded-3xl border border-white/10 bg-[#12141A] p-4 shadow-[0_8px_28px_rgba(15,23,42,0.05)] sm:p-6">
         <div className="relative max-w-xl">
-          <label htmlFor="similar-picker" className="text-xs font-bold uppercase tracking-wider text-[#706B60]">
+          <label htmlFor="similar-picker" className="text-xs font-bold uppercase tracking-wider text-[#94A3B8]">
             Sepatu Acuan
           </label>
           <div className="relative mt-1.5">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#706B60]" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
             <input
               id="similar-picker"
               type="text"
@@ -117,25 +117,25 @@ export function SimilarClient() {
                 setDropdownOpen(true);
               }}
               placeholder={`Cari sepatu lain (saat ini: ${baseShoe.brand} ${baseShoe.name})`}
-              className="w-full rounded-2xl border border-[#DFD9CC] bg-[#F4F1EA] py-2.5 pl-10 pr-4 text-sm text-[#141413] placeholder:text-[#706B60] focus:border-[#D94E28] focus:bg-[#FFFDF9] focus:outline-none"
+              className="w-full rounded-2xl border border-white/10 bg-[#181B22] py-2.5 pl-10 pr-4 text-sm text-[#F8FAFC] placeholder:text-[#94A3B8] focus:border-[#FF4D1C] focus:bg-[#12141A] focus:outline-none"
             />
           </div>
 
           {dropdownOpen && (
-            <div className="absolute inset-x-0 top-full z-20 mt-2 max-h-72 overflow-y-auto rounded-2xl border border-[#DFD9CC] bg-[#FFFDF9] p-1.5 shadow-xl subtle-scroll">
+            <div className="absolute inset-x-0 top-full z-20 mt-2 max-h-72 overflow-y-auto rounded-2xl border border-white/10 bg-[#12141A] p-1.5 shadow-xl subtle-scroll">
               {pickerMatches.map((shoe) => (
                 <button
                   key={shoe.slug}
                   type="button"
                   onMouseDown={() => handleChooseShoe(shoe.slug)}
-                  className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-[#EAE4D8]/80"
+                  className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-white/[0.07]"
                 >
                   <ShoeVisual shoe={shoe} showShadow={false} className="h-8 w-14 shrink-0" />
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-xs font-bold text-[#141413]">
+                    <div className="truncate text-xs font-bold text-[#F8FAFC]">
                       {shoe.brand} {shoe.name}
                     </div>
-                    <div className="font-mono-nums text-[11px] text-[#706B60]">
+                    <div className="font-mono-nums text-[11px] text-[#94A3B8]">
                       {formatIdrShort(shoe.priceIdr)} · {formatWeight(shoe.weightGrams)}
                     </div>
                   </div>
@@ -147,7 +147,7 @@ export function SimilarClient() {
 
         {/* Popular shortcuts */}
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-[11px] font-medium text-[#706B60]">Populer:</span>
+          <span className="mr-1 text-[11px] font-medium text-[#94A3B8]">Populer:</span>
           {POPULAR_SHOE_SLUGS.map((slug) => {
             const s = getShoeBySlug(slug);
             if (!s) return null;
@@ -159,8 +159,8 @@ export function SimilarClient() {
                 onClick={() => handleChooseShoe(slug)}
                 className={`rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors ${
                   active
-                    ? 'border-[#141413] bg-[#141413] text-white'
-                    : 'border-[#DFD9CC] bg-[#F4F1EA] text-[#3D3A34] hover:bg-[#EAE4D8]/80 hover:text-[#141413]'
+                    ? 'border-[#FF4D1C] bg-[#FF4D1C] text-white'
+                    : 'border-white/10 bg-[#181B22] text-[#CBD5E1] hover:bg-white/[0.07] hover:text-[#F8FAFC]'
                 }`}
               >
                 {s.brand} {s.name}
@@ -170,42 +170,42 @@ export function SimilarClient() {
         </div>
 
         {/* Active Reference Card */}
-        <div className="mt-5 flex flex-col items-center gap-5 rounded-2xl bg-[#F4F1EA] p-4 sm:flex-row sm:p-5">
+        <div className="mt-5 flex flex-col items-center gap-5 rounded-2xl bg-[#181B22] p-4 sm:flex-row sm:p-5">
           <div className="h-28 w-52 shrink-0">
             <ShoeVisual shoe={baseShoe} priority className="h-full w-full" />
           </div>
           <div className="w-full flex-1 text-center sm:text-left">
             <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#706B60]">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#94A3B8]">
                 Acuan · {baseShoe.brand}
               </span>
               <span
                 className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
                   baseShoe.brandOrigin === 'local'
-                    ? 'bg-[#1B4332] text-[#F4F1EA]'
-                    : 'bg-[#FFFDF9] text-[#3D3A34]'
+                    ? 'border border-[#10B981]/30 bg-[#10B981]/15 text-[#34D399]'
+                    : 'bg-[#12141A] text-[#CBD5E1]'
                 }`}
               >
                 {baseShoe.brandOrigin === 'local' ? 'Lokal ID' : 'Global'}
               </span>
             </div>
-            <h2 className="mt-0.5 font-display text-xl font-extrabold text-[#141413]">
+            <h2 className="mt-0.5 font-display text-xl font-extrabold text-[#F8FAFC]">
               {baseShoe.name}
             </h2>
-            <div className="mt-2 flex flex-wrap justify-center gap-2 text-xs text-[#3D3A34] font-mono-nums sm:justify-start">
-              <span className="rounded-lg bg-[#FFFDF9] px-2.5 py-1 font-bold text-[#141413]">
+            <div className="mt-2 flex flex-wrap justify-center gap-2 text-xs text-[#CBD5E1] font-mono-nums sm:justify-start">
+              <span className="rounded-lg bg-[#12141A] px-2.5 py-1 font-bold text-[#F8FAFC]">
                 {formatIdr(baseShoe.priceIdr)}
               </span>
-              <span className="rounded-lg bg-[#FFFDF9] px-2.5 py-1">
+              <span className="rounded-lg bg-[#12141A] px-2.5 py-1">
                 {formatWeight(baseShoe.weightGrams)}
               </span>
-              <span className="rounded-lg bg-[#FFFDF9] px-2.5 py-1">
+              <span className="rounded-lg bg-[#12141A] px-2.5 py-1">
                 Drop {formatMm(baseShoe.dropMm)}
               </span>
-              <span className="rounded-lg bg-[#FFFDF9] px-2.5 py-1 font-sans">
+              <span className="rounded-lg bg-[#12141A] px-2.5 py-1 font-sans">
                 {CUSHIONING_LABELS[baseShoe.cushioning].split(' ')[0]}
               </span>
-              <span className="rounded-lg bg-[#FFFDF9] px-2.5 py-1 font-sans">
+              <span className="rounded-lg bg-[#12141A] px-2.5 py-1 font-sans">
                 {PLATE_LABELS[baseShoe.plate]}
               </span>
             </div>
@@ -214,14 +214,14 @@ export function SimilarClient() {
 
         {/* Quick modifier toggles */}
         <div className="mt-5 flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-xs font-semibold text-[#706B60]">Filter cepat:</span>
+          <span className="mr-1 text-xs font-semibold text-[#94A3B8]">Filter cepat:</span>
           <button
             type="button"
             onClick={() => setCheaperOnly((p) => !p)}
             className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
               cheaperOnly
-                ? 'border-[#D94E28] bg-[#D94E28] text-white'
-                : 'border-[#DFD9CC] bg-[#FFFDF9] text-[#3D3A34] hover:bg-[#F4F1EA]'
+                ? 'border-[#FF4D1C] bg-[#FF4D1C] text-white'
+                : 'border-white/10 bg-[#12141A] text-[#CBD5E1] hover:bg-[#181B22]'
             }`}
           >
             <ArrowDownRight className="h-3.5 w-3.5" />
@@ -232,8 +232,8 @@ export function SimilarClient() {
             onClick={() => setLocalOnly((p) => !p)}
             className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
               localOnly
-                ? 'border-[#141413] bg-[#1B4332] text-[#F4F1EA]'
-                : 'border-[#DFD9CC] bg-[#FFFDF9] text-[#3D3A34] hover:bg-[#F4F1EA]'
+                ? 'border-[#141413] border border-[#10B981]/30 bg-[#10B981]/15 text-[#34D399]'
+                : 'border-white/10 bg-[#12141A] text-[#CBD5E1] hover:bg-[#181B22]'
             }`}
           >
             <MapPin className="h-3.5 w-3.5" />
@@ -244,8 +244,8 @@ export function SimilarClient() {
             onClick={() => setLighterOnly((p) => !p)}
             className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
               lighterOnly
-                ? 'border-[#D94E28] bg-[#D94E28] text-white'
-                : 'border-[#DFD9CC] bg-[#FFFDF9] text-[#3D3A34] hover:bg-[#F4F1EA]'
+                ? 'border-[#FF4D1C] bg-[#FF4D1C] text-white'
+                : 'border-white/10 bg-[#12141A] text-[#CBD5E1] hover:bg-[#181B22]'
             }`}
           >
             <Feather className="h-3.5 w-3.5" />
@@ -256,8 +256,8 @@ export function SimilarClient() {
             onClick={() => setWiderOnly((p) => !p)}
             className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
               widerOnly
-                ? 'border-[#D94E28] bg-[#D94E28] text-white'
-                : 'border-[#DFD9CC] bg-[#FFFDF9] text-[#3D3A34] hover:bg-[#F4F1EA]'
+                ? 'border-[#FF4D1C] bg-[#FF4D1C] text-white'
+                : 'border-white/10 bg-[#12141A] text-[#CBD5E1] hover:bg-[#181B22]'
             }`}
           >
             <Maximize2 className="h-3.5 w-3.5" />
@@ -269,14 +269,14 @@ export function SimilarClient() {
       {/* Results Grid */}
       <div className="mt-8">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-display text-lg font-bold text-[#141413]">
+          <h2 className="font-display text-lg font-bold text-[#F8FAFC]">
             {similarResults.length} Alternatif Paling Mirip
           </h2>
         </div>
 
         {similarResults.length === 0 ? (
-          <div className="rounded-3xl border border-[#DFD9CC] bg-[#FFFDF9] px-6 py-12 text-center">
-            <p className="text-sm font-semibold text-[#141413]">
+          <div className="rounded-3xl border border-white/10 bg-[#12141A] px-6 py-12 text-center">
+            <p className="text-sm font-semibold text-[#F8FAFC]">
               Belum ada sepatu yang memenuhi semua toggle sekaligus.
             </p>
             <button
@@ -287,7 +287,7 @@ export function SimilarClient() {
                 setLighterOnly(false);
                 setWiderOnly(false);
               }}
-              className="mt-3 rounded-xl bg-[#141413] px-4 py-2 text-xs font-semibold text-white"
+              className="mt-3 rounded-xl bg-[#F8FAFC] px-4 py-2 text-xs font-semibold text-[#090A0D]"
             >
               Reset Filter Cepat
             </button>
@@ -297,21 +297,21 @@ export function SimilarClient() {
             {similarResults.map(({ shoe, similarity, deltas }) => (
               <article
                 key={shoe.id}
-                className="flex flex-col overflow-hidden rounded-2xl border border-[#DFD9CC] bg-[#FFFDF9] transition-all hover:border-[#C9C1B0] hover:shadow-[0_12px_32px_rgba(15,23,42,0.08)]"
+                className="flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#12141A] transition-all hover:border-white/25 hover:shadow-[0_12px_32px_rgba(15,23,42,0.08)]"
               >
                 <button
                   type="button"
                   onClick={() => setActiveDetail(shoe)}
-                  className="relative flex h-40 w-full items-center justify-center bg-[#F4F1EA] p-4 focus:outline-none"
+                  className="relative flex h-40 w-full items-center justify-center bg-[#181B22] p-4 focus:outline-none"
                 >
-                  <span className="absolute left-3 top-3 rounded-full bg-[#D94E28] px-2.5 py-0.5 font-mono-nums text-[11px] font-bold text-white">
+                  <span className="absolute left-3 top-3 rounded-full bg-[#FF4D1C] px-2.5 py-0.5 font-mono-nums text-[11px] font-bold text-white">
                     {similarity}% Mirip
                   </span>
                   <span
                     className={`absolute right-3 top-3 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
                       shoe.brandOrigin === 'local'
-                        ? 'bg-[#1B4332] text-[#F4F1EA]'
-                        : 'bg-[#FFFDF9] text-[#3D3A34]'
+                        ? 'border border-[#10B981]/30 bg-[#10B981]/15 text-[#34D399]'
+                        : 'bg-[#12141A] text-[#CBD5E1]'
                     }`}
                   >
                     {shoe.brandOrigin === 'local' ? 'Lokal ID' : 'Global'}
@@ -322,18 +322,18 @@ export function SimilarClient() {
                 <div className="flex flex-1 flex-col p-4">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="text-[11px] font-semibold uppercase tracking-wider text-[#706B60]">
+                      <div className="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">
                         {shoe.brand}
                       </div>
                       <button
                         type="button"
                         onClick={() => setActiveDetail(shoe)}
-                        className="truncate text-left font-display text-base font-bold text-[#141413] hover:text-[#D94E28]"
+                        className="truncate text-left font-display text-base font-bold text-[#F8FAFC] hover:text-[#FF4D1C]"
                       >
                         {shoe.name}
                       </button>
                     </div>
-                    <div className="shrink-0 font-mono-nums text-sm font-bold text-[#141413]">
+                    <div className="shrink-0 font-mono-nums text-sm font-bold text-[#F8FAFC]">
                       {formatIdrShort(shoe.priceIdr)}
                     </div>
                   </div>
@@ -346,12 +346,12 @@ export function SimilarClient() {
                           key={delta}
                           className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                             delta.startsWith('Hemat')
-                              ? 'bg-[#E3EFE8] text-[#1B4332]'
+                              ? 'border border-[#10B981]/30 bg-[#10B981]/15 text-[#34D399]'
                               : delta === 'Brand Lokal'
-                              ? 'bg-[#E3EFE8] text-[#1B4332]'
+                              ? 'border border-[#10B981]/30 bg-[#10B981]/15 text-[#34D399]'
                               : delta.includes('lebih ringan')
-                              ? 'bg-[#FCECE6] text-[#D94E28]'
-                              : 'bg-[#EAE4D8]/80 text-[#3D3A34]'
+                              ? 'bg-[#FF4D1C]/15 text-[#FF4D1C]'
+                              : 'bg-white/[0.07] text-[#CBD5E1]'
                           }`}
                         >
                           {delta}
@@ -363,7 +363,7 @@ export function SimilarClient() {
                   <div className="mt-auto space-y-2 pt-4">
                     <Link
                       href={`/bandingkan?ids=${baseShoe.slug},${shoe.slug}`}
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#DFD9CC] bg-[#F4F1EA] px-3 py-2 text-xs font-semibold text-[#141413] transition-colors hover:bg-[#EAE4D8]/80"
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-[#181B22] px-3 py-2 text-xs font-semibold text-[#F8FAFC] transition-colors hover:bg-white/[0.07]"
                     >
                       <Scale className="h-3.5 w-3.5" />
                       Bandingkan dengan {baseShoe.name}
@@ -381,7 +381,7 @@ export function SimilarClient() {
                             source: 'similar_page',
                           })
                         }
-                        className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#D94E28] px-2.5 py-2 text-[11px] font-semibold text-white hover:opacity-92"
+                        className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#FF4D1C] px-2.5 py-2 text-[11px] font-semibold text-white hover:opacity-92"
                       >
                         Shopee
                         <ExternalLink className="h-3 w-3" />
@@ -397,7 +397,7 @@ export function SimilarClient() {
                             source: 'similar_page',
                           })
                         }
-                        className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#141413] px-2.5 py-2 text-[11px] font-semibold text-white hover:bg-[#3D3A34]"
+                        className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#F8FAFC] px-2.5 py-2 text-[11px] font-semibold text-[#090A0D] hover:bg-white/90"
                       >
                         TikTok Shop
                         <ExternalLink className="h-3 w-3" />

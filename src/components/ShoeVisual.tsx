@@ -13,8 +13,18 @@ interface ShoeVisualProps {
   priority?: boolean;
 }
 
-function getBrandStrokeInitial(brand: string): string {
+type Archetype = 'racer' | 'trail' | 'max' | 'trainer';
+
+function getArchetype(shoe: RunningShoe): Archetype {
+  if (shoe.terrain.includes('trail')) return 'trail';
+  if (shoe.plate === 'carbon') return 'racer';
+  if (shoe.stackHeelMm >= 40) return 'max';
+  return 'trainer';
+}
+
+function getBrandCode(brand: string): string {
   if (brand === '910 Nineten') return '910';
+  if (brand === 'New Balance') return 'NB';
   return brand.slice(0, 1).toUpperCase();
 }
 
@@ -35,226 +45,314 @@ export function ShoeVisual({
           src={`${basePath}/images/shoes/${shoe.slug}.webp`}
           alt={`${shoe.brand} ${shoe.name}`}
           loading={priority ? 'eager' : 'lazy'}
-          className="h-full w-full object-contain drop-shadow-[0_14px_22px_rgba(15,23,42,0.14)]"
+          className="h-full w-full object-contain drop-shadow-[0_22px_32px_rgba(0,0,0,0.55)]"
         />
       </div>
     );
   }
 
+  const archetype = getArchetype(shoe);
   const { primary, secondary, accent, outsole } = shoe.colorway;
-  const isTrail = shoe.terrain.includes('trail');
-  const isPlated = shoe.plate !== 'none';
-  const isCarbon = shoe.plate === 'carbon';
 
-  // Scale midsole thickness realistically with stackHeelMm (30–46 mm)
-  const stackNorm = Math.max(0, Math.min(1, (shoe.stackHeelMm - 30) / 16));
-  const midsoleExtra = Math.round(stackNorm * 13); // 0..13 SVG units
-  const upperShift = Math.round(stackNorm * 5);
+  const isVeryDarkUpper = ['#0F172A', '#111827', '#1C1917', '#1E293B'].includes(
+    primary.toUpperCase()
+  );
+  const isVeryLightUpper = ['#FFFFFF', '#F8FAFC', '#F1F5F9', '#E2E8F0', '#E5E7EB'].includes(
+    primary.toUpperCase()
+  );
+  const upperBase = isVeryDarkUpper ? '#222630' : isVeryLightUpper ? '#ECEFF4' : primary;
+  const upperShadow = isVeryDarkUpper ? '#12151B' : isVeryLightUpper ? '#C9D0DC' : primary;
+  const midsoleTop = secondary === '#0F172A' ? '#252934' : '#F4F6FA';
+  const midsoleBot = secondary === '#0F172A' ? '#161922' : '#D5DCE6';
+  const outsoleColor = outsole === '#0F172A' ? '#13161D' : outsole;
+  const laceColor = isVeryLightUpper ? '#334155' : 'rgba(248,250,252,0.88)';
+  const plateColor = shoe.plate === 'carbon' ? '#090A0D' : '#64748B';
+  const meshStroke = isVeryLightUpper ? 'rgba(15,23,42,0.1)' : 'rgba(255,255,255,0.14)';
 
-  const upperBg = primary.toUpperCase() === '#FFFFFF' || primary.toUpperCase() === '#F8FAFC'
-    ? '#F4F4F5'
-    : primary;
-  const isLightUpper =
-    upperBg.toUpperCase() === '#F4F4F5' ||
-    upperBg.toUpperCase() === '#F1F5F9' ||
-    upperBg.toUpperCase() === '#E2E8F0' ||
-    upperBg.toUpperCase() === '#E5E7EB' ||
-    upperBg.toUpperCase() === '#B8F200';
-  const meshLineColor = isLightUpper ? 'rgba(15,23,42,0.09)' : 'rgba(255,255,255,0.16)';
-  const outlineColor = isLightUpper ? 'rgba(15,23,42,0.18)' : 'rgba(15,23,42,0.12)';
-  const plateColor = isCarbon ? '#0F172A' : '#64748B';
-  const midsoleStroke = 'rgba(15,23,42,0.12)';
-
-  const heelTopY = 58 - upperShift;
-  const collarLowY = 66 - upperShift;
-  const midTopY = 98 - midsoleExtra;
-  const toeTopY = 104 - Math.round(midsoleExtra * 0.55);
-  const midBotY = 126;
-  const toeBotY = 120;
+  // Archetype geometry adjustments
+  const heelStackBoost =
+    archetype === 'max' ? 14 : archetype === 'racer' ? 10 : archetype === 'trail' ? 6 : 7;
+  const upperTopY = archetype === 'racer' ? 54 : archetype === 'max' ? 48 : 52;
+  const midsoleTopY = 104 - heelStackBoost;
+  const toeMidY = archetype === 'racer' ? 96 : archetype === 'max' ? 98 : 102;
+  const toeTipY = archetype === 'racer' ? 88 : 96;
+  const heelBackX = archetype === 'racer' ? 20 : 28;
+  const collarX = archetype === 'racer' ? 62 : 58;
 
   return (
     <div className={`relative flex items-center justify-center select-none ${className}`}>
       <svg
-        viewBox="0 0 280 156"
+        viewBox="0 0 320 164"
         className="h-full w-full overflow-visible"
         role="img"
-        aria-label={`Ilustrasi sepatu ${shoe.brand} ${shoe.name} warna ${shoe.colorway.label}`}
+        aria-label={`Render sepatu ${shoe.brand} ${shoe.name} warna ${shoe.colorway.label}`}
       >
         <defs>
-          <linearGradient id={`upper-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor={upperBg} />
-            <stop offset="100%" stopColor={upperBg} stopOpacity="0.88" />
+          {/* Studio upper shading gradient */}
+          <linearGradient id={`u-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor={upperBase} />
+            <stop offset="55%" stopColor={upperBase} />
+            <stop offset="100%" stopColor={upperShadow} />
           </linearGradient>
-          <linearGradient id={`mid-${uid}`} x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor={secondary} />
-            <stop offset="100%" stopColor={secondary === '#FFFFFF' ? '#EEF2F6' : secondary} />
+
+          {/* Studio top-light highlight */}
+          <linearGradient id={`spec-${uid}`} x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity={isVeryLightUpper ? '0.55' : '0.28'} />
+            <stop offset="45%" stopColor="#FFFFFF" stopOpacity="0" />
+            <stop offset="100%" stopColor="#000000" stopOpacity="0.2" />
           </linearGradient>
-          <radialGradient id={`shadow-${uid}`} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="rgba(15,23,42,0.22)" />
-            <stop offset="70%" stopColor="rgba(15,23,42,0.08)" />
-            <stop offset="100%" stopColor="rgba(15,23,42,0)" />
+
+          {/* Midsole sculpted foam gradient */}
+          <linearGradient id={`m-${uid}`} x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor={midsoleTop} />
+            <stop offset="68%" stopColor={midsoleTop} />
+            <stop offset="100%" stopColor={midsoleBot} />
+          </linearGradient>
+
+          {/* Ambient contact shadow */}
+          <radialGradient id={`sh-${uid}`} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="rgba(0,0,0,0.68)" />
+            <stop offset="60%" stopColor="rgba(0,0,0,0.28)" />
+            <stop offset="100%" stopColor="rgba(0,0,0,0)" />
           </radialGradient>
+
+          {/* Accent gloss stripe */}
+          <linearGradient id={`ac-${uid}`} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor={accent} stopOpacity="0.92" />
+            <stop offset="100%" stopColor={accent} stopOpacity="1" />
+          </linearGradient>
         </defs>
 
-        {/* Ground contact shadow */}
+        {/* Ground studio reflection shadow */}
         {showShadow && (
-          <ellipse cx="142" cy="141" rx="108" ry="8.5" fill={`url(#shadow-${uid})`} />
+          <ellipse cx="164" cy="148" rx="126" ry="9" fill={`url(#sh-${uid})`} />
         )}
 
-        {/* Shoe upper silhouette */}
+        {/* Inner collar recess */}
+        <path
+          d={`M ${collarX - 6} ${upperTopY + 12} C ${collarX + 18} ${upperTopY + 14}, ${collarX + 52} ${upperTopY + 16}, ${collarX + 78} ${upperTopY - 8} L ${collarX + 68} ${midsoleTopY} L ${collarX - 10} ${midsoleTopY} Z`}
+          fill="#0C0F14"
+        />
+
+        {/* Main Upper Body */}
         <path
           d={`
-            M 34 ${midTopY + 3}
-            C 30 ${heelTopY + 18}, 37 ${heelTopY - 2}, 49 ${heelTopY - 1}
-            C 58 ${heelTopY}, 66 ${collarLowY}, 84 ${collarLowY + 4}
-            C 102 ${collarLowY + 7}, 115 ${collarLowY - 12}, 126 ${collarLowY - 14}
-            C 138 ${collarLowY - 16}, 152 ${collarLowY - 2}, 174 ${collarLowY + 12}
-            C 198 ${collarLowY + 26}, 235 ${toeTopY - 18}, 250 ${toeTopY - 6}
-            C 256 ${toeTopY}, 257 ${toeTopY + 9}, 250 ${toeTopY + 12}
-            L 34 ${midTopY + 8}
+            M 39 ${midsoleTopY + 4}
+            C 36 ${upperTopY + 26}, ${collarX - 14} ${upperTopY + 4}, ${collarX - 2} ${upperTopY + 2}
+            C ${collarX + 11} ${upperTopY + 1}, ${collarX + 22} ${upperTopY + 20}, ${collarX + 42} ${upperTopY + 22}
+            C ${collarX + 62} ${upperTopY + 24}, 126 ${upperTopY - 8}, 142 ${upperTopY - 11}
+            C 156 ${upperTopY - 14}, 172 ${upperTopY + 6}, 198 ${upperTopY + 22}
+            C 228 ${upperTopY + 38}, 268 ${toeMidY - 26}, 288 ${toeMidY - 12}
+            C 295 ${toeMidY - 6}, 296 ${toeMidY + 4}, 287 ${toeMidY + 7}
+            L 39 ${midsoleTopY + 6}
             Z
           `}
-          fill={`url(#upper-${uid})`}
-          stroke={outlineColor}
-          strokeWidth="1.2"
+          fill={`url(#u-${uid})`}
+          stroke="rgba(255,255,255,0.14)"
+          strokeWidth="1"
           strokeLinejoin="round"
         />
 
-        {/* Collar inner lining */}
+        {/* Specular studio lighting overlay on upper */}
         <path
           d={`
-            M 48 ${heelTopY + 2}
-            C 58 ${heelTopY + 3}, 69 ${collarLowY + 2}, 86 ${collarLowY + 5}
-            C 98 ${collarLowY + 7}, 109 ${collarLowY - 4}, 118 ${collarLowY - 9}
-            L 111 ${collarLowY + 5}
-            C 94 ${collarLowY + 15}, 66 ${collarLowY + 14}, 47 ${heelTopY + 12}
+            M 39 ${midsoleTopY + 4}
+            C 36 ${upperTopY + 26}, ${collarX - 14} ${upperTopY + 4}, ${collarX - 2} ${upperTopY + 2}
+            C ${collarX + 11} ${upperTopY + 1}, ${collarX + 22} ${upperTopY + 20}, ${collarX + 42} ${upperTopY + 22}
+            C ${collarX + 62} ${upperTopY + 24}, 126 ${upperTopY - 8}, 142 ${upperTopY - 11}
+            C 156 ${upperTopY - 14}, 172 ${upperTopY + 6}, 198 ${upperTopY + 22}
+            C 228 ${upperTopY + 38}, 268 ${toeMidY - 26}, 288 ${toeMidY - 12}
+            C 295 ${toeMidY - 6}, 296 ${toeMidY + 4}, 287 ${toeMidY + 7}
+            L 39 ${midsoleTopY + 6}
             Z
           `}
-          fill={isLightUpper ? '#CBD5E1' : 'rgba(15,23,42,0.34)'}
+          fill={`url(#spec-${uid})`}
+          opacity="0.8"
         />
 
-        {/* Heel counter accent */}
+        {/* Padded collar lip */}
         <path
-          d={`
-            M 34 ${midTopY + 2}
-            C 32 ${midTopY - 14}, 37 ${heelTopY + 12}, 49 ${heelTopY + 10}
-            C 56 ${heelTopY + 15}, 59 ${midTopY - 6}, 66 ${midTopY + 2}
-            Z
-          `}
-          fill={accent}
-          opacity="0.9"
-        />
-
-        {/* Breathable engineered mesh lines */}
-        <g stroke={meshLineColor} strokeWidth="1.1" strokeLinecap="round">
-          <path d={`M 134 ${collarLowY + 11} Q 158 ${collarLowY + 20} 184 ${toeTopY - 1}`} fill="none" />
-          <path d={`M 122 ${collarLowY + 18} Q 152 ${collarLowY + 28} 196 ${toeTopY + 4}`} fill="none" />
-          <path d={`M 106 ${midTopY - 8} Q 150 ${midTopY - 4} 214 ${toeTopY + 6}`} fill="none" />
-        </g>
-
-        {/* Speed lacing cage */}
-        <g stroke={isLightUpper ? 'rgba(15,23,42,0.35)' : 'rgba(255,255,255,0.68)'} strokeWidth="2" strokeLinecap="round">
-          <line x1="128" y1={collarLowY - 10} x2="136" y2={collarLowY - 4} />
-          <line x1="140" y1={collarLowY - 4} x2="148" y2={collarLowY + 2} />
-          <line x1="152" y1={collarLowY + 3} x2="160" y2={collarLowY + 9} />
-          <line x1="164" y1={collarLowY + 10} x2="172" y2={collarLowY + 15} />
-        </g>
-
-        {/* Dynamic side brand stripe / chevron */}
-        <path
-          d={`
-            M 102 ${midTopY - 4}
-            C 122 ${midTopY - 12}, 150 ${collarLowY + 22}, 186 ${toeTopY + 1}
-            C 164 ${toeTopY - 6}, 136 ${midTopY - 22}, 110 ${midTopY - 14}
-            Z
-          `}
-          fill={accent}
-        />
-
-        {/* Midsole sculpted foam */}
-        <path
-          d={`
-            M 25 ${midTopY + 6}
-            C 26 ${midTopY - 2}, 42 ${midTopY - 1}, 68 ${midTopY + 2}
-            C 116 ${midTopY + 6}, 178 ${toeTopY + 1}, 232 ${toeTopY + 1}
-            C 249 ${toeTopY + 1}, 260 ${toeTopY + 5}, 261 ${toeTopY + 12}
-            C 256 ${toeBotY + 4}, 236 ${midBotY + 2}, 196 ${midBotY + 2}
-            L 78 ${midBotY + 4}
-            C 44 ${midBotY + 5}, 24 ${midBotY - 2}, 22 ${midTopY + 15}
-            Z
-          `}
-          fill={`url(#mid-${uid})`}
-          stroke={midsoleStroke}
-          strokeWidth="1.2"
-          strokeLinejoin="round"
-        />
-
-        {/* Midsole bevel sculpture groove */}
-        <path
-          d={`M 32 ${midTopY + 14} C 74 ${midTopY + 17}, 152 ${midBotY - 11}, 248 ${toeBotY - 4}`}
+          d={`M ${collarX - 2} ${upperTopY + 3} C ${collarX + 11} ${upperTopY + 3}, ${collarX + 22} ${upperTopY + 20}, ${collarX + 42} ${upperTopY + 22} C ${collarX + 58} ${upperTopY + 23}, 122 ${upperTopY}, 136 ${upperTopY - 8}`}
           fill="none"
-          stroke="rgba(15,23,42,0.08)"
-          strokeWidth="1.5"
+          stroke={isVeryLightUpper ? '#94A3B8' : 'rgba(255,255,255,0.28)'}
+          strokeWidth="3.2"
           strokeLinecap="round"
         />
 
-        {/* Carbon / Nylon Plate indicator line */}
-        {isPlated && (
+        {/* Sculpted Heel Counter Overlay */}
+        <path
+          d={`M 38 ${midsoleTopY + 4} C 35 ${midsoleTopY - 16}, 42 ${upperTopY + 14}, 58 ${upperTopY + 18} C 64 ${upperTopY + 34}, 72 ${midsoleTopY - 10}, 86 ${midsoleTopY + 4} Z`}
+          fill={isVeryDarkUpper ? '#14171F' : 'rgba(15,23,42,0.22)'}
+        />
+
+        {/* Heel pull-tab / speed wing */}
+        <path
+          d={`M ${collarX - 10} ${upperTopY + 6} L ${collarX - 20} ${upperTopY - 3} L ${collarX - 4} ${upperTopY + 2} Z`}
+          fill={accent}
+        />
+
+        {/* Trail protective toe bumper */}
+        {archetype === 'trail' && (
           <path
-            d={`M 38 ${midTopY + 16} C 94 ${midBotY - 10}, 168 ${midBotY - 7}, 242 ${toeBotY - 4}`}
-            fill="none"
-            stroke={plateColor}
-            strokeWidth={isCarbon ? '3.4' : '2.4'}
-            strokeDasharray={isCarbon ? undefined : '8 4'}
-            strokeLinecap="round"
-            opacity="0.92"
+            d={`M 244 ${midsoleTopY + 6} C 254 ${toeMidY - 16}, 274 ${toeMidY - 17}, 288 ${toeMidY - 10} C 294 ${toeMidY - 4}, 295 ${toeMidY + 4}, 286 ${toeMidY + 6} L 244 ${midsoleTopY + 6} Z`}
+            fill="#14161A"
+            opacity="0.72"
           />
         )}
 
-        {/* Outsole rubber */}
+        {/* Dynamic engineered mesh striations */}
+        <g stroke={meshStroke} strokeWidth="1" strokeLinecap="round" fill="none">
+          <path d={`M 134 ${upperTopY + 18} Q 182 ${upperTopY + 34} 236 ${toeMidY - 4}`} />
+          <path d={`M 116 ${upperTopY + 26} Q 172 ${upperTopY + 42} 248 ${toeMidY}`} />
+          <path d={`M 96 ${midsoleTopY - 10} Q 160 ${midsoleTopY - 6} 256 ${toeMidY + 1}`} />
+          <path d={`M 164 ${upperTopY + 14} L 154 ${midsoleTopY}`} />
+          <path d={`M 192 ${upperTopY + 26} L 180 ${midsoleTopY}`} />
+          <path d={`M 220 ${upperTopY + 38} L 208 ${midsoleTopY}`} />
+        </g>
+
+        {/* Speed Brand Vector Slash */}
         <path
           d={`
-            M 24 ${midBotY - 1}
-            C 34 ${midBotY + 5}, 56 ${midBotY + 7}, 82 ${midBotY + 6}
-            L 198 ${midBotY + 4}
-            C 228 ${midBotY + 4}, 250 ${toeBotY + 4}, 259 ${toeTopY + 11}
-            L 255 ${toeTopY + 15}
-            C 244 ${toeBotY + 7}, 224 ${midBotY + 9}, 196 ${midBotY + 9}
-            L 78 ${midBotY + 11}
-            C 48 ${midBotY + 11}, 28 ${midBotY + 7}, 22 ${midBotY + 1}
+            M 100 ${midsoleTopY - 4}
+            C 128 ${midsoleTopY - 20}, 168 ${upperTopY + 22}, 220 ${upperTopY + 40}
+            C 194 ${upperTopY + 42}, 152 ${midsoleTopY - 2}, 116 ${midsoleTopY + 2}
             Z
           `}
-          fill={outsole}
+          fill={`url(#ac-${uid})`}
+        />
+        <path
+          d={`M 122 ${midsoleTopY - 1} C 150 ${midsoleTopY - 10}, 182 ${upperTopY + 32}, 212 ${upperTopY + 42}`}
+          fill="none"
+          stroke={accent}
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          opacity="0.7"
         />
 
-        {/* Trail aggressive lugs */}
-        {isTrail && (
-          <g fill={outsole}>
-            <polygon points="34,132 42,132 40,138 35,138" />
-            <polygon points="52,134 62,134 60,140 53,140" />
-            <polygon points="72,135 82,135 80,141 73,141" />
-            <polygon points="94,134 104,134 102,140 95,140" />
-            <polygon points="118,133 128,133 126,139 119,139" />
-            <polygon points="142,132 152,132 150,138 143,138" />
-            <polygon points="166,131 176,131 174,137 167,137" />
-            <polygon points="190,130 200,130 198,136 191,136" />
-            <polygon points="214,129 224,129 222,135 215,135" />
-            <polygon points="236,125 245,123 243,130 237,130" />
+        {/* Lacing Eyestay + Laces */}
+        <path
+          d={`M 138 ${upperTopY - 8} C 156 ${upperTopY - 4}, 178 ${upperTopY + 12}, 204 ${upperTopY + 26} L 198 ${upperTopY + 32} C 172 ${upperTopY + 18}, 152 ${upperTopY + 4}, 134 ${upperTopY} Z`}
+          fill={isVeryLightUpper ? 'rgba(15,23,42,0.12)' : 'rgba(0,0,0,0.28)'}
+        />
+        <g stroke={laceColor} strokeWidth="2.4" strokeLinecap="round">
+          <line x1="143" y1={upperTopY - 6} x2="152" y2={upperTopY + 1} />
+          <line x1="156" y1={upperTopY + 1} x2="165" y2={upperTopY + 8} />
+          <line x1="169" y1={upperTopY + 8} x2="178" y2={upperTopY + 16} />
+          <line x1="183" y1={upperTopY + 16} x2="192" y2={upperTopY + 24} />
+        </g>
+
+        {/* Sculpted Midsole Superfoam */}
+        <path
+          d={`
+            M ${heelBackX} ${midsoleTopY + 12}
+            C ${heelBackX + 4} ${midsoleTopY - 1}, 42 ${midsoleTopY - 2}, 78 ${midsoleTopY + 2}
+            C 138 ${midsoleTopY + 6}, 206 ${toeMidY + 2}, 266 ${toeTipY + 6}
+            C 286 ${toeTipY + 4}, 298 ${toeTipY + 10}, 298 ${toeTipY + 18}
+            C 292 ${toeMidY + 24}, 268 ${134}, 220 ${136}
+            L 86 ${138}
+            C 48 ${138}, 22 ${134}, ${heelBackX - 2} ${midsoleTopY + 22}
+            Z
+          `}
+          fill={`url(#m-${uid})`}
+          stroke="rgba(15,23,42,0.18)"
+          strokeWidth="1"
+          strokeLinejoin="round"
+        />
+
+        {/* Midsole sculpted aero groove */}
+        <path
+          d={`M ${heelBackX + 10} ${midsoleTopY + 15} C 78 ${midsoleTopY + 18}, 168 ${126}, 284 ${toeMidY + 15}`}
+          fill="none"
+          stroke={secondary === '#0F172A' ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.11)'}
+          strokeWidth="1.8"
+          strokeLinecap="round"
+        />
+
+        {/* Racer cutaway speed slot & carbon/nylon plate strip */}
+        {archetype === 'racer' && (
+          <>
+            <path
+              d="M 118 128 C 148 126, 178 124, 206 123 L 202 132 C 174 134, 146 135, 114 135 Z"
+              fill={accent}
+              opacity="0.22"
+            />
+            <path
+              d={`M 36 ${midsoleTopY + 18} C 102 128, 188 130, 282 ${toeMidY + 14}`}
+              fill="none"
+              stroke={plateColor}
+              strokeWidth="4"
+              strokeLinecap="round"
+            />
+          </>
+        )}
+        {shoe.plate === 'nylon' && (
+          <path
+            d={`M 48 ${midsoleTopY + 18} C 110 128, 186 129, 272 ${toeMidY + 14}`}
+            fill="none"
+            stroke={accent}
+            strokeWidth="2.8"
+            strokeDasharray="10 5"
+            strokeLinecap="round"
+            opacity="0.9"
+          />
+        )}
+
+        {/* Max-cushion wave foam accent */}
+        {archetype === 'max' && (
+          <path
+            d={`M 36 ${midsoleTopY + 14} C 82 ${midsoleTopY + 24}, 146 ${midsoleTopY + 8}, 222 ${toeMidY + 10} C 254 ${toeMidY + 14}, 276 ${toeMidY + 10}, 290 ${toeTipY + 14}`}
+            fill="none"
+            stroke={accent}
+            strokeWidth="3"
+            strokeLinecap="round"
+            opacity="0.55"
+          />
+        )}
+
+        {/* Multi-zone Rubber Outsole */}
+        <path
+          d={`
+            M ${heelBackX + 2} 131
+            C 36 137, 62 139, 92 138
+            L 222 135
+            C 256 134, 280 127, 297 ${toeTipY + 16}
+            L 293 ${toeTipY + 21}
+            C 276 133, 252 140, 220 141
+            L 90 143
+            C 56 144, 32 140, ${heelBackX} 135
+            Z
+          `}
+          fill={outsoleColor}
+        />
+
+        {/* Trail deep rubber lugs */}
+        {archetype === 'trail' && (
+          <g fill={outsoleColor}>
+            <polygon points="38,140 48,140 46,146 39,146" />
+            <polygon points="58,142 70,142 68,148 59,148" />
+            <polygon points="82,142 94,142 92,149 83,149" />
+            <polygon points="108,142 120,142 118,148 109,148" />
+            <polygon points="134,141 146,141 144,147 135,147" />
+            <polygon points="160,140 172,140 170,146 161,146" />
+            <polygon points="186,139 198,139 196,145 187,145" />
+            <polygon points="212,138 224,137 222,143 213,143" />
+            <polygon points="238,134 249,132 248,139 239,140" />
+            <polygon points="262,127 273,123 272,131 263,133" />
           </g>
         )}
 
-        {/* Micro brand badge at heel tab */}
+        {/* Crisp heel monogram */}
         <text
-          x="45"
-          y={midTopY - 4}
-          fill={accent === '#0F172A' || accent === '#111827' ? '#FFFFFF' : '#0F172A'}
-          fontSize="6.5"
+          x="52"
+          y={midsoleTopY - 4}
+          fill={isVeryLightUpper ? '#0F172A' : '#F8FAFC'}
+          fontSize="7"
           fontWeight="800"
           textAnchor="middle"
           fontFamily="var(--font-display), sans-serif"
-          opacity="0.85"
+          opacity="0.72"
         >
-          {getBrandStrokeInitial(shoe.brand)}
+          {getBrandCode(shoe.brand)}
         </text>
       </svg>
     </div>

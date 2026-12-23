@@ -51,17 +51,17 @@ interface FilterGroupProps {
 function FilterGroup({ title, defaultOpen = true, children }: FilterGroupProps) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className="border-b border-[#DFD9CC] py-3.5 first:pt-0 last:border-b-0">
+    <div className="border-b border-white/10 py-3.5 first:pt-0 last:border-b-0">
       <button
         type="button"
         onClick={() => setOpen((p) => !p)}
-        className="flex w-full items-center justify-between text-left text-xs font-bold uppercase tracking-wider text-[#3D3A34]"
+        className="flex w-full items-center justify-between text-left text-xs font-bold uppercase tracking-wider text-[#CBD5E1]"
       >
         <span>{title}</span>
         {open ? (
-          <ChevronUp className="h-3.5 w-3.5 text-[#706B60]" />
+          <ChevronUp className="h-3.5 w-3.5 text-[#94A3B8]" />
         ) : (
-          <ChevronDown className="h-3.5 w-3.5 text-[#706B60]" />
+          <ChevronDown className="h-3.5 w-3.5 text-[#94A3B8]" />
         )}
       </button>
       {open && <div className="mt-2.5">{children}</div>}
@@ -206,8 +206,8 @@ export function CatalogClient() {
               onClick={() => setOrigin(opt.value as BrandOrigin | '')}
               className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
                 origin === opt.value
-                  ? 'border-[#141413] bg-[#141413] text-white'
-                  : 'border-[#DFD9CC] bg-[#FFFDF9] text-[#3D3A34] hover:border-[#C9C1B0]'
+                  ? 'border-[#FF4D1C] bg-[#FF4D1C] text-white'
+                  : 'border-white/10 bg-[#12141A] text-[#CBD5E1] hover:border-white/25'
               }`}
             >
               {opt.label}
@@ -226,8 +226,8 @@ export function CatalogClient() {
               onClick={() => setTerrain(t)}
               className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
                 terrain === t
-                  ? 'border-[#D94E28] bg-[#D94E28] text-white'
-                  : 'border-[#DFD9CC] bg-[#FFFDF9] text-[#3D3A34] hover:border-[#C9C1B0]'
+                  ? 'border-[#FF4D1C] bg-[#FF4D1C] text-white'
+                  : 'border-white/10 bg-[#12141A] text-[#CBD5E1] hover:border-white/25'
               }`}
             >
               {t ? TERRAIN_LABELS[t].split(' / ')[0] : 'Semua'}
@@ -246,8 +246,8 @@ export function CatalogClient() {
               onClick={() => setUseCase(u)}
               className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
                 useCase === u
-                  ? 'border-[#D94E28] bg-[#D94E28] text-white'
-                  : 'border-[#DFD9CC] bg-[#FFFDF9] text-[#3D3A34] hover:border-[#C9C1B0]'
+                  ? 'border-[#FF4D1C] bg-[#FF4D1C] text-white'
+                  : 'border-white/10 bg-[#12141A] text-[#CBD5E1] hover:border-white/25'
               }`}
             >
               {u ? USE_CASE_LABELS[u] : 'Semua'}
@@ -259,8 +259,8 @@ export function CatalogClient() {
       {/* 4. Rentang Harga */}
       <FilterGroup title="Harga Maksimal">
         <div className="flex items-center justify-between text-xs font-mono-nums">
-          <span className="text-[#706B60]">Batas</span>
-          <span className="font-bold text-[#D94E28]">
+          <span className="text-[#94A3B8]">Batas</span>
+          <span className="font-bold text-[#FF4D1C]">
             {maxPrice >= 4_500_000 ? 'Tanpa batas' : formatIdr(maxPrice)}
           </span>
         </div>
@@ -286,8 +286,8 @@ export function CatalogClient() {
               onClick={() => setPlate(p)}
               className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
                 plate === p
-                  ? 'border-[#141413] bg-[#141413] text-white'
-                  : 'border-[#DFD9CC] bg-[#FFFDF9] text-[#3D3A34] hover:border-[#C9C1B0]'
+                  ? 'border-[#FF4D1C] bg-[#FF4D1C] text-white'
+                  : 'border-white/10 bg-[#12141A] text-[#CBD5E1] hover:border-white/25'
               }`}
             >
               {p ? PLATE_LABELS[p] : 'Semua'}
@@ -306,8 +306,8 @@ export function CatalogClient() {
               onClick={() => setCushioning(c)}
               className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
                 cushioning === c
-                  ? 'border-[#141413] bg-[#141413] text-white'
-                  : 'border-[#DFD9CC] bg-[#FFFDF9] text-[#3D3A34] hover:border-[#C9C1B0]'
+                  ? 'border-[#FF4D1C] bg-[#FF4D1C] text-white'
+                  : 'border-white/10 bg-[#12141A] text-[#CBD5E1] hover:border-white/25'
               }`}
             >
               {c ? CUSHIONING_LABELS[c].split(' ')[0] : 'Semua'}
@@ -326,8 +326,8 @@ export function CatalogClient() {
               onClick={() => setFootWidth(w)}
               className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
                 footWidth === w
-                  ? 'border-[#141413] bg-[#141413] text-white'
-                  : 'border-[#DFD9CC] bg-[#FFFDF9] text-[#3D3A34] hover:border-[#C9C1B0]'
+                  ? 'border-[#FF4D1C] bg-[#FF4D1C] text-white'
+                  : 'border-white/10 bg-[#12141A] text-[#CBD5E1] hover:border-white/25'
               }`}
             >
               {w ? FOOT_WIDTH_LABELS[w] : 'Semua'}
@@ -346,8 +346,8 @@ export function CatalogClient() {
               onClick={() => setArchSupport(a)}
               className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
                 archSupport === a
-                  ? 'border-[#141413] bg-[#141413] text-white'
-                  : 'border-[#DFD9CC] bg-[#FFFDF9] text-[#3D3A34] hover:border-[#C9C1B0]'
+                  ? 'border-[#FF4D1C] bg-[#FF4D1C] text-white'
+                  : 'border-white/10 bg-[#12141A] text-[#CBD5E1] hover:border-white/25'
               }`}
             >
               {a ? ARCH_SUPPORT_LABELS[a] : 'Semua'}
@@ -364,15 +364,15 @@ export function CatalogClient() {
             return (
               <label
                 key={brand}
-                className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1 text-xs text-[#3D3A34] hover:bg-[#EAE4D8]/80"
+                className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1 text-xs text-[#CBD5E1] hover:bg-white/[0.07]"
               >
                 <input
                   type="checkbox"
                   checked={checked}
                   onChange={() => toggleBrand(brand)}
-                  className="h-3.5 w-3.5 rounded border-zinc-300 accent-[#141413]"
+                  className="h-3.5 w-3.5 rounded border-white/20 accent-[#FF4D1C]"
                 />
-                <span className={checked ? 'font-semibold text-[#141413]' : ''}>{brand}</span>
+                <span className={checked ? 'font-semibold text-[#F8FAFC]' : ''}>{brand}</span>
               </label>
             );
           })}
@@ -384,26 +384,26 @@ export function CatalogClient() {
   return (
     <main className="mx-auto max-w-7xl px-4 pb-24 pt-6 sm:px-6">
       {/* Page header */}
-      <div className="flex flex-col justify-between gap-4 border-b border-[#DFD9CC] pb-5 sm:flex-row sm:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-end">
         <div>
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-[#141413] sm:text-3xl">
+          <h1 className="font-display text-2xl font-extrabold tracking-tight text-[#F8FAFC] sm:text-3xl">
             Katalog Sepatu Lari
           </h1>
-          <p className="mt-1 text-sm text-[#706B60]">
-            Menampilkan <strong className="font-mono-nums text-[#141413]">{filteredShoes.length}</strong> dari{' '}
+          <p className="mt-1 text-sm text-[#94A3B8]">
+            Menampilkan <strong className="font-mono-nums text-[#F8FAFC]">{filteredShoes.length}</strong> dari{' '}
             {RUNNING_SHOES.length} sepatu terkurasi (Lokal Indonesia &amp; Global).
           </p>
         </div>
 
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <div className="relative w-full sm:w-64">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#706B60]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Cari nama, brand, busa..."
-              className="w-full rounded-xl border border-[#DFD9CC] bg-[#FFFDF9] py-2 pl-9 pr-3 text-sm text-[#141413] placeholder:text-[#706B60] focus:border-[#D94E28] focus:outline-none"
+              className="w-full rounded-xl border border-white/10 bg-[#12141A] py-2 pl-9 pr-3 text-sm text-[#F8FAFC] placeholder:text-[#94A3B8] focus:border-[#FF4D1C] focus:outline-none"
             />
           </div>
 
@@ -411,7 +411,7 @@ export function CatalogClient() {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortKey)}
-              className="flex-1 rounded-xl border border-[#DFD9CC] bg-[#FFFDF9] px-3 py-2 text-xs font-semibold text-[#141413] focus:border-[#D94E28] focus:outline-none sm:flex-none"
+              className="flex-1 rounded-xl border border-white/10 bg-[#12141A] px-3 py-2 text-xs font-semibold text-[#F8FAFC] focus:border-[#FF4D1C] focus:outline-none sm:flex-none"
               aria-label="Urutkan katalog"
             >
               <option value="popular">Urutkan: Terpopuler</option>
@@ -425,7 +425,7 @@ export function CatalogClient() {
             <button
               type="button"
               onClick={() => setMobileFilterOpen(true)}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[#DFD9CC] bg-[#FFFDF9] px-3.5 py-2 text-xs font-semibold text-[#141413] lg:hidden"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-white/10 bg-[#12141A] px-3.5 py-2 text-xs font-semibold text-[#F8FAFC] lg:hidden"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
               Filter{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
@@ -441,7 +441,7 @@ export function CatalogClient() {
             <button
               type="button"
               onClick={() => setOrigin('')}
-              className="inline-flex items-center gap-1 rounded-full bg-[#141413] px-2.5 py-1 text-xs font-semibold text-white"
+              className="inline-flex items-center gap-1 rounded-full bg-[#F8FAFC] px-2.5 py-1 text-xs font-semibold text-[#090A0D]"
             >
               {origin === 'local' ? 'Brand Lokal' : 'Brand Global'}
               <X className="h-3 w-3" />
@@ -451,7 +451,7 @@ export function CatalogClient() {
             <button
               type="button"
               onClick={() => setTerrain('')}
-              className="inline-flex items-center gap-1 rounded-full bg-[#D94E28]/10 px-2.5 py-1 text-xs font-semibold text-[#D94E28]"
+              className="inline-flex items-center gap-1 rounded-full bg-[#FF4D1C]/10 px-2.5 py-1 text-xs font-semibold text-[#FF4D1C]"
             >
               {TERRAIN_LABELS[terrain]}
               <X className="h-3 w-3" />
@@ -461,7 +461,7 @@ export function CatalogClient() {
             <button
               type="button"
               onClick={() => setUseCase('')}
-              className="inline-flex items-center gap-1 rounded-full bg-[#D94E28]/10 px-2.5 py-1 text-xs font-semibold text-[#D94E28]"
+              className="inline-flex items-center gap-1 rounded-full bg-[#FF4D1C]/10 px-2.5 py-1 text-xs font-semibold text-[#FF4D1C]"
             >
               {USE_CASE_LABELS[useCase]}
               <X className="h-3 w-3" />
@@ -471,7 +471,7 @@ export function CatalogClient() {
             <button
               type="button"
               onClick={() => setPlate('')}
-              className="inline-flex items-center gap-1 rounded-full bg-[#141413] px-2.5 py-1 text-xs font-semibold text-white"
+              className="inline-flex items-center gap-1 rounded-full bg-[#F8FAFC] px-2.5 py-1 text-xs font-semibold text-[#090A0D]"
             >
               {PLATE_LABELS[plate]}
               <X className="h-3 w-3" />
@@ -481,7 +481,7 @@ export function CatalogClient() {
             <button
               type="button"
               onClick={() => setMaxPrice(4_500_000)}
-              className="inline-flex items-center gap-1 rounded-full bg-[#DFD9CC] px-2.5 py-1 text-xs font-semibold text-[#141413]"
+              className="inline-flex items-center gap-1 rounded-full bg-white/12 px-2.5 py-1 text-xs font-semibold text-[#F8FAFC]"
             >
               ≤ {formatIdrShort(maxPrice)}
               <X className="h-3 w-3" />
@@ -491,7 +491,7 @@ export function CatalogClient() {
             <button
               type="button"
               onClick={() => setFootWidth('')}
-              className="inline-flex items-center gap-1 rounded-full bg-[#DFD9CC] px-2.5 py-1 text-xs font-semibold text-[#141413]"
+              className="inline-flex items-center gap-1 rounded-full bg-white/12 px-2.5 py-1 text-xs font-semibold text-[#F8FAFC]"
             >
               Lebar: {FOOT_WIDTH_LABELS[footWidth]}
               <X className="h-3 w-3" />
@@ -501,7 +501,7 @@ export function CatalogClient() {
             <button
               type="button"
               onClick={() => setArchSupport('')}
-              className="inline-flex items-center gap-1 rounded-full bg-[#DFD9CC] px-2.5 py-1 text-xs font-semibold text-[#141413]"
+              className="inline-flex items-center gap-1 rounded-full bg-white/12 px-2.5 py-1 text-xs font-semibold text-[#F8FAFC]"
             >
               {ARCH_SUPPORT_LABELS[archSupport]}
               <X className="h-3 w-3" />
@@ -511,7 +511,7 @@ export function CatalogClient() {
             <button
               type="button"
               onClick={() => setCushioning('')}
-              className="inline-flex items-center gap-1 rounded-full bg-[#DFD9CC] px-2.5 py-1 text-xs font-semibold text-[#141413]"
+              className="inline-flex items-center gap-1 rounded-full bg-white/12 px-2.5 py-1 text-xs font-semibold text-[#F8FAFC]"
             >
               {CUSHIONING_LABELS[cushioning]}
               <X className="h-3 w-3" />
@@ -522,7 +522,7 @@ export function CatalogClient() {
               key={brand}
               type="button"
               onClick={() => toggleBrand(brand)}
-              className="inline-flex items-center gap-1 rounded-full bg-[#DFD9CC] px-2.5 py-1 text-xs font-semibold text-[#141413]"
+              className="inline-flex items-center gap-1 rounded-full bg-white/12 px-2.5 py-1 text-xs font-semibold text-[#F8FAFC]"
             >
               {brand}
               <X className="h-3 w-3" />
@@ -531,7 +531,7 @@ export function CatalogClient() {
           <button
             type="button"
             onClick={resetAllFilters}
-            className="ml-1 text-xs font-semibold text-[#706B60] hover:text-[#141413] hover:underline"
+            className="ml-1 text-xs font-semibold text-[#94A3B8] hover:text-[#F8FAFC] hover:underline"
           >
             Reset semua
           </button>
@@ -542,14 +542,14 @@ export function CatalogClient() {
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Desktop Sidebar */}
         <aside className="hidden lg:col-span-3 lg:block">
-          <div className="sticky top-20 rounded-2xl border border-[#DFD9CC] bg-[#FFFDF9] p-4">
+          <div className="sticky top-20 rounded-2xl border border-white/10 bg-[#12141A] p-4">
             <div className="mb-3 flex items-center justify-between">
-              <span className="text-sm font-bold text-[#141413]">Filter</span>
+              <span className="text-sm font-bold text-[#F8FAFC]">Filter</span>
               {activeFilterCount > 0 && (
                 <button
                   type="button"
                   onClick={resetAllFilters}
-                  className="text-xs font-semibold text-[#D94E28] hover:underline"
+                  className="text-xs font-semibold text-[#FF4D1C] hover:underline"
                 >
                   Reset
                 </button>
@@ -562,17 +562,17 @@ export function CatalogClient() {
         {/* Product Grid */}
         <div className="lg:col-span-9">
           {filteredShoes.length === 0 ? (
-            <div className="rounded-3xl border border-[#DFD9CC] bg-[#FFFDF9] px-6 py-16 text-center">
-              <p className="font-display text-lg font-bold text-[#141413]">
+            <div className="rounded-3xl border border-white/10 bg-[#12141A] px-6 py-16 text-center">
+              <p className="font-display text-lg font-bold text-[#F8FAFC]">
                 Tidak ada sepatu yang sesuai filter ini
               </p>
-              <p className="mt-1 text-sm text-[#706B60]">
+              <p className="mt-1 text-sm text-[#94A3B8]">
                 Longgarkan batas harga atau reset salah satu filter untuk melihat opsi lain.
               </p>
               <button
                 type="button"
                 onClick={resetAllFilters}
-                className="mt-5 rounded-xl bg-[#141413] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#D94E28]"
+                className="mt-5 rounded-xl bg-[#F8FAFC] px-5 py-2.5 text-sm font-semibold text-[#090A0D] transition-colors hover:bg-[#FF4D1C] hover:text-white"
               >
                 Reset Semua Filter
               </button>
@@ -584,24 +584,24 @@ export function CatalogClient() {
                 return (
                   <article
                     key={shoe.id}
-                    className="group flex flex-col overflow-hidden rounded-2xl border border-[#DFD9CC] bg-[#FFFDF9] transition-all hover:border-[#C9C1B0] hover:shadow-[0_12px_32px_rgba(15,23,42,0.08)]"
+                    className="group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#12141A] transition-all hover:border-white/25 hover:shadow-[0_12px_32px_rgba(15,23,42,0.08)]"
                   >
                     <button
                       type="button"
                       onClick={() => setActiveShoe(shoe)}
-                      className="relative flex h-44 w-full items-center justify-center bg-[#F4F1EA] p-4 focus:outline-none"
+                      className="relative flex h-44 w-full items-center justify-center bg-[#181B22] p-4 focus:outline-none"
                     >
                       <span
                         className={`absolute left-3 top-3 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
                           shoe.brandOrigin === 'local'
-                            ? 'bg-[#1B4332] text-[#F4F1EA]'
-                            : 'bg-[#FFFDF9] text-[#3D3A34] shadow-xs'
+                            ? 'border border-[#10B981]/30 bg-[#10B981]/15 text-[#34D399]'
+                            : 'bg-[#12141A] text-[#CBD5E1] shadow-xs'
                         }`}
                       >
                         {shoe.brandOrigin === 'local' ? 'Lokal ID' : 'Global'}
                       </span>
                       {shoe.plate !== 'none' && (
-                        <span className="absolute right-3 top-3 rounded-full bg-[#141413] px-2 py-0.5 text-[10px] font-semibold text-white">
+                        <span className="absolute right-3 top-3 rounded-full bg-[#F8FAFC] px-2 py-0.5 text-[10px] font-semibold text-[#090A0D]">
                           {shoe.plate === 'carbon' ? 'Karbon' : 'Nylon'}
                         </span>
                       )}
@@ -614,30 +614,30 @@ export function CatalogClient() {
                     <div className="flex flex-1 flex-col p-4">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#706B60]">
+                          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">
                             {shoe.brand}
                           </div>
                           <button
                             type="button"
                             onClick={() => setActiveShoe(shoe)}
-                            className="truncate text-left font-display text-base font-bold text-[#141413] transition-colors hover:text-[#D94E28]"
+                            className="truncate text-left font-display text-base font-bold text-[#F8FAFC] transition-colors hover:text-[#FF4D1C]"
                           >
                             {shoe.name}
                           </button>
                         </div>
-                        <div className="shrink-0 text-right font-mono-nums text-sm font-bold text-[#141413]">
+                        <div className="shrink-0 text-right font-mono-nums text-sm font-bold text-[#F8FAFC]">
                           {formatIdrShort(shoe.priceIdr)}
                         </div>
                       </div>
 
-                      <div className="mt-2.5 flex flex-wrap gap-1.5 text-[11px] font-medium text-[#3D3A34] font-mono-nums">
-                        <span className="rounded-lg bg-[#EAE4D8]/80 px-2 py-0.5">
+                      <div className="mt-2.5 flex flex-wrap gap-1.5 text-[11px] font-medium text-[#CBD5E1] font-mono-nums">
+                        <span className="rounded-lg bg-white/[0.07] px-2 py-0.5">
                           {formatWeight(shoe.weightGrams)}
                         </span>
-                        <span className="rounded-lg bg-[#EAE4D8]/80 px-2 py-0.5">
+                        <span className="rounded-lg bg-white/[0.07] px-2 py-0.5">
                           Drop {formatMm(shoe.dropMm)}
                         </span>
-                        <span className="rounded-lg bg-[#EAE4D8]/80 px-2 py-0.5 font-sans">
+                        <span className="rounded-lg bg-white/[0.07] px-2 py-0.5 font-sans">
                           {CUSHIONING_LABELS[shoe.cushioning].split(' ')[0]}
                         </span>
                       </div>
@@ -646,7 +646,7 @@ export function CatalogClient() {
                         <button
                           type="button"
                           onClick={() => setActiveShoe(shoe)}
-                          className="flex-1 rounded-xl bg-[#141413] px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#D94E28]"
+                          className="flex-1 rounded-xl bg-[#F8FAFC] px-3 py-2 text-xs font-semibold text-[#090A0D] transition-colors hover:bg-[#FF4D1C] hover:text-white"
                         >
                           Detail
                         </button>
@@ -655,8 +655,8 @@ export function CatalogClient() {
                           onClick={() => toggleCompare(shoe.slug)}
                           className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border transition-colors ${
                             compared
-                              ? 'border-[#D94E28] bg-[#D94E28] text-white'
-                              : 'border-[#DFD9CC] bg-[#FFFDF9] text-[#3D3A34] hover:bg-[#F4F1EA] hover:text-[#141413]'
+                              ? 'border-[#FF4D1C] bg-[#FF4D1C] text-white'
+                              : 'border-white/10 bg-[#12141A] text-[#CBD5E1] hover:bg-[#181B22] hover:text-[#F8FAFC]'
                           }`}
                           title={compared ? 'Hapus dari perbandingan' : 'Tambah ke perbandingan'}
                           aria-label={`Bandingkan ${shoe.name}`}
@@ -665,7 +665,7 @@ export function CatalogClient() {
                         </button>
                         <Link
                           href={`/mirip?shoe=${shoe.slug}`}
-                          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#DFD9CC] bg-[#FFFDF9] text-[#3D3A34] transition-colors hover:bg-[#F4F1EA] hover:text-[#D94E28]"
+                          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#12141A] text-[#CBD5E1] transition-colors hover:bg-[#181B22] hover:text-[#FF4D1C]"
                           title="Cari sepatu mirip"
                           aria-label={`Cari yang mirip ${shoe.name}`}
                         >
@@ -684,19 +684,19 @@ export function CatalogClient() {
       {/* Mobile Filter Drawer */}
       {mobileFilterOpen && (
         <div
-          className="fixed inset-0 z-50 flex justify-end bg-[#141413]/50 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm lg:hidden"
           onClick={() => setMobileFilterOpen(false)}
         >
           <div
-            className="flex h-full w-full max-w-xs flex-col bg-[#FFFDF9] shadow-2xl"
+            className="flex h-full w-full max-w-xs flex-col bg-[#12141A] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-[#DFD9CC] px-4 py-3.5">
-              <span className="font-display text-base font-bold text-[#141413]">Filter Katalog</span>
+            <div className="flex items-center justify-between border-b border-white/10 px-4 py-3.5">
+              <span className="font-display text-base font-bold text-[#F8FAFC]">Filter Katalog</span>
               <button
                 type="button"
                 onClick={() => setMobileFilterOpen(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-[#EAE4D8]/80 text-[#3D3A34]"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.07] text-[#CBD5E1]"
                 aria-label="Tutup filter"
               >
                 <X className="h-4 w-4" />
@@ -705,18 +705,18 @@ export function CatalogClient() {
             <div className="flex-1 overflow-y-auto px-4 py-4 subtle-scroll">
               {renderFilterSidebarContent()}
             </div>
-            <div className="flex gap-2 border-t border-[#DFD9CC] p-4">
+            <div className="flex gap-2 border-t border-white/10 p-4">
               <button
                 type="button"
                 onClick={resetAllFilters}
-                className="flex-1 rounded-xl border border-[#DFD9CC] py-2.5 text-xs font-semibold text-[#3D3A34]"
+                className="flex-1 rounded-xl border border-white/10 py-2.5 text-xs font-semibold text-[#CBD5E1]"
               >
                 Reset
               </button>
               <button
                 type="button"
                 onClick={() => setMobileFilterOpen(false)}
-                className="flex-1 rounded-xl bg-[#141413] py-2.5 text-xs font-semibold text-white"
+                className="flex-1 rounded-xl bg-[#F8FAFC] py-2.5 text-xs font-semibold text-[#090A0D]"
               >
                 Lihat {filteredShoes.length} Sepatu
               </button>

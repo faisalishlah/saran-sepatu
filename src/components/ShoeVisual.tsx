@@ -45,7 +45,7 @@ export function ShoeVisual({
           src={`${basePath}/images/shoes/${shoe.slug}.webp`}
           alt={`${shoe.brand} ${shoe.name}`}
           loading={priority ? 'eager' : 'lazy'}
-          className="h-full w-full object-contain drop-shadow-[0_12px_20px_rgba(15,23,42,0.18)]"
+          className="h-full w-full object-contain p-0.5 drop-shadow-[0_6px_12px_rgba(15,23,42,0.16)]"
         />
       </div>
     );

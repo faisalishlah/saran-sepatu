@@ -14,8 +14,10 @@ import {
   serializeAnswersToHash,
 } from '@/lib/url-state';
 import {
+  MAP_MODES,
   computeMapLayout,
-  metricToYPct,
+  getXCoordinate,
+  getYCoordinate,
   priceToXPct,
 } from '@/lib/matching/map-layout';
 
@@ -156,23 +158,38 @@ describe('Affiliate & URL state helpers', () => {
 });
 
 describe('Spatial Value Map layout engine', () => {
-  it('maps prices and Y metrics monotonically within safe bounds', () => {
+  it('maps prices, weights, stacks, drops, and scores monotonically within safe bounds', () => {
     expect(priceToXPct(300_000)).toBeLessThan(priceToXPct(1_500_000));
     expect(priceToXPct(1_500_000)).toBeLessThan(priceToXPct(4_500_000));
 
     const light = getShoeBySlug('asics-metaspeed-sky-paris')!;
     const heavy = getShoeBySlug('asics-gel-kayano-31')!;
-    expect(metricToYPct(light, 'weight')).toBeLessThan(metricToYPct(heavy, 'weight'));
+    expect(getYCoordinate(light, 80, 'price-weight')).toBeLessThan(
+      getYCoordinate(heavy, 80, 'price-weight')
+    );
+    expect(getXCoordinate(light, 'weight-stack')).toBeLessThan(
+      getXCoordinate(heavy, 'weight-stack')
+    );
 
     const highStack = getShoeBySlug('nike-vomero-18')!;
     const lowStack = getShoeBySlug('new-balance-fuelcell-rebel-v4')!;
-    expect(metricToYPct(highStack, 'stack')).toBeLessThan(metricToYPct(lowStack, 'stack'));
+    expect(getYCoordinate(highStack, 80, 'price-stack')).toBeLessThan(
+      getYCoordinate(lowStack, 80, 'price-stack')
+    );
+    expect(getXCoordinate(lowStack, 'drop-stack')).toBeLessThanOrEqual(
+      getXCoordinate(highStack, 'drop-stack')
+    );
+
+    expect(getYCoordinate(light, 96, 'price-score')).toBeLessThan(
+      getYCoordinate(light, 62, 'price-score')
+    );
   });
 
-  it('assigns exactly 3 hero nodes and keeps all coordinates valid in both axis modes', () => {
+  it('assigns exactly 3 hero nodes and keeps all coordinates valid across all 5 map modes', () => {
+    expect(MAP_MODES.length).toBe(5);
     const output = matchRunningShoes(RUNNING_SHOES, { terrain: 'road', budgetMax: 2_200_000 });
-    for (const axis of ['weight', 'stack'] as const) {
-      const nodes = computeMapLayout(RUNNING_SHOES, output.results, axis);
+    for (const modeConfig of MAP_MODES) {
+      const nodes = computeMapLayout(RUNNING_SHOES, output.results, modeConfig.id);
       expect(nodes.length).toBe(RUNNING_SHOES.length);
       expect(nodes.filter((n) => n.displayMode === 'hero').length).toBe(3);
       expect(nodes.filter((n) => n.displayMode === 'filtered-out').length).toBeGreaterThan(0);

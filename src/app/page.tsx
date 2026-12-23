@@ -8,7 +8,7 @@ import {
   getRecommendedOption,
   matchRunningShoes,
 } from '@/lib/matching/running-matcher';
-import type { MapYAxis } from '@/lib/matching/map-layout';
+import type { MapMode } from '@/lib/matching/map-layout';
 import { parseAnswersFromHash, serializeAnswersToHash } from '@/lib/url-state';
 import { trackEvent } from '@/lib/analytics';
 import type { FinderAnswers, FinderStepId, MatchResult, RunningShoe } from '@/lib/types';
@@ -19,7 +19,7 @@ import { ShoeDetailModal } from '@/components/ShoeDetailModal';
 export default function FinderPage() {
   const [answers, setAnswers] = useState<FinderAnswers>({});
   const [stepIndex, setStepIndex] = useState(0);
-  const [yAxis, setYAxis] = useState<MapYAxis>('weight');
+  const [mapMode, setMapMode] = useState<MapMode>('price-weight');
   const [hydrated, setHydrated] = useState(false);
   const [activeDetail, setActiveDetail] = useState<{
     shoe: RunningShoe;
@@ -129,8 +129,8 @@ export default function FinderPage() {
           overBudgetFallback={matchOutput.overBudgetFallback}
           answers={answers}
           hasAnyAnswer={hasAnyAnswer}
-          yAxis={yAxis}
-          onChangeYAxis={setYAxis}
+          mapMode={mapMode}
+          onChangeMapMode={setMapMode}
           onSelectShoe={(shoe, match) => setActiveDetail({ shoe, match })}
         />
       </div>

@@ -7,9 +7,19 @@
     "brand": "Ortuseight",
     "brandOrigin": "local",
     "priceIdr": 649000,
-    "terrain": ["road", "track"],
-    "useCases": ["daily", "allrounder", "recovery"],
-    "footWidth": ["normal", "wide"],
+    "terrain": [
+      "road",
+      "track"
+    ],
+    "useCases": [
+      "daily",
+      "allrounder",
+      "recovery"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
     "archSupport": "neutral",
     "cushioning": "plush",
     "plate": "none",
@@ -45,9 +55,18 @@
     "brand": "Ortuseight",
     "brandOrigin": "local",
     "priceIdr": 699000,
-    "terrain": ["road", "track"],
-    "useCases": ["tempo", "allrounder", "daily"],
-    "footWidth": ["normal"],
+    "terrain": [
+      "road",
+      "track"
+    ],
+    "useCases": [
+      "tempo",
+      "allrounder",
+      "daily"
+    ],
+    "footWidth": [
+      "normal"
+    ],
     "archSupport": "neutral",
     "cushioning": "balanced",
     "plate": "none",
@@ -82,14 +101,22 @@
     "name": "Hypersonic 2.0",
     "brand": "Ortuseight",
     "brandOrigin": "local",
-    "priceIdr": 1299000,
-    "terrain": ["road", "track"],
-    "useCases": ["race", "tempo"],
-    "footWidth": ["normal"],
+    "priceIdr": 1599000,
+    "terrain": [
+      "road",
+      "track"
+    ],
+    "useCases": [
+      "race",
+      "tempo"
+    ],
+    "footWidth": [
+      "normal"
+    ],
     "archSupport": "neutral",
     "cushioning": "balanced",
     "plate": "carbon",
-    "weightGrams": 205,
+    "weightGrams": 222,
     "dropMm": 8,
     "stackHeelMm": 39,
     "foamTech": "QuickFit Superfoam",
@@ -120,10 +147,18 @@
     "name": "Solar",
     "brand": "Ortuseight",
     "brandOrigin": "local",
-    "priceIdr": 1999000,
-    "terrain": ["road"],
-    "useCases": ["race", "tempo"],
-    "footWidth": ["narrow", "normal"],
+    "priceIdr": 2199000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "race",
+      "tempo"
+    ],
+    "footWidth": [
+      "narrow",
+      "normal"
+    ],
     "archSupport": "neutral",
     "cushioning": "plush",
     "plate": "carbon",
@@ -159,9 +194,18 @@
     "brand": "Ortuseight",
     "brandOrigin": "local",
     "priceIdr": 599000,
-    "terrain": ["road"],
-    "useCases": ["daily", "recovery", "allrounder"],
-    "footWidth": ["normal", "wide"],
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "recovery",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
     "archSupport": "neutral",
     "cushioning": "plush",
     "plate": "none",
@@ -196,10 +240,20 @@
     "name": "Haze 1.5",
     "brand": "910 Nineten",
     "brandOrigin": "local",
-    "priceIdr": 599000,
-    "terrain": ["road", "track"],
-    "useCases": ["daily", "tempo", "allrounder"],
-    "footWidth": ["normal", "wide"],
+    "priceIdr": 449900,
+    "terrain": [
+      "road",
+      "track"
+    ],
+    "useCases": [
+      "daily",
+      "tempo",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
     "archSupport": "neutral",
     "cushioning": "balanced",
     "plate": "none",
@@ -234,10 +288,18 @@
     "name": "Haze Vision",
     "brand": "910 Nineten",
     "brandOrigin": "local",
-    "priceIdr": 899000,
-    "terrain": ["road"],
-    "useCases": ["tempo", "race", "allrounder"],
-    "footWidth": ["normal"],
+    "priceIdr": 499900,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "tempo",
+      "race",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal"
+    ],
     "archSupport": "neutral",
     "cushioning": "balanced",
     "plate": "nylon",
@@ -272,10 +334,20 @@
     "name": "Geist Ekiden",
     "brand": "910 Nineten",
     "brandOrigin": "local",
-    "priceIdr": 549000,
-    "terrain": ["road", "track"],
-    "useCases": ["daily", "tempo", "allrounder"],
-    "footWidth": ["normal", "wide"],
+    "priceIdr": 479900,
+    "terrain": [
+      "road",
+      "track"
+    ],
+    "useCases": [
+      "daily",
+      "tempo",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
     "archSupport": "neutral",
     "cushioning": "balanced",
     "plate": "none",
@@ -307,13 +379,21 @@
     "id": "run-09",
     "slug": "910-nineten-hiroshi",
     "category": "running",
-    "name": "Hiroshi",
+    "name": "Hiroshi 2.0",
     "brand": "910 Nineten",
     "brandOrigin": "local",
-    "priceIdr": 499000,
-    "terrain": ["road"],
-    "useCases": ["daily", "recovery"],
-    "footWidth": ["normal", "wide"],
+    "priceIdr": 749900,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "recovery"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
     "archSupport": "neutral",
     "cushioning": "plush",
     "plate": "none",
@@ -322,7 +402,7 @@
     "stackHeelMm": 35,
     "foamTech": "AirFlex Sole",
     "upperMaterial": "Soft Knit Mesh",
-    "summaryId": "Pilihan ekonomis yang nyaman untuk jogging ringan, pemula, dan penggunaan jalan santai harian dengan bantalan lembut.",
+    "summaryId": "Generasi terbaru daily trainer serbaguna dari 910 Nineten dengan bantalan empuk seimbang untuk easy run, jogging rutin, maupun jalan jauh.",
     "prosId": [
       "Ramah di kantong untuk pelari pemula",
       "Toe-box cukup lega untuk kenyamanan durasi lama",
@@ -337,8 +417,8 @@
     },
     "popularityScore": 84,
     "buyLinks": {
-      "shopeeQuery": "910 Nineten Hiroshi original",
-      "tiktokQuery": "910 Hiroshi sepatu lari"
+      "shopeeQuery": "910 Nineten Hiroshi 2.0 original",
+      "tiktokQuery": "910 Hiroshi 2.0"
     }
   },
   {
@@ -348,10 +428,19 @@
     "name": "Yuza Evo",
     "brand": "910 Nineten",
     "brandOrigin": "local",
-    "priceIdr": 649000,
-    "terrain": ["trail"],
-    "useCases": ["daily", "allrounder", "tempo"],
-    "footWidth": ["normal", "wide"],
+    "priceIdr": 599900,
+    "terrain": [
+      "trail"
+    ],
+    "useCases": [
+      "daily",
+      "allrounder",
+      "tempo"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
     "archSupport": "neutral",
     "cushioning": "balanced",
     "plate": "none",
@@ -383,13 +472,20 @@
     "id": "run-11",
     "slug": "910-nineten-fuze-pro",
     "category": "running",
-    "name": "Fuze Pro",
+    "name": "Geist Ekiden Elite X",
     "brand": "910 Nineten",
     "brandOrigin": "local",
-    "priceIdr": 1249000,
-    "terrain": ["road"],
-    "useCases": ["race", "tempo"],
-    "footWidth": ["normal"],
+    "priceIdr": 2199900,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "race",
+      "tempo"
+    ],
+    "footWidth": [
+      "normal"
+    ],
     "archSupport": "neutral",
     "cushioning": "plush",
     "plate": "carbon",
@@ -398,11 +494,11 @@
     "stackHeelMm": 39,
     "foamTech": "Dual Density Superfoam",
     "upperMaterial": "Aero Translucent Mesh",
-    "summaryId": "Racer berplat karbon dari 910 Nineten dengan geometri stack tinggi untuk pelari yang mengejar catatan waktu terbaik di road race.",
+    "summaryId": "Flagship carbon-plated racer dari 910 Nineten dengan midsole superfoam responsif untuk lomba 10K hingga marathon.",
     "prosId": [
-      "Dorongan plat karbon responsif untuk pace sub-5:00",
-      "Upper tipis minim serap air saat berkeringat",
-      "Harga terjangkau di kelas sepatu karbon"
+      "Plat karbon penuh agresif untuk pace race-day",
+      "Upper racing ringan dan sangat breathable",
+      "Produk lokal flagship resmi 910.id"
     ],
     "colorway": {
       "primary": "#0284C7",
@@ -413,8 +509,8 @@
     },
     "popularityScore": 87,
     "buyLinks": {
-      "shopeeQuery": "910 Nineten Fuze Pro carbon original",
-      "tiktokQuery": "910 Fuze Pro"
+      "shopeeQuery": "910 Nineten Geist Ekiden Elite X original",
+      "tiktokQuery": "910 Geist Ekiden Elite X"
     }
   },
   {
@@ -424,10 +520,19 @@
     "name": "Enermax Dynaplate",
     "brand": "Mills",
     "brandOrigin": "local",
-    "priceIdr": 999000,
-    "terrain": ["road", "track"],
-    "useCases": ["tempo", "race", "allrounder"],
-    "footWidth": ["normal"],
+    "priceIdr": 549000,
+    "terrain": [
+      "road",
+      "track"
+    ],
+    "useCases": [
+      "tempo",
+      "race",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal"
+    ],
     "archSupport": "neutral",
     "cushioning": "balanced",
     "plate": "carbon",
@@ -462,10 +567,18 @@
     "name": "Treximo Omega",
     "brand": "Mills",
     "brandOrigin": "local",
-    "priceIdr": 529000,
-    "terrain": ["road"],
-    "useCases": ["daily", "allrounder"],
-    "footWidth": ["normal", "wide"],
+    "priceIdr": 349000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
     "archSupport": "stability",
     "cushioning": "balanced",
     "plate": "none",
@@ -497,13 +610,21 @@
     "id": "run-14",
     "slug": "mills-enermax-cushion",
     "category": "running",
-    "name": "Enermax Cushion",
+    "name": "Enermax Cushion M2",
     "brand": "Mills",
     "brandOrigin": "local",
-    "priceIdr": 629000,
-    "terrain": ["road"],
-    "useCases": ["daily", "recovery"],
-    "footWidth": ["normal", "wide"],
+    "priceIdr": 599000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "recovery"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
     "archSupport": "neutral",
     "cushioning": "plush",
     "plate": "none",
@@ -527,34 +648,42 @@
     },
     "popularityScore": 83,
     "buyLinks": {
-      "shopeeQuery": "Mills Enermax Cushion original",
-      "tiktokQuery": "Mills Enermax Cushion"
+      "shopeeQuery": "Mills Enermax Cushion M2 original",
+      "tiktokQuery": "Mills Enermax Cushion M2"
     }
   },
   {
     "id": "run-15",
     "slug": "mills-enermax-fly",
     "category": "running",
-    "name": "Enermax Fly",
+    "name": "Enerstrike Fly M3",
     "brand": "Mills",
     "brandOrigin": "local",
     "priceIdr": 679000,
-    "terrain": ["road", "track"],
-    "useCases": ["tempo", "allrounder"],
-    "footWidth": ["normal"],
+    "terrain": [
+      "road",
+      "track"
+    ],
+    "useCases": [
+      "tempo",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal"
+    ],
     "archSupport": "neutral",
     "cushioning": "firm",
-    "plate": "nylon",
+    "plate": "none",
     "weightGrams": 224,
     "dropMm": 7,
     "stackHeelMm": 34,
     "foamTech": "Enermax Responsive",
     "upperMaterial": "Lightweight Mesh",
-    "summaryId": "Trainer ringan dan snappy dengan plat nylon tipis untuk latihan interval, stride, atau lari jarak pendek berkecepatan tinggi.",
+    "summaryId": "Daily trainer & tempo ringan dari Mills dengan upper Nano Engineered Knit, midsole OP Foam responsif, dan outsole HDT-R.",
     "prosId": [
-      "Rasa pijakan padat dan langsung merespons dorongan",
-      "Bagus untuk latihan kecepatan rutin tanpa menguras kantong",
-      "Grip track dan aspal kering sangat baik"
+      "OP Foam empuk sekaligus responsif untuk daily & tempo",
+      "Upper Nano Engineered Knit memeluk kaki dan sejuk",
+      "Harga resmi terjangkau di mills.co.id"
     ],
     "colorway": {
       "primary": "#F97316",
@@ -565,30 +694,39 @@
     },
     "popularityScore": 79,
     "buyLinks": {
-      "shopeeQuery": "Mills Enermax Fly original",
-      "tiktokQuery": "Mills Enermax Fly"
+      "shopeeQuery": "Mills Enerstrike Fly M3 original",
+      "tiktokQuery": "Mills Enerstrike Fly M3"
     }
   },
   {
     "id": "run-16",
     "slug": "specs-coanda-sv",
     "category": "running",
-    "name": "Coanda SV",
+    "name": "Coanda SV Subs1",
     "brand": "Specs",
     "brandOrigin": "local",
-    "priceIdr": 899000,
-    "terrain": ["road", "track"],
-    "useCases": ["tempo", "race", "allrounder"],
-    "footWidth": ["normal"],
+    "priceIdr": 749800,
+    "terrain": [
+      "road",
+      "track"
+    ],
+    "useCases": [
+      "tempo",
+      "race",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal"
+    ],
     "archSupport": "neutral",
     "cushioning": "balanced",
     "plate": "nylon",
-    "weightGrams": 216,
-    "dropMm": 8,
+    "weightGrams": 243,
+    "dropMm": 9.5,
     "stackHeelMm": 36,
     "foamTech": "Substance Foam",
     "upperMaterial": "Translucent Speed Mesh",
-    "summaryId": "Speed trainer lokal dari Specs yang lincah untuk sesi tempo dan 5K–10K berkat kombinasi busa Substance dan shank/plat nylon.",
+    "summaryId": "Sepatu lari tempo & race-day dari Specs Running Concept dengan midsole Substance1 yang ringan dan responsif.",
     "prosId": [
       "Desain sporty ramping dengan bobot 216 g",
       "Transisi heel-to-toe cepat untuk pace sedang hingga kencang",
@@ -603,21 +741,29 @@
     },
     "popularityScore": 85,
     "buyLinks": {
-      "shopeeQuery": "Specs Coanda SV original",
-      "tiktokQuery": "Specs Coanda SV sepatu lari"
+      "shopeeQuery": "Specs Coanda SV Subs1 original",
+      "tiktokQuery": "Specs Coanda SV Subs1"
     }
   },
   {
     "id": "run-17",
     "slug": "specs-ignition-radar",
     "category": "running",
-    "name": "Ignition Radar",
+    "name": "Ignition Streak SV",
     "brand": "Specs",
     "brandOrigin": "local",
-    "priceIdr": 549000,
-    "terrain": ["road"],
-    "useCases": ["daily", "allrounder"],
-    "footWidth": ["normal", "wide"],
+    "priceIdr": 799800,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
     "archSupport": "neutral",
     "cushioning": "balanced",
     "plate": "none",
@@ -626,11 +772,11 @@
     "stackHeelMm": 33,
     "foamTech": "EVA Dual Density",
     "upperMaterial": "Breathable Knit",
-    "summaryId": "Sepatu harian solid dari Specs untuk pelari kasual yang menginginkan sepatu awet, ringan dipakai, dan ramah untuk aktivitas harian.",
+    "summaryId": "Generasi lanjutan seri SpeedVision Specs dengan gusseted tongue stabil dan midsole Substance1 yang empuk untuk latihan harian.",
     "prosId": [
-      "Konstruksi outsole tahan lama untuk pemakaian di aspal kasar",
-      "Kenyamanan instan sejak pertama kali dipakai",
-      "Harga terjangkau di kisaran Rp 500 ribuan"
+      "Midsole Substance1 empuk dan tahan lama untuk mileage tinggi",
+      "Gusseted tongue menjaga lockdown kaki tetap stabil",
+      "Outsole All-terrain rubber mencengkeram di aspal basah"
     ],
     "colorway": {
       "primary": "#1E293B",
@@ -641,21 +787,30 @@
     },
     "popularityScore": 77,
     "buyLinks": {
-      "shopeeQuery": "Specs Ignition Radar original",
-      "tiktokQuery": "Specs Ignition Radar"
+      "shopeeQuery": "Specs Ignition Streak SV Subs1 original",
+      "tiktokQuery": "Specs Ignition Streak SV"
     }
   },
   {
     "id": "run-18",
     "slug": "specs-swervo-running",
     "category": "running",
-    "name": "Swervo Running",
+    "name": "Flybird SV Subs1",
     "brand": "Specs",
     "brandOrigin": "local",
-    "priceIdr": 649000,
-    "terrain": ["road"],
-    "useCases": ["daily", "recovery", "allrounder"],
-    "footWidth": ["normal", "wide"],
+    "priceIdr": 699800,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "recovery",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
     "archSupport": "stability",
     "cushioning": "balanced",
     "plate": "none",
@@ -664,11 +819,11 @@
     "stackHeelMm": 35,
     "foamTech": "Supportive Phylon",
     "upperMaterial": "Reinforced Mesh",
-    "summaryId": "Dirancang dengan side-wall penopang yang lebih kokoh untuk menjaga posisi kaki tetap stabil selama lari jarak menengah.",
+    "summaryId": "Sepatu lari ringan seri SpeedVision Specs dengan upper mesh minimalis yang breathable dan bantalan Substance1.",
     "prosId": [
-      "Side-wall midsole membantu kontrol overpronation ringan",
-      "Ruang jari cukup lega untuk kaki lebar",
-      "Pilihan stability lokal yang ekonomis"
+      "Desain upper tipis dan sejuk untuk cuaca panas Indonesia",
+      "Bantalan Substance1 seimbang untuk easy run hingga 10K",
+      "Siluet sleek khas seri SpeedVision"
     ],
     "colorway": {
       "primary": "#0F766E",
@@ -679,8 +834,8 @@
     },
     "popularityScore": 74,
     "buyLinks": {
-      "shopeeQuery": "Specs Swervo running original",
-      "tiktokQuery": "Specs Swervo sepatu lari"
+      "shopeeQuery": "Specs Flybird SV Subs1 original",
+      "tiktokQuery": "Specs Flybird SV Subs1"
     }
   },
   {
@@ -690,10 +845,20 @@
     "name": "Nfinity Flash",
     "brand": "Ardiles",
     "brandOrigin": "local",
-    "priceIdr": 549000,
-    "terrain": ["road", "track"],
-    "useCases": ["daily", "allrounder", "recovery"],
-    "footWidth": ["normal", "wide"],
+    "priceIdr": 529800,
+    "terrain": [
+      "road",
+      "track"
+    ],
+    "useCases": [
+      "daily",
+      "allrounder",
+      "recovery"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
     "archSupport": "neutral",
     "cushioning": "plush",
     "plate": "none",
@@ -729,9 +894,17 @@
     "brand": "Ardiles",
     "brandOrigin": "local",
     "priceIdr": 899000,
-    "terrain": ["road", "track"],
-    "useCases": ["tempo", "race"],
-    "footWidth": ["normal"],
+    "terrain": [
+      "road",
+      "track"
+    ],
+    "useCases": [
+      "tempo",
+      "race"
+    ],
+    "footWidth": [
+      "normal"
+    ],
     "archSupport": "neutral",
     "cushioning": "firm",
     "plate": "carbon",
@@ -766,10 +939,18 @@
     "name": "Nfinity Burst",
     "brand": "Ardiles",
     "brandOrigin": "local",
-    "priceIdr": 499000,
-    "terrain": ["road"],
-    "useCases": ["daily", "recovery"],
-    "footWidth": ["normal", "wide"],
+    "priceIdr": 449800,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "recovery"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
     "archSupport": "neutral",
     "cushioning": "plush",
     "plate": "none",
@@ -804,10 +985,18 @@
     "name": "Story Honjo",
     "brand": "Kanky",
     "brandOrigin": "local",
-    "priceIdr": 329000,
-    "terrain": ["road"],
-    "useCases": ["daily", "recovery"],
-    "footWidth": ["normal", "wide"],
+    "priceIdr": 318800,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "recovery"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
     "archSupport": "neutral",
     "cushioning": "plush",
     "plate": "none",
@@ -843,9 +1032,19 @@
     "brand": "Nike",
     "brandOrigin": "global",
     "priceIdr": 2099000,
-    "terrain": ["road", "track"],
-    "useCases": ["daily", "allrounder"],
-    "footWidth": ["narrow", "normal", "wide"],
+    "terrain": [
+      "road",
+      "track"
+    ],
+    "useCases": [
+      "daily",
+      "allrounder"
+    ],
+    "footWidth": [
+      "narrow",
+      "normal",
+      "wide"
+    ],
     "archSupport": "neutral",
     "cushioning": "balanced",
     "plate": "none",
@@ -881,9 +1080,17 @@
     "brand": "Nike",
     "brandOrigin": "global",
     "priceIdr": 2299000,
-    "terrain": ["road"],
-    "useCases": ["recovery", "daily"],
-    "footWidth": ["normal", "wide"],
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "recovery",
+      "daily"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
     "archSupport": "neutral",
     "cushioning": "plush",
     "plate": "none",
@@ -919,9 +1126,17 @@
     "brand": "Nike",
     "brandOrigin": "global",
     "priceIdr": 2849000,
-    "terrain": ["road"],
-    "useCases": ["recovery", "daily"],
-    "footWidth": ["normal", "wide"],
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "recovery",
+      "daily"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
     "archSupport": "neutral",
     "cushioning": "plush",
     "plate": "none",
@@ -957,9 +1172,18 @@
     "brand": "Nike",
     "brandOrigin": "global",
     "priceIdr": 2699000,
-    "terrain": ["road", "track"],
-    "useCases": ["tempo", "race", "allrounder"],
-    "footWidth": ["normal"],
+    "terrain": [
+      "road",
+      "track"
+    ],
+    "useCases": [
+      "tempo",
+      "race",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal"
+    ],
     "archSupport": "neutral",
     "cushioning": "balanced",
     "plate": "carbon",
@@ -995,9 +1219,17 @@
     "brand": "Nike",
     "brandOrigin": "global",
     "priceIdr": 3399000,
-    "terrain": ["road"],
-    "useCases": ["race", "tempo"],
-    "footWidth": ["narrow", "normal"],
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "race",
+      "tempo"
+    ],
+    "footWidth": [
+      "narrow",
+      "normal"
+    ],
     "archSupport": "neutral",
     "cushioning": "plush",
     "plate": "carbon",
@@ -1033,9 +1265,15 @@
     "brand": "Nike",
     "brandOrigin": "global",
     "priceIdr": 4299000,
-    "terrain": ["road"],
-    "useCases": ["race"],
-    "footWidth": ["normal"],
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "race"
+    ],
+    "footWidth": [
+      "normal"
+    ],
     "archSupport": "neutral",
     "cushioning": "plush",
     "plate": "carbon",
@@ -1071,9 +1309,17 @@
     "brand": "Nike",
     "brandOrigin": "global",
     "priceIdr": 2199000,
-    "terrain": ["trail", "road"],
-    "useCases": ["daily", "allrounder"],
-    "footWidth": ["normal"],
+    "terrain": [
+      "trail",
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal"
+    ],
     "archSupport": "neutral",
     "cushioning": "balanced",
     "plate": "none",
@@ -1109,9 +1355,19 @@
     "brand": "Adidas",
     "brandOrigin": "global",
     "priceIdr": 1999000,
-    "terrain": ["road", "track"],
-    "useCases": ["daily", "tempo", "allrounder"],
-    "footWidth": ["narrow", "normal"],
+    "terrain": [
+      "road",
+      "track"
+    ],
+    "useCases": [
+      "daily",
+      "tempo",
+      "allrounder"
+    ],
+    "footWidth": [
+      "narrow",
+      "normal"
+    ],
     "archSupport": "neutral",
     "cushioning": "balanced",
     "plate": "none",
@@ -1147,9 +1403,18 @@
     "brand": "Adidas",
     "brandOrigin": "global",
     "priceIdr": 2500000,
-    "terrain": ["road", "track"],
-    "useCases": ["tempo", "allrounder", "daily"],
-    "footWidth": ["normal"],
+    "terrain": [
+      "road",
+      "track"
+    ],
+    "useCases": [
+      "tempo",
+      "allrounder",
+      "daily"
+    ],
+    "footWidth": [
+      "normal"
+    ],
     "archSupport": "neutral",
     "cushioning": "plush",
     "plate": "none",
@@ -1185,9 +1450,18 @@
     "brand": "Adidas",
     "brandOrigin": "global",
     "priceIdr": 2600000,
-    "terrain": ["road", "track"],
-    "useCases": ["tempo", "allrounder", "race"],
-    "footWidth": ["normal"],
+    "terrain": [
+      "road",
+      "track"
+    ],
+    "useCases": [
+      "tempo",
+      "allrounder",
+      "race"
+    ],
+    "footWidth": [
+      "normal"
+    ],
     "archSupport": "neutral",
     "cushioning": "firm",
     "plate": "nylon",
@@ -1223,9 +1497,15 @@
     "brand": "Adidas",
     "brandOrigin": "global",
     "priceIdr": 4000000,
-    "terrain": ["road"],
-    "useCases": ["race"],
-    "footWidth": ["normal"],
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "race"
+    ],
+    "footWidth": [
+      "normal"
+    ],
     "archSupport": "neutral",
     "cushioning": "plush",
     "plate": "carbon",
@@ -1261,9 +1541,17 @@
     "brand": "Adidas",
     "brandOrigin": "global",
     "priceIdr": 2100000,
-    "terrain": ["road"],
-    "useCases": ["daily", "recovery"],
-    "footWidth": ["normal", "wide"],
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "recovery"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
     "archSupport": "stability",
     "cushioning": "balanced",
     "plate": "none",
@@ -1299,9 +1587,16 @@
     "brand": "Adidas",
     "brandOrigin": "global",
     "priceIdr": 2800000,
-    "terrain": ["trail"],
-    "useCases": ["tempo", "race"],
-    "footWidth": ["normal"],
+    "terrain": [
+      "trail"
+    ],
+    "useCases": [
+      "tempo",
+      "race"
+    ],
+    "footWidth": [
+      "normal"
+    ],
     "archSupport": "neutral",
     "cushioning": "balanced",
     "plate": "none",
@@ -1337,9 +1632,18 @@
     "brand": "ASICS",
     "brandOrigin": "global",
     "priceIdr": 2099000,
-    "terrain": ["road"],
-    "useCases": ["daily", "allrounder", "recovery"],
-    "footWidth": ["normal", "wide"],
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "allrounder",
+      "recovery"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
     "archSupport": "neutral",
     "cushioning": "plush",
     "plate": "none",
@@ -1375,9 +1679,19 @@
     "brand": "ASICS",
     "brandOrigin": "global",
     "priceIdr": 3199000,
-    "terrain": ["road"],
-    "useCases": ["allrounder", "tempo", "recovery", "race"],
-    "footWidth": ["normal", "wide"],
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "allrounder",
+      "tempo",
+      "recovery",
+      "race"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
     "archSupport": "neutral",
     "cushioning": "plush",
     "plate": "none",
@@ -1413,9 +1727,17 @@
     "brand": "ASICS",
     "brandOrigin": "global",
     "priceIdr": 2599000,
-    "terrain": ["road"],
-    "useCases": ["daily", "recovery"],
-    "footWidth": ["normal", "wide"],
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "recovery"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
     "archSupport": "stability",
     "cushioning": "plush",
     "plate": "none",
@@ -1451,9 +1773,17 @@
     "brand": "ASICS",
     "brandOrigin": "global",
     "priceIdr": 2599000,
-    "terrain": ["road"],
-    "useCases": ["recovery", "daily"],
-    "footWidth": ["normal", "wide"],
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "recovery",
+      "daily"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
     "archSupport": "neutral",
     "cushioning": "plush",
     "plate": "none",
@@ -1489,9 +1819,17 @@
     "brand": "ASICS",
     "brandOrigin": "global",
     "priceIdr": 2499000,
-    "terrain": ["road", "track"],
-    "useCases": ["tempo", "race"],
-    "footWidth": ["normal"],
+    "terrain": [
+      "road",
+      "track"
+    ],
+    "useCases": [
+      "tempo",
+      "race"
+    ],
+    "footWidth": [
+      "normal"
+    ],
     "archSupport": "neutral",
     "cushioning": "balanced",
     "plate": "carbon",
@@ -1527,9 +1865,16 @@
     "brand": "ASICS",
     "brandOrigin": "global",
     "priceIdr": 3999000,
-    "terrain": ["road"],
-    "useCases": ["race"],
-    "footWidth": ["narrow", "normal"],
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "race"
+    ],
+    "footWidth": [
+      "narrow",
+      "normal"
+    ],
     "archSupport": "neutral",
     "cushioning": "plush",
     "plate": "carbon",
@@ -1565,9 +1910,18 @@
     "brand": "ASICS",
     "brandOrigin": "global",
     "priceIdr": 2499000,
-    "terrain": ["trail"],
-    "useCases": ["recovery", "allrounder", "daily"],
-    "footWidth": ["normal", "wide"],
+    "terrain": [
+      "trail"
+    ],
+    "useCases": [
+      "recovery",
+      "allrounder",
+      "daily"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
     "archSupport": "neutral",
     "cushioning": "plush",
     "plate": "none",
@@ -1603,9 +1957,18 @@
     "brand": "Hoka",
     "brandOrigin": "global",
     "priceIdr": 2399000,
-    "terrain": ["road"],
-    "useCases": ["daily", "recovery", "allrounder"],
-    "footWidth": ["normal", "wide"],
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "recovery",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
     "archSupport": "neutral",
     "cushioning": "plush",
     "plate": "none",
@@ -1641,9 +2004,19 @@
     "brand": "Hoka",
     "brandOrigin": "global",
     "priceIdr": 2499000,
-    "terrain": ["road", "track"],
-    "useCases": ["tempo", "allrounder", "daily"],
-    "footWidth": ["narrow", "normal"],
+    "terrain": [
+      "road",
+      "track"
+    ],
+    "useCases": [
+      "tempo",
+      "allrounder",
+      "daily"
+    ],
+    "footWidth": [
+      "narrow",
+      "normal"
+    ],
     "archSupport": "neutral",
     "cushioning": "balanced",
     "plate": "none",
@@ -1679,9 +2052,17 @@
     "brand": "Hoka",
     "brandOrigin": "global",
     "priceIdr": 2899000,
-    "terrain": ["road"],
-    "useCases": ["recovery", "daily"],
-    "footWidth": ["normal", "wide"],
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "recovery",
+      "daily"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
     "archSupport": "neutral",
     "cushioning": "plush",
     "plate": "none",
@@ -1717,9 +2098,17 @@
     "brand": "Hoka",
     "brandOrigin": "global",
     "priceIdr": 2399000,
-    "terrain": ["road"],
-    "useCases": ["daily", "recovery"],
-    "footWidth": ["normal", "wide"],
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "recovery"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
     "archSupport": "stability",
     "cushioning": "balanced",
     "plate": "none",
@@ -1755,9 +2144,15 @@
     "brand": "Hoka",
     "brandOrigin": "global",
     "priceIdr": 3899000,
-    "terrain": ["road"],
-    "useCases": ["race"],
-    "footWidth": ["normal"],
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "race"
+    ],
+    "footWidth": [
+      "normal"
+    ],
     "archSupport": "neutral",
     "cushioning": "plush",
     "plate": "carbon",
@@ -1793,9 +2188,18 @@
     "brand": "Hoka",
     "brandOrigin": "global",
     "priceIdr": 2699000,
-    "terrain": ["trail"],
-    "useCases": ["daily", "allrounder", "race"],
-    "footWidth": ["normal", "wide"],
+    "terrain": [
+      "trail"
+    ],
+    "useCases": [
+      "daily",
+      "allrounder",
+      "race"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
     "archSupport": "neutral",
     "cushioning": "balanced",
     "plate": "none",
@@ -1831,9 +2235,19 @@
     "brand": "New Balance",
     "brandOrigin": "global",
     "priceIdr": 2499000,
-    "terrain": ["road", "track"],
-    "useCases": ["tempo", "allrounder", "daily"],
-    "footWidth": ["normal", "wide"],
+    "terrain": [
+      "road",
+      "track"
+    ],
+    "useCases": [
+      "tempo",
+      "allrounder",
+      "daily"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
     "archSupport": "neutral",
     "cushioning": "plush",
     "plate": "none",
@@ -1869,9 +2283,17 @@
     "brand": "New Balance",
     "brandOrigin": "global",
     "priceIdr": 2599000,
-    "terrain": ["road"],
-    "useCases": ["daily", "recovery"],
-    "footWidth": ["normal", "wide"],
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "recovery"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
     "archSupport": "neutral",
     "cushioning": "plush",
     "plate": "none",
@@ -1907,9 +2329,17 @@
     "brand": "New Balance",
     "brandOrigin": "global",
     "priceIdr": 2299000,
-    "terrain": ["road"],
-    "useCases": ["daily", "recovery"],
-    "footWidth": ["normal", "wide"],
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "recovery"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
     "archSupport": "stability",
     "cushioning": "balanced",
     "plate": "none",
@@ -1945,9 +2375,16 @@
     "brand": "New Balance",
     "brandOrigin": "global",
     "priceIdr": 4499000,
-    "terrain": ["road"],
-    "useCases": ["race"],
-    "footWidth": ["normal", "wide"],
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "race"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
     "archSupport": "neutral",
     "cushioning": "plush",
     "plate": "carbon",
@@ -1983,9 +2420,18 @@
     "brand": "Saucony",
     "brandOrigin": "global",
     "priceIdr": 2799000,
-    "terrain": ["road", "track"],
-    "useCases": ["tempo", "race", "allrounder"],
-    "footWidth": ["normal"],
+    "terrain": [
+      "road",
+      "track"
+    ],
+    "useCases": [
+      "tempo",
+      "race",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal"
+    ],
     "archSupport": "neutral",
     "cushioning": "balanced",
     "plate": "nylon",
@@ -2021,9 +2467,17 @@
     "brand": "Saucony",
     "brandOrigin": "global",
     "priceIdr": 2099000,
-    "terrain": ["road"],
-    "useCases": ["daily", "allrounder"],
-    "footWidth": ["normal", "wide"],
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
     "archSupport": "neutral",
     "cushioning": "balanced",
     "plate": "none",
@@ -2059,9 +2513,17 @@
     "brand": "Brooks",
     "brandOrigin": "global",
     "priceIdr": 2299000,
-    "terrain": ["road"],
-    "useCases": ["daily", "recovery"],
-    "footWidth": ["normal", "wide"],
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "recovery"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
     "archSupport": "stability",
     "cushioning": "balanced",
     "plate": "none",
@@ -2097,9 +2559,18 @@
     "brand": "Mizuno",
     "brandOrigin": "global",
     "priceIdr": 2799000,
-    "terrain": ["road"],
-    "useCases": ["recovery", "allrounder", "tempo"],
-    "footWidth": ["normal", "wide"],
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "recovery",
+      "allrounder",
+      "tempo"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
     "archSupport": "neutral",
     "cushioning": "plush",
     "plate": "nylon",

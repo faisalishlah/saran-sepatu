@@ -1,11 +1,40 @@
 import type { MatchResult, RunningShoe } from '../types';
 
-export type MapYAxis = 'weight' | 'stack';
+export type MapMode =
+  | 'price-weight'
+  | 'price-stack'
+  | 'weight-stack'
+  | 'price-score'
+  | 'drop-stack';
 
 export interface AxisTick {
   value: number;
   label: string;
   pct: number;
+  hideOnMobile?: boolean;
+}
+
+export interface HighlightZoneConfig {
+  label: string;
+  leftPct: number;
+  topPct: number;
+  widthPct: number;
+  heightPct: number;
+  tone: 'emerald' | 'blaze' | 'slate';
+}
+
+export interface MapModeConfig {
+  id: MapMode;
+  label: string;
+  shortLabel: string;
+  description: string;
+  xAxisTitle: string;
+  yTopLabel: string;
+  yBottomLabel: string;
+  xTicks: AxisTick[];
+  yTicks: AxisTick[];
+  usesPriceX: boolean;
+  highlightZone: HighlightZoneConfig;
 }
 
 export type MapDisplayMode = 'hero' | 'sprite' | 'compact-dot' | 'filtered-out';
@@ -25,17 +54,18 @@ export interface MapNode {
   calloutSide: 'left' | 'right';
 }
 
-const PRICE_STOPS: Array<{ value: number; label: string; pct: number }> = [
+const PRICE_STOPS: Array<{ value: number; label: string; pct: number; hideOnMobile?: boolean }> = [
   { value: 300_000, label: 'Rp 300rb', pct: 6 },
   { value: 750_000, label: 'Rp 750rb', pct: 20 },
-  { value: 1_500_000, label: 'Rp 1,5 jt', pct: 37 },
+  { value: 1_500_000, label: 'Rp 1,5 jt', pct: 37, hideOnMobile: true },
   { value: 2_200_000, label: 'Rp 2,2 jt', pct: 53 },
   { value: 3_000_000, label: 'Rp 3 jt', pct: 68 },
-  { value: 3_800_000, label: 'Rp 3,8 jt', pct: 81 },
+  { value: 3_800_000, label: 'Rp 3,8 jt', pct: 81, hideOnMobile: true },
   { value: 4_500_000, label: 'Rp 4,5 jt', pct: 94 },
 ];
 
 export const PRICE_TICKS: AxisTick[] = PRICE_STOPS;
+export const LOCAL_VALUE_ZONE_MAX_PRICE = 1_050_000;
 
 export function priceToXPct(priceIdr: number): number {
   const first = PRICE_STOPS[0];
@@ -54,45 +84,209 @@ export function priceToXPct(priceIdr: number): number {
   return 50;
 }
 
-export function metricToYPct(shoe: RunningShoe, yAxis: MapYAxis): number {
-  if (yAxis === 'weight') {
-    // 180g (top, 12%) -> 310g (bottom, 84%)
-    const min = 180;
-    const max = 310;
-    const clamped = Math.max(min, Math.min(max, shoe.weightGrams));
-    const t = (clamped - min) / (max - min);
-    return 12 + t * 72;
-  }
+function weightToPct(weightGrams: number, axis: 'x' | 'y'): number {
+  const min = 180;
+  const max = 310;
+  const clamped = Math.max(min, Math.min(max, weightGrams));
+  const t = (clamped - min) / (max - min);
+  // On Y-axis: 180g at top (12%) -> 310g at bottom (84%)
+  // On X-axis: 180g at left (8%) -> 310g at right (92%)
+  return axis === 'y' ? 12 + t * 72 : 8 + t * 84;
+}
 
-  // 'stack': 46mm (top, 12%) -> 30mm (bottom, 84%)
+function stackToYPct(stackHeelMm: number): number {
+  // 46mm at top (12%) -> 30mm at bottom (84%)
   const min = 30;
   const max = 46;
-  const clamped = Math.max(min, Math.min(max, shoe.stackHeelMm));
+  const clamped = Math.max(min, Math.min(max, stackHeelMm));
   const t = (max - clamped) / (max - min);
   return 12 + t * 72;
 }
 
-export function getYTicks(yAxis: MapYAxis): AxisTick[] {
-  if (yAxis === 'weight') {
-    return [180, 210, 240, 270, 310].map((v) => ({
-      value: v,
-      label: `${v}g`,
-      pct: 12 + ((v - 180) / (310 - 180)) * 72,
-    }));
-  }
-  return [46, 42, 38, 34, 30].map((v) => ({
-    value: v,
-    label: `${v}mm`,
-    pct: 12 + ((46 - v) / (46 - 30)) * 72,
-  }));
+function dropToXPct(dropMm: number): number {
+  // 0mm at left (8%) -> 12mm at right (92%)
+  const clamped = Math.max(0, Math.min(12, dropMm));
+  return 8 + (clamped / 12) * 84;
 }
 
-export const LOCAL_VALUE_ZONE_MAX_PRICE = 1_050_000;
+function scoreToYPct(score: number): number {
+  // 100% at top (12%) -> 35% at bottom (84%)
+  const clamped = Math.max(35, Math.min(100, score));
+  const t = (100 - clamped) / (100 - 35);
+  return 12 + t * 72;
+}
+
+const WEIGHT_Y_TICKS: AxisTick[] = [180, 210, 240, 270, 310].map((v) => ({
+  value: v,
+  label: `${v}g`,
+  pct: weightToPct(v, 'y'),
+}));
+
+const WEIGHT_X_TICKS: AxisTick[] = [180, 210, 240, 270, 310].map((v) => ({
+  value: v,
+  label: `${v}g`,
+  pct: weightToPct(v, 'x'),
+  hideOnMobile: v === 210 || v === 270,
+}));
+
+const STACK_Y_TICKS: AxisTick[] = [46, 42, 38, 34, 30].map((v) => ({
+  value: v,
+  label: `${v}mm`,
+  pct: stackToYPct(v),
+}));
+
+const DROP_X_TICKS: AxisTick[] = [0, 4, 6, 8, 10, 12].map((v) => ({
+  value: v,
+  label: `${v}mm`,
+  pct: dropToXPct(v),
+  hideOnMobile: v === 6 || v === 10,
+}));
+
+const SCORE_Y_TICKS: AxisTick[] = [100, 85, 70, 55, 40].map((v) => ({
+  value: v,
+  label: `${v}%`,
+  pct: scoreToYPct(v),
+}));
+
+export const MAP_MODES: MapModeConfig[] = [
+  {
+    id: 'price-weight',
+    label: 'Harga × Berat',
+    shortLabel: 'Harga×Berat',
+    description: 'Cari sepatu paling ringan di budget terbaik',
+    xAxisTitle: 'HARGA: Rp 300rb → Rp 4,5 jt',
+    yTopLabel: 'RINGAN & CEPAT ↑',
+    yBottomLabel: '↓ EMPUK & MAX',
+    xTicks: PRICE_TICKS,
+    yTicks: WEIGHT_Y_TICKS,
+    usesPriceX: true,
+    highlightZone: {
+      label: 'Zona Lokal & Hemat',
+      leftPct: 3.5,
+      topPct: 4,
+      widthPct: Math.max(12, priceToXPct(LOCAL_VALUE_ZONE_MAX_PRICE) - 3.5),
+      heightPct: 92,
+      tone: 'emerald',
+    },
+  },
+  {
+    id: 'price-stack',
+    label: 'Harga × Bantalan',
+    shortLabel: 'Harga×Stack',
+    description: 'Bandingkan ketebalan midsole terhadap harga',
+    xAxisTitle: 'HARGA: Rp 300rb → Rp 4,5 jt',
+    yTopLabel: 'STACK MAX & EMPUK ↑',
+    yBottomLabel: '↓ RENDAH & LINCAH',
+    xTicks: PRICE_TICKS,
+    yTicks: STACK_Y_TICKS,
+    usesPriceX: true,
+    highlightZone: {
+      label: 'Zona Lokal & Hemat',
+      leftPct: 3.5,
+      topPct: 4,
+      widthPct: Math.max(12, priceToXPct(LOCAL_VALUE_ZONE_MAX_PRICE) - 3.5),
+      heightPct: 92,
+      tone: 'emerald',
+    },
+  },
+  {
+    id: 'weight-stack',
+    label: 'Berat × Bantalan',
+    shortLabel: 'Karakter',
+    description: 'Temukan sweet spot ringan tapi tetap tebal & empuk',
+    xAxisTitle: 'BERAT: 180g (Sangat Ringan) → 310g (Max Proteksi)',
+    yTopLabel: 'STACK MAX (46mm) ↑',
+    yBottomLabel: '↓ RENDAH & GROUNDED',
+    xTicks: WEIGHT_X_TICKS,
+    yTicks: STACK_Y_TICKS,
+    usesPriceX: false,
+    highlightZone: {
+      label: 'Super-Light Max Zone',
+      leftPct: 5,
+      topPct: 4,
+      widthPct: weightToPct(238, 'x') - 5,
+      heightPct: stackToYPct(37) - 4,
+      tone: 'blaze',
+    },
+  },
+  {
+    id: 'price-score',
+    label: 'Harga × Cocok',
+    shortLabel: 'Value Fit',
+    description: 'Visualisasi efisiensi skor rekomendasi vs Rupiah',
+    xAxisTitle: 'HARGA: Rp 300rb → Rp 4,5 jt',
+    yTopLabel: 'SKOR COCOK TINGGI ↑',
+    yBottomLabel: '↓ SKOR LEBIH RENDAH',
+    xTicks: PRICE_TICKS,
+    yTicks: SCORE_Y_TICKS,
+    usesPriceX: true,
+    highlightZone: {
+      label: 'Sweet Spot Value',
+      leftPct: 3.5,
+      topPct: 4,
+      widthPct: priceToXPct(1_500_000) - 3.5,
+      heightPct: scoreToYPct(78) - 4,
+      tone: 'emerald',
+    },
+  },
+  {
+    id: 'drop-stack',
+    label: 'Drop × Bantalan',
+    shortLabel: 'Geometri',
+    description: 'Pilih geometri ramah midfoot atau heel-striker',
+    xAxisTitle: 'HEEL-TO-TOE DROP: 0mm (Natural) → 12mm (Heel Strike)',
+    yTopLabel: 'STACK MAX (46mm) ↑',
+    yBottomLabel: '↓ RENDAH & LINCAH',
+    xTicks: DROP_X_TICKS,
+    yTicks: STACK_Y_TICKS,
+    usesPriceX: false,
+    highlightZone: {
+      label: 'Zona Drop Rendah (≤ 6mm)',
+      leftPct: 5,
+      topPct: 4,
+      widthPct: dropToXPct(6.2) - 5,
+      heightPct: 92,
+      tone: 'slate',
+    },
+  },
+];
+
+export function getMapModeConfig(mode: MapMode): MapModeConfig {
+  return MAP_MODES.find((m) => m.id === mode) ?? MAP_MODES[0];
+}
+
+export function getXCoordinate(shoe: RunningShoe, mode: MapMode): number {
+  switch (mode) {
+    case 'weight-stack':
+      return weightToPct(shoe.weightGrams, 'x');
+    case 'drop-stack':
+      return dropToXPct(shoe.dropMm);
+    case 'price-weight':
+    case 'price-stack':
+    case 'price-score':
+    default:
+      return priceToXPct(shoe.priceIdr);
+  }
+}
+
+export function getYCoordinate(shoe: RunningShoe, score: number, mode: MapMode): number {
+  switch (mode) {
+    case 'price-weight':
+      return weightToPct(shoe.weightGrams, 'y');
+    case 'price-score':
+      return scoreToYPct(score);
+    case 'price-stack':
+    case 'weight-stack':
+    case 'drop-stack':
+    default:
+      return stackToYPct(shoe.stackHeelMm);
+  }
+}
 
 export function computeMapLayout(
   allShoes: RunningShoe[],
   matchResults: MatchResult[],
-  yAxis: MapYAxis
+  mode: MapMode
 ): MapNode[] {
   const matchMap = new Map<string, { result: MatchResult; rank: number }>();
   matchResults.forEach((result, rank) => {
@@ -103,8 +297,8 @@ export function computeMapLayout(
 
   const nodes: MapNode[] = allShoes.map((shoe) => {
     const entry = matchMap.get(shoe.id);
-    const rawXPct = priceToXPct(shoe.priceIdr);
-    const rawYPct = metricToYPct(shoe, yAxis);
+    const rawXPct = getXCoordinate(shoe, mode);
+    const rawYPct = getYCoordinate(shoe, entry?.result.score ?? 50, mode);
 
     if (!entry) {
       return {
@@ -119,7 +313,7 @@ export function computeMapLayout(
         xPct: rawXPct,
         yPct: rawYPct,
         displayMode: 'filtered-out' as const,
-        calloutSide: rawXPct > 64 ? 'left' : 'right',
+        calloutSide: rawXPct > 62 ? 'left' : 'right',
       };
     }
 
@@ -143,7 +337,7 @@ export function computeMapLayout(
       xPct: rawXPct,
       yPct: rawYPct,
       displayMode,
-      calloutSide: rawXPct > 64 ? 'left' : 'right',
+      calloutSide: rawXPct > 62 ? 'left' : 'right',
     };
   });
 
@@ -154,7 +348,6 @@ export function computeMapLayout(
 
   const ITERATIONS = 38;
   for (let iter = 0; iter < ITERATIONS; iter += 1) {
-    // Pairwise repulsion in aspect-adjusted percentage space (16:9ish viewport)
     for (let a = 0; a < activeIndices.length; a += 1) {
       for (let b = a + 1; b < activeIndices.length; b += 1) {
         const na = nodes[activeIndices[a]];
@@ -166,8 +359,6 @@ export function computeMapLayout(
         const eitherHero = na.displayMode === 'hero' || nb.displayMode === 'hero';
         const bothHero = na.displayMode === 'hero' && nb.displayMode === 'hero';
 
-        // Desired minimum horizontal & vertical separation in percentage units
-        // Account for the hero callout card width extending laterally
         const minX = bothHero ? 21 : eitherHero ? 17.5 : 10.5;
         const minY = bothHero ? 19 : eitherHero ? 15 : 11.5;
 
@@ -179,7 +370,6 @@ export function computeMapLayout(
           const dist = Math.sqrt(Math.max(distSq, 0.0001));
           const overlap = (1 - dist) * 0.45;
 
-          // Deterministic tie-break when two shoes share exact same coordinates
           let ux = dx / (Math.abs(dx) + Math.abs(dy) + 0.001);
           let uy = dy / (Math.abs(dx) + Math.abs(dy) + 0.001);
           if (Math.abs(dx) < 0.05 && Math.abs(dy) < 0.05) {
@@ -188,7 +378,6 @@ export function computeMapLayout(
             uy = Math.sin(angle);
           }
 
-          // Hero nodes resist being pushed slightly more than runner-up sprites
           const weightA = na.displayMode === 'hero' ? 0.28 : 0.72;
           const weightB = nb.displayMode === 'hero' ? 0.28 : 0.72;
 
@@ -200,7 +389,6 @@ export function computeMapLayout(
       }
     }
 
-    // Gentle spring tether toward true spec coordinates + viewport clamp
     for (const idx of activeIndices) {
       const n = nodes[idx];
       const pull = n.displayMode === 'hero' ? 0.08 : 0.04;
@@ -212,7 +400,6 @@ export function computeMapLayout(
     }
   }
 
-  // Finalize callout side after relaxation
   for (const n of nodes) {
     n.calloutSide = n.xPct > 62 ? 'left' : 'right';
   }

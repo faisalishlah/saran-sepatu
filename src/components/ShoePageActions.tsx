@@ -26,7 +26,7 @@ export function ShoePageActions({ shoe }: { shoe: RunningShoe }) {
               source: 'detail_page',
             })
           }
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#EE4D2D] px-5 py-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-92"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#D94E28] px-5 py-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-92"
         >
           Beli di Shopee
           <ExternalLink className="h-4 w-4" />
@@ -42,7 +42,7 @@ export function ShoePageActions({ shoe }: { shoe: RunningShoe }) {
               source: 'detail_page',
             })
           }
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F172A] px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-zinc-800"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#141413] px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#3D3A34]"
         >
           Beli di TikTok Shop
           <ExternalLink className="h-4 w-4" />
@@ -55,8 +55,8 @@ export function ShoePageActions({ shoe }: { shoe: RunningShoe }) {
           onClick={() => toggleCompare(shoe.slug)}
           className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-4 py-2.5 text-xs font-semibold transition-colors ${
             compared
-              ? 'border-[#2563EB] bg-[#2563EB]/8 text-[#2563EB]'
-              : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50'
+              ? 'border-[#D94E28] bg-[#FCECE6] text-[#D94E28]'
+              : 'border-[#DFD9CC] bg-[#FFFDF9] text-[#3D3A34] hover:bg-[#F4F1EA]'
           }`}
         >
           {compared ? <Check className="h-3.5 w-3.5" /> : <Scale className="h-3.5 w-3.5" />}
@@ -64,7 +64,7 @@ export function ShoePageActions({ shoe }: { shoe: RunningShoe }) {
         </button>
         <Link
           href={`/mirip?shoe=${shoe.slug}`}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-50"
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#DFD9CC] bg-[#FFFDF9] px-4 py-2.5 text-xs font-semibold text-[#3D3A34] transition-colors hover:bg-[#F4F1EA]"
         >
           <Shuffle className="h-3.5 w-3.5" />
           Cari Alternatif Mirip

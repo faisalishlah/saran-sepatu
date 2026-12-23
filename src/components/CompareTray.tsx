@@ -25,24 +25,24 @@ export function CompareTray() {
       role="region"
       aria-label="Daftar perbandingan sepatu"
     >
-      <div className="flex items-center justify-between gap-3 rounded-2xl border border-zinc-200 bg-white/95 px-3 py-2 shadow-[0_14px_36px_rgba(15,23,42,0.14)] backdrop-blur-md">
+      <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#DFD9CC] bg-[#FFFDF9]/95 px-3 py-2 shadow-[0_14px_36px_rgba(15,23,42,0.14)] backdrop-blur-md">
         <div className="flex min-w-0 items-center gap-2 overflow-x-auto subtle-scroll">
-          <div className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-zinc-700 sm:flex">
+          <div className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EAE4D8]/80 text-[#3D3A34] sm:flex">
             <Scale className="h-4 w-4" />
           </div>
           {compareShoes.map((shoe) => (
             <div
               key={shoe.slug}
-              className="group relative flex shrink-0 items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 py-1 pl-1.5 pr-2"
+              className="group relative flex shrink-0 items-center gap-2 rounded-xl border border-[#DFD9CC] bg-[#F4F1EA] py-1 pl-1.5 pr-2"
             >
               <ShoeVisual shoe={shoe} showShadow={false} className="h-7 w-11" />
-              <div className="max-w-[92px] truncate text-xs font-medium text-zinc-800">
+              <div className="max-w-[92px] truncate text-xs font-medium text-[#141413]">
                 {shoe.name}
               </div>
               <button
                 type="button"
                 onClick={() => removeCompare(shoe.slug)}
-                className="ml-0.5 flex h-4 w-4 items-center justify-center rounded-full text-zinc-400 transition-colors hover:bg-zinc-200 hover:text-zinc-900"
+                className="ml-0.5 flex h-4 w-4 items-center justify-center rounded-full text-[#706B60] transition-colors hover:bg-[#DFD9CC] hover:text-[#141413]"
                 aria-label={`Hapus ${shoe.name} dari perbandingan`}
               >
                 <X className="h-3 w-3" />
@@ -55,14 +55,14 @@ export function CompareTray() {
           <button
             type="button"
             onClick={clearCompare}
-            className="hidden rounded-lg px-2 py-1.5 text-xs font-medium text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-800 sm:inline-flex"
+            className="hidden rounded-lg px-2 py-1.5 text-xs font-medium text-[#706B60] transition-colors hover:bg-[#EAE4D8]/80 hover:text-[#141413] sm:inline-flex"
           >
             Reset
           </button>
           <Link
             href={compareHref}
             onClick={() => trackEvent('compare_open', { count: compareShoes.length, source: 'tray' })}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F172A] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#2563EB]"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#141413] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#D94E28]"
           >
             Bandingkan ({compareShoes.length})
             <ArrowRight className="h-3.5 w-3.5" />

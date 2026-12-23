@@ -176,23 +176,23 @@ export function CompareClient() {
 
   return (
     <main className="mx-auto max-w-7xl px-4 pb-24 pt-6 sm:px-6">
-      <div className="flex flex-col justify-between gap-4 border-b border-zinc-200 pb-5 md:flex-row md:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b border-[#DFD9CC] pb-5 md:flex-row md:items-end">
         <div>
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
+          <h1 className="font-display text-2xl font-extrabold tracking-tight text-[#141413] sm:text-3xl">
             Bandingkan Sepatu
           </h1>
-          <p className="mt-1 text-sm text-zinc-500">
+          <p className="mt-1 text-sm text-[#706B60]">
             Bandingkan hingga 6 sepatu lari secara berdampingan lengkap dengan harga dan spesifikasi teknis.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-700">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#DFD9CC] bg-[#FFFDF9] px-3 py-2 text-xs font-semibold text-[#3D3A34]">
             <input
               type="checkbox"
               checked={onlyDiff}
               onChange={(e) => setOnlyDiff(e.target.checked)}
-              className="h-3.5 w-3.5 accent-[#2563EB]"
+              className="h-3.5 w-3.5 accent-[#D94E28]"
             />
             Hanya tampilkan perbedaan
           </label>
@@ -202,9 +202,9 @@ export function CompareClient() {
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] transition-colors hover:bg-zinc-50"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#DFD9CC] bg-[#FFFDF9] px-3 py-2 text-xs font-semibold text-[#141413] transition-colors hover:bg-[#F4F1EA]"
               >
-                {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+                {copied ? <Check className="h-3.5 w-3.5 text-[#1B4332]" /> : <Copy className="h-3.5 w-3.5" />}
                 {copied ? 'Tautan Disalin' : 'Salin Tautan'}
               </button>
               <button
@@ -213,7 +213,7 @@ export function CompareClient() {
                   clearCompare();
                   router.replace('/bandingkan', { scroll: false });
                 }}
-                className="inline-flex items-center gap-1 rounded-xl px-3 py-2 text-xs font-semibold text-zinc-500 hover:bg-zinc-200/60 hover:text-[#0F172A]"
+                className="inline-flex items-center gap-1 rounded-xl px-3 py-2 text-xs font-semibold text-[#706B60] hover:bg-[#DFD9CC]/60 hover:text-[#141413]"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 Bersihkan
@@ -230,7 +230,7 @@ export function CompareClient() {
             <select
               value={pickerValue}
               onChange={(e) => handleAddFromPicker(e.target.value)}
-              className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm font-medium text-[#0F172A] focus:border-[#2563EB] focus:outline-none"
+              className="w-full rounded-xl border border-[#DFD9CC] bg-[#FFFDF9] px-3.5 py-2.5 text-sm font-medium text-[#141413] focus:border-[#D94E28] focus:outline-none"
               aria-label="Tambah sepatu untuk dibandingkan"
             >
               <option value="">+ Tambah sepatu ke tabel perbandingan...</option>
@@ -249,7 +249,7 @@ export function CompareClient() {
                 setCompareList(sample);
                 router.replace(`/bandingkan?ids=${sample.join(',')}`, { scroll: false });
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F172A] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#2563EB]"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#141413] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#D94E28]"
             >
               <Plus className="h-3.5 w-3.5" />
               Coba Contoh Perbandingan
@@ -259,53 +259,53 @@ export function CompareClient() {
       )}
 
       {shoes.length === 0 ? (
-        <div className="mt-8 rounded-3xl border border-zinc-200 bg-white px-6 py-16 text-center">
-          <p className="font-display text-lg font-bold text-[#0F172A]">
+        <div className="mt-8 rounded-3xl border border-[#DFD9CC] bg-[#FFFDF9] px-6 py-16 text-center">
+          <p className="font-display text-lg font-bold text-[#141413]">
             Belum ada sepatu yang dipilih untuk dibandingkan
           </p>
-          <p className="mt-1 text-sm text-zinc-500">
+          <p className="mt-1 text-sm text-[#706B60]">
             Pilih dari menu dropdown di atas atau tambahkan sepatu dari halaman Katalog &amp; Cari Mirip.
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             <Link
               href="/katalog"
-              className="rounded-xl bg-[#0F172A] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#2563EB]"
+              className="rounded-xl bg-[#141413] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#D94E28]"
             >
               Jelajahi Katalog
             </Link>
             <Link
               href="/mirip"
-              className="rounded-xl border border-zinc-200 bg-white px-5 py-2.5 text-sm font-semibold text-[#0F172A] hover:bg-zinc-50"
+              className="rounded-xl border border-[#DFD9CC] bg-[#FFFDF9] px-5 py-2.5 text-sm font-semibold text-[#141413] hover:bg-[#F4F1EA]"
             >
               Cari Sepatu Mirip
             </Link>
           </div>
         </div>
       ) : (
-        <div className="mt-6 overflow-x-auto rounded-3xl border border-zinc-200 bg-white shadow-[0_8px_28px_rgba(15,23,42,0.04)] subtle-scroll">
+        <div className="mt-6 overflow-x-auto rounded-3xl border border-[#DFD9CC] bg-[#FFFDF9] shadow-[0_8px_28px_rgba(15,23,42,0.04)] subtle-scroll">
           <table className="w-full min-w-[640px] border-collapse text-left">
             <thead>
-              <tr className="border-b border-zinc-200 bg-[#F7F7F5]/65">
-                <th className="w-44 p-4 align-bottom text-xs font-bold uppercase tracking-wider text-zinc-400">
+              <tr className="border-b border-[#DFD9CC] bg-[#F4F1EA]/65">
+                <th className="w-44 p-4 align-bottom text-xs font-bold uppercase tracking-wider text-[#706B60]">
                   Spesifikasi
                 </th>
                 {shoes.map((shoe) => (
                   <th key={shoe.slug} className="min-w-[180px] p-4 align-top">
-                    <div className="relative rounded-2xl border border-zinc-200/80 bg-white p-3">
+                    <div className="relative rounded-2xl border border-[#DFD9CC] bg-[#FFFDF9] p-3">
                       <button
                         type="button"
                         onClick={() => handleRemove(shoe.slug)}
-                        className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-zinc-100 text-zinc-500 hover:bg-zinc-200 hover:text-[#0F172A]"
+                        className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-[#EAE4D8]/80 text-[#706B60] hover:bg-[#DFD9CC] hover:text-[#141413]"
                         aria-label={`Hapus ${shoe.name}`}
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
                       <Link href={`/sepatu/${shoe.slug}`} className="block">
                         <ShoeVisual shoe={shoe} showShadow={false} className="h-24 w-full" />
-                        <div className="mt-2 text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                        <div className="mt-2 text-[10px] font-bold uppercase tracking-wider text-[#706B60]">
                           {shoe.brand}
                         </div>
-                        <div className="font-display text-sm font-bold text-[#0F172A] hover:text-[#2563EB]">
+                        <div className="font-display text-sm font-bold text-[#141413] hover:text-[#D94E28]">
                           {shoe.name}
                         </div>
                       </Link>
@@ -321,7 +321,7 @@ export function CompareClient() {
                               source: 'compare_page',
                             })
                           }
-                          className="inline-flex items-center justify-center gap-1 rounded-lg bg-[#EE4D2D] px-2 py-1.5 text-[10px] font-semibold text-white"
+                          className="inline-flex items-center justify-center gap-1 rounded-lg bg-[#D94E28] px-2 py-1.5 text-[10px] font-semibold text-white"
                         >
                           Shopee
                           <ExternalLink className="h-2.5 w-2.5" />
@@ -337,7 +337,7 @@ export function CompareClient() {
                               source: 'compare_page',
                             })
                           }
-                          className="inline-flex items-center justify-center gap-1 rounded-lg bg-[#0F172A] px-2 py-1.5 text-[10px] font-semibold text-white"
+                          className="inline-flex items-center justify-center gap-1 rounded-lg bg-[#141413] px-2 py-1.5 text-[10px] font-semibold text-white"
                         >
                           TikTok
                           <ExternalLink className="h-2.5 w-2.5" />
@@ -348,7 +348,7 @@ export function CompareClient() {
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-100">
+            <tbody className="divide-y divide-[#EAE4D8]">
               {visibleRows.map((row) => {
                 const numericValues = row.getNumeric ? shoes.map(row.getNumeric) : [];
                 const bestVal =
@@ -359,8 +359,8 @@ export function CompareClient() {
                     : null;
 
                 return (
-                  <tr key={row.key} className="hover:bg-zinc-50/70">
-                    <td className="p-4 text-xs font-semibold text-zinc-500">{row.label}</td>
+                  <tr key={row.key} className="hover:bg-[#F4F1EA]/70">
+                    <td className="p-4 text-xs font-semibold text-[#706B60]">{row.label}</td>
                     {shoes.map((shoe) => {
                       const val = row.getValue(shoe);
                       const isBest =
@@ -373,12 +373,12 @@ export function CompareClient() {
                           key={shoe.slug}
                           className={`p-4 text-xs ${
                             row.getNumeric ? 'font-mono-nums' : ''
-                          } ${isBest ? 'font-bold text-[#0F172A]' : 'font-medium text-zinc-700'}`}
+                          } ${isBest ? 'font-bold text-[#141413]' : 'font-medium text-[#3D3A34]'}`}
                         >
                           <div className="flex flex-wrap items-center gap-1.5">
                             <span>{val}</span>
                             {isBest && (
-                              <span className="rounded-full bg-[#B8F200] px-1.5 py-0.5 font-sans text-[9px] font-extrabold uppercase text-[#0F172A]">
+                              <span className="rounded-full bg-[#1B4332] px-1.5 py-0.5 font-sans text-[9px] font-extrabold uppercase text-[#F4F1EA]">
                                 {row.key === 'price' ? 'Termurah' : 'Teringan'}
                               </span>
                             )}

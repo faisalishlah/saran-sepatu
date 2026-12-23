@@ -73,30 +73,30 @@ export function ShoeDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/50 p-3 sm:p-5 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#141413]/50 p-3 sm:p-5 backdrop-blur-sm"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={`Detail ${shoe.brand} ${shoe.name}`}
     >
       <div
-        className="relative max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-zinc-200 bg-white shadow-[0_24px_72px_rgba(15,23,42,0.28)] animate-modal-in subtle-scroll"
+        className="relative max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-[#DFD9CC] bg-[#FFFDF9] shadow-[0_24px_72px_rgba(15,23,42,0.28)] animate-modal-in subtle-scroll"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top bar */}
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-zinc-100 bg-white/95 px-5 py-3.5 backdrop-blur-md">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#EAE4D8] bg-[#FFFDF9]/95 px-5 py-3.5 backdrop-blur-md">
           <div className="flex items-center gap-2">
             <span
               className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${
                 shoe.brandOrigin === 'local'
-                  ? 'bg-[#B8F200] text-[#0F172A]'
-                  : 'bg-zinc-100 text-zinc-700'
+                  ? 'bg-[#1B4332] text-[#F4F1EA]'
+                  : 'bg-[#EAE4D8]/80 text-[#3D3A34]'
               }`}
             >
               {shoe.brandOrigin === 'local' ? 'Brand Lokal ID' : 'Brand Global'}
             </span>
             {matchScore !== undefined && (
-              <span className="rounded-full bg-[#2563EB] px-2.5 py-0.5 text-[11px] font-bold text-white font-mono-nums">
+              <span className="rounded-full bg-[#D94E28] px-2.5 py-0.5 text-[11px] font-bold text-white font-mono-nums">
                 {matchScore}% Cocok
               </span>
             )}
@@ -104,7 +104,7 @@ export function ShoeDetailModal({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-zinc-100 text-zinc-600 transition-colors hover:bg-zinc-200 hover:text-[#0F172A]"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-[#EAE4D8]/80 text-[#3D3A34] transition-colors hover:bg-[#DFD9CC] hover:text-[#141413]"
             aria-label="Tutup detail sepatu"
           >
             <X className="h-4 w-4" />
@@ -113,13 +113,13 @@ export function ShoeDetailModal({
 
         <div className="p-5 sm:p-6">
           {/* Hero visual */}
-          <div className="relative flex items-center justify-center rounded-2xl bg-[#F7F7F5] px-6 py-6">
+          <div className="relative flex items-center justify-center rounded-2xl bg-[#F4F1EA] px-6 py-6">
             {matchBadges && matchBadges.length > 0 && (
               <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
                 {matchBadges.map((badge) => (
                   <span
                     key={badge}
-                    className="rounded-full bg-[#B8F200] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#0F172A]"
+                    className="rounded-full bg-[#1B4332] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#F4F1EA]"
                   >
                     {badge}
                   </span>
@@ -132,33 +132,33 @@ export function ShoeDetailModal({
           {/* Title & price */}
           <div className="mt-5 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#706B60]">
                 {shoe.brand}
               </p>
-              <h2 className="font-display text-2xl font-bold tracking-tight text-[#0F172A]">
+              <h2 className="font-display text-2xl font-bold tracking-tight text-[#141413]">
                 {shoe.name}
               </h2>
             </div>
             <div className="sm:text-right">
-              <div className="text-[11px] font-medium text-zinc-500">Estimasi harga retail</div>
-              <div className="font-mono-nums text-xl font-bold text-[#0F172A]">
+              <div className="text-[11px] font-medium text-[#706B60]">Estimasi harga retail</div>
+              <div className="font-mono-nums text-xl font-bold text-[#141413]">
                 {formatIdr(shoe.priceIdr)}
               </div>
             </div>
           </div>
 
-          <p className="mt-3 text-sm leading-relaxed text-zinc-600">{shoe.summaryId}</p>
+          <p className="mt-3 text-sm leading-relaxed text-[#3D3A34]">{shoe.summaryId}</p>
 
           {/* Match reasons if coming from Finder */}
           {matchReasons && matchReasons.length > 0 && (
-            <div className="mt-4 rounded-2xl bg-[#2563EB]/6 p-3.5">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-[#2563EB]">
+            <div className="mt-4 rounded-2xl bg-[#FCECE6]/70 p-3.5">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#D94E28]">
                 Alasan Cocok Dengan Jawabanmu
               </div>
               <ul className="mt-2 space-y-1.5">
                 {matchReasons.map((reason) => (
-                  <li key={reason} className="flex items-start gap-2 text-xs font-medium text-[#0F172A]">
-                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2563EB]" />
+                  <li key={reason} className="flex items-start gap-2 text-xs font-medium text-[#141413]">
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D94E28]" />
                     <span>{reason}</span>
                   </li>
                 ))}
@@ -168,27 +168,27 @@ export function ShoeDetailModal({
 
           {/* 4 highlight spec tiles */}
           <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-            <div className="rounded-xl bg-[#F7F7F5] p-3">
-              <div className="text-[11px] font-medium text-zinc-500">Berat</div>
-              <div className="mt-0.5 font-mono-nums text-sm font-bold text-[#0F172A]">
+            <div className="rounded-xl bg-[#F4F1EA] p-3">
+              <div className="text-[11px] font-medium text-[#706B60]">Berat</div>
+              <div className="mt-0.5 font-mono-nums text-sm font-bold text-[#141413]">
                 {formatWeight(shoe.weightGrams)}
               </div>
             </div>
-            <div className="rounded-xl bg-[#F7F7F5] p-3">
-              <div className="text-[11px] font-medium text-zinc-500">Heel Drop</div>
-              <div className="mt-0.5 font-mono-nums text-sm font-bold text-[#0F172A]">
+            <div className="rounded-xl bg-[#F4F1EA] p-3">
+              <div className="text-[11px] font-medium text-[#706B60]">Heel Drop</div>
+              <div className="mt-0.5 font-mono-nums text-sm font-bold text-[#141413]">
                 {formatMm(shoe.dropMm)}
               </div>
             </div>
-            <div className="rounded-xl bg-[#F7F7F5] p-3">
-              <div className="text-[11px] font-medium text-zinc-500">Stack Tumit</div>
-              <div className="mt-0.5 font-mono-nums text-sm font-bold text-[#0F172A]">
+            <div className="rounded-xl bg-[#F4F1EA] p-3">
+              <div className="text-[11px] font-medium text-[#706B60]">Stack Tumit</div>
+              <div className="mt-0.5 font-mono-nums text-sm font-bold text-[#141413]">
                 {formatMm(shoe.stackHeelMm)}
               </div>
             </div>
-            <div className="rounded-xl bg-[#F7F7F5] p-3">
-              <div className="text-[11px] font-medium text-zinc-500">Bantalan</div>
-              <div className="mt-0.5 text-sm font-bold text-[#0F172A]">
+            <div className="rounded-xl bg-[#F4F1EA] p-3">
+              <div className="text-[11px] font-medium text-[#706B60]">Bantalan</div>
+              <div className="mt-0.5 text-sm font-bold text-[#141413]">
                 {CUSHIONING_LABELS[shoe.cushioning].split(' ')[0]}
               </div>
             </div>
@@ -208,7 +208,7 @@ export function ShoeDetailModal({
                   priceIdr: shoe.priceIdr,
                 })
               }
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#EE4D2D] px-4 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-92"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#D94E28] px-4 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-92"
             >
               Beli di Shopee
               <ExternalLink className="h-4 w-4" />
@@ -225,7 +225,7 @@ export function ShoeDetailModal({
                   priceIdr: shoe.priceIdr,
                 })
               }
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F172A] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-zinc-800"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#141413] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#3D3A34]"
             >
               Beli di TikTok Shop
               <ExternalLink className="h-4 w-4" />
@@ -239,8 +239,8 @@ export function ShoeDetailModal({
               onClick={() => toggleCompare(shoe.slug)}
               className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold transition-colors ${
                 compared
-                  ? 'border-[#2563EB] bg-[#2563EB]/8 text-[#2563EB]'
-                  : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50'
+                  ? 'border-[#D94E28] bg-[#FCECE6] text-[#D94E28]'
+                  : 'border-[#DFD9CC] bg-[#FFFDF9] text-[#3D3A34] hover:bg-[#F4F1EA]'
               }`}
             >
               {compared ? <Check className="h-3.5 w-3.5" /> : <Scale className="h-3.5 w-3.5" />}
@@ -249,7 +249,7 @@ export function ShoeDetailModal({
             <Link
               href={`/mirip?shoe=${shoe.slug}`}
               onClick={onClose}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-50"
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#DFD9CC] bg-[#FFFDF9] px-3 py-2.5 text-xs font-semibold text-[#3D3A34] transition-colors hover:bg-[#F4F1EA]"
             >
               <Shuffle className="h-3.5 w-3.5" />
               Cari yang Mirip
@@ -257,7 +257,7 @@ export function ShoeDetailModal({
             <Link
               href={`/sepatu/${shoe.slug}`}
               onClick={onClose}
-              className="inline-flex items-center justify-center gap-1 rounded-xl px-3 py-2.5 text-xs font-semibold text-[#2563EB] transition-colors hover:bg-[#2563EB]/8"
+              className="inline-flex items-center justify-center gap-1 rounded-xl px-3 py-2.5 text-xs font-semibold text-[#D94E28] transition-colors hover:bg-[#D94E28]/8"
             >
               Halaman Lengkap
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -266,13 +266,13 @@ export function ShoeDetailModal({
 
           {/* Pros */}
           <div className="mt-6">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#706B60]">
               Kelebihan Utama
             </h3>
             <ul className="mt-2.5 space-y-2">
               {shoe.prosId.map((pro) => (
-                <li key={pro} className="flex items-start gap-2 text-sm text-zinc-700">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#2563EB]" />
+                <li key={pro} className="flex items-start gap-2 text-sm text-[#3D3A34]">
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D94E28]" />
                   <span>{pro}</span>
                 </li>
               ))}
@@ -281,14 +281,14 @@ export function ShoeDetailModal({
 
           {/* Spec table */}
           <div className="mt-6">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#706B60]">
               Spesifikasi Teknis
             </h3>
-            <dl className="mt-2 divide-y divide-zinc-100 rounded-2xl border border-zinc-100 bg-[#F7F7F5]/60">
+            <dl className="mt-2 divide-y divide-[#EAE4D8] rounded-2xl border border-[#EAE4D8] bg-[#F4F1EA]/60">
               {specs.map((row) => (
                 <div key={row.label} className="flex items-center justify-between gap-4 px-4 py-2.5 text-xs">
-                  <dt className="font-medium text-zinc-500">{row.label}</dt>
-                  <dd className="text-right font-semibold text-[#0F172A]">{row.value}</dd>
+                  <dt className="font-medium text-[#706B60]">{row.label}</dt>
+                  <dd className="text-right font-semibold text-[#141413]">{row.value}</dd>
                 </div>
               ))}
             </dl>

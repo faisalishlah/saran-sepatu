@@ -12,7 +12,7 @@ export default function ComparePage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-7xl px-4 py-16 text-center text-sm text-zinc-500">
+        <div className="mx-auto max-w-7xl px-4 py-16 text-center text-sm text-[#706B60]">
           Memuat tabel perbandingan...
         </div>
       }

@@ -1,21 +1,22 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
+import { Bricolage_Grotesque, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { CompareProvider } from '@/context/CompareContext';
 import { TopNav } from '@/components/TopNav';
 import { GlobalSearchModal } from '@/components/GlobalSearchModal';
 import { CompareTray } from '@/components/CompareTray';
 
-const inter = Inter({
+const bricolage = Bricolage_Grotesque({
   subsets: ['latin'],
-  variable: '--font-inter',
+  weight: ['500', '600', '700', '800'],
+  variable: '--font-bricolage',
   display: 'swap',
 });
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
-  weight: ['500', '600', '700', '800'],
-  variable: '--font-plus-jakarta',
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-jakarta',
   display: 'swap',
 });
 
@@ -29,11 +30,11 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL('https://saransepatu.com'),
   title: {
-    default: 'SaranSepatu — Cari Sepatu Lari yang Cocok dengan Kaki & Budget',
+    default: 'SaranSepatu — Run Lab Pencari Sepatu Lari Indonesia',
     template: '%s · SaranSepatu',
   },
   description:
-    'Jawab 8 pertanyaan singkat untuk menemukan sepatu lari terbaik dari 56+ model brand lokal Indonesia dan global. Bandingkan spesifikasi, cari alternatif lebih murah, dan cek harga di Shopee & TikTok Shop.',
+    'Racik profil larimu untuk menemukan sepatu lari terbaik dari 56+ model brand lokal Indonesia dan global. Bandingkan spesifikasi, cari alternatif lebih hemat, dan cek harga di Shopee & TikTok Shop.',
   keywords: [
     'sepatu lari',
     'rekomendasi sepatu lari',
@@ -49,14 +50,14 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'id_ID',
     siteName: 'SaranSepatu',
-    title: 'SaranSepatu — Cari Sepatu Lari yang Cocok dengan Kaki & Budget',
+    title: 'SaranSepatu — Run Lab Pencari Sepatu Lari Indonesia',
     description:
-      'Kuis interaktif, katalog spesifikasi lengkap, perbandingan side-by-side, dan fitur Cari Sepatu Mirip untuk pelari Indonesia.',
+      'Studio interaktif pencocokan sepatu lari, katalog spesifikasi lengkap, perbandingan side-by-side, dan fitur Cari Sepatu Mirip.',
     url: 'https://saransepatu.com',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'SaranSepatu — Pencari Sepatu Lari Indonesia',
+    title: 'SaranSepatu — Run Lab Sepatu Lari Indonesia',
     description:
       'Temukan sepatu lari lokal & global yang paling pas dengan bentuk kaki, tujuan lari, dan budget Rupiah.',
   },
@@ -66,7 +67,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#F7F7F5',
+  themeColor: '#F4F1EA',
   width: 'device-width',
   initialScale: 1,
 };
@@ -95,16 +96,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="id"
-      className={`${inter.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
+      className={`${bricolage.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-dvh bg-[#F7F7F5] text-[#0F172A] antialiased">
+      <body className="min-h-dvh bg-[#F4F1EA] text-[#141413] antialiased">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         <CompareProvider>
           <TopNav />
-          <div className="pt-14">{children}</div>
+          <div className="pt-16">{children}</div>
           <GlobalSearchModal />
           <CompareTray />
         </CompareProvider>

@@ -11,34 +11,31 @@ import {
 import { parseAnswersFromHash, serializeAnswersToHash } from '@/lib/url-state';
 import { trackEvent } from '@/lib/analytics';
 import type { FinderAnswers, FinderStepId, MatchResult } from '@/lib/types';
-import { PodiumStage } from '@/components/PodiumStage';
-import { FinderDock } from '@/components/FinderDock';
-import { MatchesModal } from '@/components/MatchesModal';
+import { RunLabSidebar } from '@/components/RunLabSidebar';
+import { RunLabResults } from '@/components/RunLabResults';
 import { ShoeDetailModal } from '@/components/ShoeDetailModal';
 
-export default function FinderPage() {
+export default function RunLabPage() {
   const [answers, setAnswers] = useState<FinderAnswers>({});
-  const [stepIndex, setStepIndex] = useState(0);
+  const [activeStepId, setActiveStepId] = useState<FinderStepId>('terrain');
   const [hydrated, setHydrated] = useState(false);
-  const [matchesOpen, setMatchesOpen] = useState(false);
   const [activeDetail, setActiveDetail] = useState<MatchResult | null>(null);
 
-  // Hydrate answers from URL hash on mount
   useEffect(() => {
     const parsed = parseAnswersFromHash(window.location.hash);
     if (Object.keys(parsed).length > 0) {
       setAnswers(parsed);
-      // Determine first unanswered step or jump to complete summary
-      const firstUnanswered = RUNNING_FINDER_STEPS.findIndex((step) => {
+      const firstUnanswered = RUNNING_FINDER_STEPS.find((step) => {
         if (step.id === 'budgetMax') return parsed.budgetMax === undefined;
         return parsed[step.id] === undefined;
       });
-      setStepIndex(firstUnanswered === -1 ? RUNNING_FINDER_STEPS.length : firstUnanswered);
+      if (firstUnanswered) {
+        setActiveStepId(firstUnanswered.id);
+      }
     }
     setHydrated(true);
   }, []);
 
-  // Sync answers back to URL hash cleanly
   useEffect(() => {
     if (!hydrated) return;
     const hash = serializeAnswersToHash(answers);
@@ -51,34 +48,42 @@ export default function FinderPage() {
     [answers]
   );
 
-  const currentStep =
-    stepIndex < RUNNING_FINDER_STEPS.length ? RUNNING_FINDER_STEPS[stepIndex] : null;
+  const availabilityByStep = useMemo(() => {
+    const map = {} as Record<FinderStepId, Record<string, number>>;
+    for (const step of RUNNING_FINDER_STEPS) {
+      if (step.type === 'choice' && step.options) {
+        map[step.id] = getOptionAvailability(
+          step.id,
+          answers,
+          RUNNING_SHOES,
+          step.options.map((o) => o.value)
+        );
+      } else {
+        map[step.id] = {};
+      }
+    }
+    return map;
+  }, [answers]);
 
-  const availability = useMemo(() => {
-    if (!currentStep || currentStep.type !== 'choice' || !currentStep.options) return {};
-    return getOptionAvailability(
-      currentStep.id,
-      answers,
-      RUNNING_SHOES,
-      currentStep.options.map((o) => o.value)
-    );
-  }, [currentStep, answers]);
-
-  const recommendedValue = useMemo(() => {
-    if (!currentStep) return null;
-    return getRecommendedOption(currentStep.id, answers);
-  }, [currentStep, answers]);
+  const recommendedByStep = useMemo(() => {
+    const map = {} as Record<FinderStepId, string | null>;
+    for (const step of RUNNING_FINDER_STEPS) {
+      map[step.id] = getRecommendedOption(step.id, answers);
+    }
+    return map;
+  }, [answers]);
 
   const hasAnyAnswer = Object.keys(answers).length > 0;
 
-  const handleSelectChoice = (stepId: FinderStepId, value: string) => {
+  const handleSelectChoice = (stepId: FinderStepId, value: string, advanceNext: boolean) => {
     const nextAnswers: FinderAnswers = { ...answers, [stepId]: value };
     setAnswers(nextAnswers);
-    trackEvent('quiz_step', { stepId, value, stepIndex: stepIndex + 1 });
+    trackEvent('quiz_step', { stepId, value });
 
-    const nextIdx = Math.min(RUNNING_FINDER_STEPS.length, stepIndex + 1);
-    setStepIndex(nextIdx);
-    if (nextIdx === RUNNING_FINDER_STEPS.length) {
+    const currentIdx = RUNNING_FINDER_STEPS.findIndex((s) => s.id === stepId);
+    if (advanceNext && currentIdx >= 0 && currentIdx < RUNNING_FINDER_STEPS.length - 1) {
+      setActiveStepId(RUNNING_FINDER_STEPS[currentIdx + 1].id);
+    } else if (currentIdx === RUNNING_FINDER_STEPS.length - 1) {
       const finalMatch = matchRunningShoes(RUNNING_SHOES, nextAnswers);
       trackEvent('quiz_complete', {
         matched: finalMatch.totalMatched,
@@ -91,70 +96,57 @@ export default function FinderPage() {
     setAnswers((prev) => ({ ...prev, budgetMax: value }));
   };
 
-  const handleNext = () => {
-    if (currentStep?.id === 'budgetMax' && answers.budgetMax === undefined) {
-      setAnswers((prev) => ({ ...prev, budgetMax: null }));
-    }
-    const nextIdx = Math.min(RUNNING_FINDER_STEPS.length, stepIndex + 1);
-    setStepIndex(nextIdx);
-    if (nextIdx === RUNNING_FINDER_STEPS.length) {
-      trackEvent('quiz_complete', {
-        matched: matchOutput.totalMatched,
-        topSlug: matchOutput.results[0]?.shoe.slug,
-      });
-    }
-  };
-
-  const handleBack = () => {
-    setStepIndex((prev) => Math.max(0, prev - 1));
-  };
-
   const handleReset = () => {
     setAnswers({});
-    setStepIndex(0);
-    setMatchesOpen(false);
+    setActiveStepId('terrain');
     window.history.replaceState(null, '', window.location.pathname);
   };
 
   return (
-    <main className="relative flex h-[calc(100dvh-3.5rem)] min-h-[600px] flex-col overflow-hidden bg-[#F7F7F5]">
-      {/* Live-adapting visual podium stage */}
-      <div className="relative min-h-0 flex-1">
-        <PodiumStage
-          results={matchOutput.results}
-          showScores={hasAnyAnswer}
-          onSelectShoe={(result) => setActiveDetail(result)}
-        />
+    <main className="mx-auto max-w-7xl px-4 pb-24 pt-6 sm:px-6 sm:pt-8">
+      {/* Compact Editorial Intro Strip */}
+      <header className="mb-6 flex flex-col justify-between gap-3 border-b border-[#DFD9CC] pb-5 md:flex-row md:items-end">
+        <div className="max-w-2xl">
+          <div className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#D94E28]">
+            SaranSepatu Run Lab · {RUNNING_SHOES.length} Model Terkurasi
+          </div>
+          <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-[#141413] sm:text-4xl">
+            Racik profil larimu, lihat peringkat sepatu secara langsung.
+          </h1>
+        </div>
+        <p className="max-w-sm text-xs leading-relaxed text-[#706B60] sm:text-sm">
+          Pilih atau ubah parameter kapan saja di panel kiri. Peringkat utama, alternatif lokal, dan tautan harga menyesuaikan otomatis.
+        </p>
+      </header>
+
+      {/* Original 2-Column Split-Studio Layout */}
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        <div className="lg:sticky lg:top-22 lg:col-span-5">
+          <RunLabSidebar
+            answers={answers}
+            activeStepId={activeStepId}
+            availabilityByStep={availabilityByStep}
+            recommendedByStep={recommendedByStep}
+            onSelectStep={setActiveStepId}
+            onSelectChoice={handleSelectChoice}
+            onBudgetChange={handleBudgetChange}
+            onReset={handleReset}
+          />
+        </div>
+
+        <div className="lg:col-span-7">
+          <RunLabResults
+            results={matchOutput.results}
+            totalMatched={matchOutput.totalMatched}
+            overBudgetFallback={matchOutput.overBudgetFallback}
+            answers={answers}
+            hasAnyAnswer={hasAnyAnswer}
+            onInspectShoe={(result) => setActiveDetail(result)}
+          />
+        </div>
       </div>
 
-      {/* Floating bottom quiz dock */}
-      <div className="relative z-20 shrink-0">
-        <FinderDock
-          stepIndex={stepIndex}
-          answers={answers}
-          totalMatched={matchOutput.totalMatched}
-          overBudgetFallback={matchOutput.overBudgetFallback}
-          availability={availability}
-          recommendedValue={recommendedValue}
-          onSelectChoice={handleSelectChoice}
-          onBudgetChange={handleBudgetChange}
-          onNext={handleNext}
-          onBack={handleBack}
-          onReset={handleReset}
-          onViewMatches={() => setMatchesOpen(true)}
-        />
-      </div>
-
-      {/* Split-screen matches modal */}
-      <MatchesModal
-        open={matchesOpen}
-        results={matchOutput.results}
-        answers={answers}
-        overBudgetFallback={matchOutput.overBudgetFallback}
-        onClose={() => setMatchesOpen(false)}
-      />
-
-      {/* Quick detail modal when clicking any shoe on the podium */}
+      {/* Detailed Spec Sheet Modal */}
       <ShoeDetailModal
         shoe={activeDetail?.shoe ?? null}
         matchScore={hasAnyAnswer ? activeDetail?.score : undefined}

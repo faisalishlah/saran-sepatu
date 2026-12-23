@@ -1,0 +1,79 @@
+import { z } from 'zod';
+
+const HexColorSchema = z
+  .string()
+  .regex(/^#[0-9A-Fa-f]{6}$/, 'Warna harus format hex 6 digit (#RRGGBB)');
+
+export const ShoeColorwaySchema = z.object({
+  primary: HexColorSchema,
+  secondary: HexColorSchema,
+  accent: HexColorSchema,
+  outsole: HexColorSchema,
+  label: z.string().min(1),
+});
+
+export const ShoeBuyLinksSchema = z.object({
+  shopeeUrl: z.string().url().optional(),
+  tiktokUrl: z.string().url().optional(),
+  shopeeQuery: z.string().min(1).optional(),
+  tiktokQuery: z.string().min(1).optional(),
+});
+
+export const RunningShoeSchema = z.object({
+  id: z.string().min(1),
+  slug: z
+    .string()
+    .min(2)
+    .regex(/^[a-z0-9-]+$/, 'Slug hanya boleh huruf kecil, angka, dan tanda hubung'),
+  category: z.literal('running'),
+  name: z.string().min(2),
+  brand: z.string().min(2),
+  brandOrigin: z.enum(['local', 'global']),
+  priceIdr: z.number().int().positive(),
+  terrain: z.array(z.enum(['road', 'trail', 'track'])).min(1),
+  useCases: z
+    .array(z.enum(['daily', 'recovery', 'tempo', 'race', 'allrounder']))
+    .min(1),
+  footWidth: z.array(z.enum(['narrow', 'normal', 'wide'])).min(1),
+  archSupport: z.enum(['neutral', 'stability']),
+  cushioning: z.enum(['plush', 'balanced', 'firm']),
+  plate: z.enum(['none', 'nylon', 'carbon']),
+  weightGrams: z.number().int().min(120).max(420),
+  dropMm: z.number().min(0).max(14),
+  stackHeelMm: z.number().min(15).max(52),
+  foamTech: z.string().min(1),
+  upperMaterial: z.string().min(1),
+  summaryId: z.string().min(10),
+  prosId: z.array(z.string().min(3)).min(2),
+  colorway: ShoeColorwaySchema,
+  image: z.string().optional(),
+  popularityScore: z.number().min(1).max(100),
+  buyLinks: ShoeBuyLinksSchema,
+});
+
+export const RunningShoesArraySchema = z.array(RunningShoeSchema).superRefine((shoes, ctx) => {
+  const seenIds = new Set<string>();
+  const seenSlugs = new Set<string>();
+
+  shoes.forEach((shoe, index) => {
+    if (seenIds.has(shoe.id)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `Duplikat id ditemukan: ${shoe.id}`,
+        path: [index, 'id'],
+      });
+    }
+    seenIds.add(shoe.id);
+
+    if (seenSlugs.has(shoe.slug)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `Duplikat slug ditemukan: ${shoe.slug}`,
+        path: [index, 'slug'],
+      });
+    }
+    seenSlugs.add(shoe.slug);
+  });
+});
+
+export type ValidatedRunningShoe = z.infer<typeof RunningShoeSchema>;

@@ -125,7 +125,7 @@
     "prosId": [
       "Plat karbon full-length memberi pantulan responsif saat race",
       "Harga kurang dari setengah super-shoe impor",
-      "Bobot kompetitif 205 g dengan rocker terasa jelas"
+      "Bobot kompetitif 222 g dengan rocker terasa jelas"
     ],
     "colorway": {
       "primary": "#0F172A",
@@ -2596,6 +2596,2350 @@
     "buyLinks": {
       "shopeeQuery": "Mizuno Neo Vista original",
       "tiktokQuery": "Mizuno Neo Vista"
+    }
+  },
+  {
+    "id": "910-haze-2-0",
+    "slug": "910-nineten-haze-2-0",
+    "category": "running",
+    "name": "Haze 2.0",
+    "brand": "910 Nineten",
+    "brandOrigin": "local",
+    "priceIdr": 549900,
+    "priceMinIdr": 450000,
+    "priceMaxIdr": 580000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "balanced",
+    "plate": "none",
+    "weightGrams": 255,
+    "dropMm": 8,
+    "stackHeelMm": 34,
+    "foamTech": "Rapid Foam EVA",
+    "upperMaterial": "Single Mesh Breathable",
+    "summaryId": "Generasi terbaru daily trainer terlaris 910 Nineten dengan bantalan empuk-seimbang, ventilasi lega, dan harga ramah pemula Indonesia.",
+    "prosId": [
+      "Bobot ringan dan nyaman untuk easy run hingga 10K",
+      "Upper mesh sejuk ramah cuaca tropis",
+      "Harga sangat bersahabat di kelas sepatu lokal"
+    ],
+    "colorway": {
+      "primary": "#111318",
+      "secondary": "#0D9488",
+      "accent": "#FF4D1C",
+      "outsole": "#1E293B",
+      "label": "Black / Tosca / Orange"
+    },
+    "popularityScore": 91,
+    "buyLinks": {
+      "shopeeQuery": "910 Nineten Haze 2.0 original",
+      "tiktokQuery": "910 Haze 2.0 sepatu lari"
+    }
+  },
+  {
+    "id": "910-haze-veloce",
+    "slug": "910-nineten-haze-veloce",
+    "category": "running",
+    "name": "Haze Veloce",
+    "brand": "910 Nineten",
+    "brandOrigin": "local",
+    "priceIdr": 729900,
+    "priceMinIdr": 600000,
+    "priceMaxIdr": 750000,
+    "terrain": [
+      "road",
+      "track"
+    ],
+    "useCases": [
+      "tempo",
+      "allrounder"
+    ],
+    "footWidth": [
+      "narrow",
+      "normal"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "firm",
+    "plate": "nylon",
+    "weightGrams": 225,
+    "dropMm": 8,
+    "stackHeelMm": 34,
+    "foamTech": "Swift Foam + Energy Plate",
+    "upperMaterial": "Hyperweb Engineered Mesh",
+    "summaryId": "Sepatu tempo lokal lincah dari keluarga Haze untuk interval, fartlek, dan latihan pace menengah hingga cepat di aspal maupun lintasan.",
+    "prosId": [
+      "Bobot ringan di kisaran 225 g untuk dorongan cepat",
+      "Plat nylon memberi transisi toe-off lebih sigap",
+      "Grip outsole karet solid untuk tikungan track"
+    ],
+    "colorway": {
+      "primary": "#F8FAFC",
+      "secondary": "#CBD5E1",
+      "accent": "#334155",
+      "outsole": "#0F172A",
+      "label": "White / Grey"
+    },
+    "popularityScore": 84,
+    "buyLinks": {
+      "shopeeQuery": "910 Nineten Haze Veloce original",
+      "tiktokQuery": "910 Haze Veloce sepatu lari"
+    }
+  },
+  {
+    "id": "910-haze-meridian",
+    "slug": "910-nineten-haze-meridian",
+    "category": "running",
+    "name": "Haze Meridian",
+    "brand": "910 Nineten",
+    "brandOrigin": "local",
+    "priceIdr": 799900,
+    "priceMinIdr": 650000,
+    "priceMaxIdr": 850000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "recovery"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "plush",
+    "plate": "none",
+    "weightGrams": 270,
+    "dropMm": 8,
+    "stackHeelMm": 39,
+    "foamTech": "Hyperfoam Plush Midsole",
+    "upperMaterial": "Maxi-Breath Mesh Knit",
+    "summaryId": "Sepatu recovery lokal berbantalan tebal dan lembut untuk meredam benturan saat lari santai atau long run jarak jauh.",
+    "prosId": [
+      "Stack tinggi memberikan peredaman lutut maksimal",
+      "Toe-box cukup lega untuk kaki membengkak saat long run",
+      "Desain bersih putih gading mudah dipadukan harian"
+    ],
+    "colorway": {
+      "primary": "#F5F5F0",
+      "secondary": "#E5E7EB",
+      "accent": "#CA8A04",
+      "outsole": "#334155",
+      "label": "Ivory / Gold"
+    },
+    "popularityScore": 82,
+    "buyLinks": {
+      "shopeeQuery": "910 Nineten Haze Meridian original",
+      "tiktokQuery": "910 Haze Meridian sepatu lari"
+    }
+  },
+  {
+    "id": "910-haze-tempo-2-0",
+    "slug": "910-nineten-haze-tempo-2-0",
+    "category": "running",
+    "name": "Haze Tempo 2.0",
+    "brand": "910 Nineten",
+    "brandOrigin": "local",
+    "priceIdr": 899900,
+    "priceMinIdr": 750000,
+    "priceMaxIdr": 950000,
+    "terrain": [
+      "road",
+      "track"
+    ],
+    "useCases": [
+      "tempo",
+      "race"
+    ],
+    "footWidth": [
+      "normal"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "firm",
+    "plate": "nylon",
+    "weightGrams": 218,
+    "dropMm": 8,
+    "stackHeelMm": 36,
+    "foamTech": "Fuzz Foam + Propulsion Plate",
+    "upperMaterial": "Monofilament Translucent Mesh",
+    "summaryId": "Sepatu speed trainer generasi kedua 910 yang dipuji pelari komunitas untuk sesi threshold, 5K–10K PB, dan simulasi race day.",
+    "prosId": [
+      "Bobot sangat kompetitif di bawah 220 g",
+      "Midsole responsif dengan geometri rocker agresif",
+      "Alternatif hemat di bawah Rp 1 juta untuk tempo run"
+    ],
+    "colorway": {
+      "primary": "#FFFFFF",
+      "secondary": "#111318",
+      "accent": "#DC2626",
+      "outsole": "#0F172A",
+      "label": "White / Black / Red"
+    },
+    "popularityScore": 88,
+    "buyLinks": {
+      "shopeeQuery": "910 Nineten Haze Tempo 2.0 original",
+      "tiktokQuery": "910 Haze Tempo 2.0"
+    }
+  },
+  {
+    "id": "910-geist-ekiden-elite-x2",
+    "slug": "910-nineten-geist-ekiden-elite-x2",
+    "category": "running",
+    "name": "Geist Ekiden Elite X2",
+    "brand": "910 Nineten",
+    "brandOrigin": "local",
+    "priceIdr": 1999900,
+    "priceMinIdr": 1700000,
+    "priceMaxIdr": 2100000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "race",
+      "tempo"
+    ],
+    "footWidth": [
+      "normal"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "balanced",
+    "plate": "carbon",
+    "weightGrams": 205,
+    "dropMm": 8,
+    "stackHeelMm": 39,
+    "foamTech": "Dual Density PEBA + Carbon Plate",
+    "upperMaterial": "Ultra-Thin Engineered Race Mesh",
+    "summaryId": "Super shoe plat karbon flagship generasi X2 dari 910 Nineten untuk berburu personal best Half Marathon hingga Full Marathon.",
+    "prosId": [
+      "Plat karbon full-length dengan energy return tinggi",
+      "Bobot ringan ~205 g menyaingi super shoe global",
+      "Harga jauh lebih terjangkau dibanding marathon racer impor"
+    ],
+    "colorway": {
+      "primary": "#FFFFFF",
+      "secondary": "#F97316",
+      "accent": "#DC2626",
+      "outsole": "#111318",
+      "label": "White / Orange / Red"
+    },
+    "popularityScore": 89,
+    "buyLinks": {
+      "shopeeQuery": "910 Geist Ekiden Elite X2 original",
+      "tiktokQuery": "910 Geist Ekiden Elite X2"
+    }
+  },
+  {
+    "id": "910-aurorun-stride",
+    "slug": "910-nineten-aurorun-stride",
+    "category": "running",
+    "name": "Aurorun Stride",
+    "brand": "910 Nineten",
+    "brandOrigin": "local",
+    "priceIdr": 729900,
+    "priceMinIdr": 600000,
+    "priceMaxIdr": 750000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "recovery"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "stability",
+    "cushioning": "plush",
+    "plate": "none",
+    "weightGrams": 282,
+    "dropMm": 10,
+    "stackHeelMm": 38,
+    "foamTech": "Impulse Foam + Medial Support",
+    "upperMaterial": "Seamless Support Mesh",
+    "summaryId": "Pilihan lokal langka dengan dukungan stabilitas ekstra bagi pelari flat foot atau overpronation ringan saat lari harian.",
+    "prosId": [
+      "Base lebar menjaga pijakan tetap stabil di akhir lari",
+      "Bantalan empuk nyaman untuk pemulihan & easy pace",
+      "Harga hemat untuk kategori sepatu stability"
+    ],
+    "colorway": {
+      "primary": "#FFFFFF",
+      "secondary": "#E2E8F0",
+      "accent": "#6366F1",
+      "outsole": "#1E293B",
+      "label": "White / Prism"
+    },
+    "popularityScore": 79,
+    "buyLinks": {
+      "shopeeQuery": "910 Nineten Aurorun Stride original",
+      "tiktokQuery": "910 Aurorun Stride sepatu lari"
+    }
+  },
+  {
+    "id": "910-yuza-mars-jezero",
+    "slug": "910-nineten-yuza-mars-jezero",
+    "category": "running",
+    "name": "Yuza Mars Jezero",
+    "brand": "910 Nineten",
+    "brandOrigin": "local",
+    "priceIdr": 729900,
+    "priceMinIdr": 600000,
+    "priceMaxIdr": 750000,
+    "terrain": [
+      "trail"
+    ],
+    "useCases": [
+      "daily",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "balanced",
+    "plate": "none",
+    "weightGrams": 298,
+    "dropMm": 8,
+    "stackHeelMm": 34,
+    "foamTech": "Airflex Sole + Trail Compound",
+    "upperMaterial": "Ripstop Mesh + Toe Bumper",
+    "summaryId": "Sepatu trail running lokal tangguh dari lini Yuza dengan lug outsole menggigit untuk jalur tanah, bebatuan, dan bukit Indonesia.",
+    "prosId": [
+      "Traksi lug agresif handal di jalur tanah basah",
+      "Upper ripstop protektif tahan gesekan ranting & batu",
+      "Opsi trail value terbaik di bawah Rp 750rb"
+    ],
+    "colorway": {
+      "primary": "#334155",
+      "secondary": "#0F172A",
+      "accent": "#B45309",
+      "outsole": "#111318",
+      "label": "Dark Grey / Black / Terracotta"
+    },
+    "popularityScore": 81,
+    "buyLinks": {
+      "shopeeQuery": "910 Yuza Mars Jezero trail original",
+      "tiktokQuery": "910 Yuza Mars Jezero"
+    }
+  },
+  {
+    "id": "910-haze-strike-pro",
+    "slug": "910-nineten-haze-strike-pro",
+    "category": "running",
+    "name": "Haze Strike Pro",
+    "brand": "910 Nineten",
+    "brandOrigin": "local",
+    "priceIdr": 579900,
+    "priceMinIdr": 400000,
+    "priceMaxIdr": 600000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "tempo",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "balanced",
+    "plate": "none",
+    "weightGrams": 244,
+    "dropMm": 8,
+    "stackHeelMm": 33,
+    "foamTech": "Rapid Foam Dual",
+    "upperMaterial": "Engineered Mesh + TPU Overlay",
+    "summaryId": "Sepatu lari serba bisa berdesain agresif di kelas Rp 500rb-an yang cocok untuk pemula naik level ke latihan pace rutin.",
+    "prosId": [
+      "Sering promo turun ke kisaran Rp 400rb-an",
+      "Bobot cukup ringan untuk lari harian maupun tempo ringan",
+      "Kuncian tumit mantap dan breathable"
+    ],
+    "colorway": {
+      "primary": "#F8FAFC",
+      "secondary": "#A78BFA",
+      "accent": "#F97316",
+      "outsole": "#1E293B",
+      "label": "Ivory / Lilac / Orange"
+    },
+    "popularityScore": 80,
+    "buyLinks": {
+      "shopeeQuery": "910 Nineten Haze Strike Pro original",
+      "tiktokQuery": "910 Haze Strike Pro"
+    }
+  },
+  {
+    "id": "mills-enerpro-r26",
+    "slug": "mills-enerpro-r26",
+    "category": "running",
+    "name": "Enerpro R26",
+    "brand": "Mills",
+    "brandOrigin": "local",
+    "priceIdr": 1299000,
+    "priceMinIdr": 1100000,
+    "priceMaxIdr": 1350000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "race",
+      "tempo"
+    ],
+    "footWidth": [
+      "normal"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "balanced",
+    "plate": "carbon",
+    "weightGrams": 212,
+    "dropMm": 8,
+    "stackHeelMm": 39,
+    "foamTech": "Enerpro Superfoam + Carbon Plate",
+    "upperMaterial": "Monofilament Aero Mesh",
+    "summaryId": "Senjata race day plat karbon terbaru Mills untuk pelari Indonesia yang mengejar kecepatan tinggi dengan harga separuh brand impor.",
+    "prosId": [
+      "Kombinasi busa responsif dan plat karbon full-length",
+      "Upper super tipis sangat ringan di cuaca panas",
+      "Value karbon lokal luar biasa di kelas Rp 1,2 jt-an"
+    ],
+    "colorway": {
+      "primary": "#EAB308",
+      "secondary": "#111318",
+      "accent": "#FACC15",
+      "outsole": "#0F172A",
+      "label": "Flash Yellow / Black"
+    },
+    "popularityScore": 86,
+    "buyLinks": {
+      "shopeeQuery": "Mills Enerpro R26 carbon original",
+      "tiktokQuery": "Mills Enerpro R26 sepatu lari"
+    }
+  },
+  {
+    "id": "mills-enerstrike-zenith-m2",
+    "slug": "mills-enerstrike-zenith-m2",
+    "category": "running",
+    "name": "Enerstrike Zenith M2",
+    "brand": "Mills",
+    "brandOrigin": "local",
+    "priceIdr": 699000,
+    "priceMinIdr": 550000,
+    "priceMaxIdr": 720000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "balanced",
+    "plate": "none",
+    "weightGrams": 258,
+    "dropMm": 8,
+    "stackHeelMm": 35,
+    "foamTech": "Enerstrike Cushion Foam",
+    "upperMaterial": "Breathable Engineered Mesh",
+    "summaryId": "Daily trainer modern dari Mills dengan estetika bersih, bantalan stabil, dan ketahanan outsole karet solid untuk rute harian.",
+    "prosId": [
+      "Siluet minimalis rapi cocok lari & kasual",
+      "Midsole stabil nyaman dipakai pelari pemula",
+      "Outsole karet penuh cukup awet di aspal kasar"
+    ],
+    "colorway": {
+      "primary": "#FFFFFF",
+      "secondary": "#E5E7EB",
+      "accent": "#111318",
+      "outsole": "#0F172A",
+      "label": "White / Off White / Black"
+    },
+    "popularityScore": 79,
+    "buyLinks": {
+      "shopeeQuery": "Mills Enerstrike Zenith M2 original",
+      "tiktokQuery": "Mills Enerstrike Zenith M2"
+    }
+  },
+  {
+    "id": "mills-dynaplate-rush-m2",
+    "slug": "mills-dynaplate-rush-m2",
+    "category": "running",
+    "name": "Dynaplate Rush M2",
+    "brand": "Mills",
+    "brandOrigin": "local",
+    "priceIdr": 649000,
+    "priceMinIdr": 500000,
+    "priceMaxIdr": 680000,
+    "terrain": [
+      "road",
+      "track"
+    ],
+    "useCases": [
+      "tempo",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "firm",
+    "plate": "nylon",
+    "weightGrams": 236,
+    "dropMm": 8,
+    "stackHeelMm": 34,
+    "foamTech": "Enermax + TPU Dynaplate",
+    "upperMaterial": "Lightweight Mesh Knit",
+    "summaryId": "Sepatu latihan cepat lokal dengan plat TPU Dynaplate yang memberi dorongan ekstra saat interval maupun 5K–10K tempo.",
+    "prosId": [
+      "Plat TPU membantu stabilitas torsi saat pace tinggi",
+      "Harga sangat kompetitif untuk sepatu berplat lokal",
+      "Colorway kontras cerah mencolok di lintasan"
+    ],
+    "colorway": {
+      "primary": "#F8FAFC",
+      "secondary": "#84CC16",
+      "accent": "#EC4899",
+      "outsole": "#111318",
+      "label": "Off White / Acid Green / Pink"
+    },
+    "popularityScore": 81,
+    "buyLinks": {
+      "shopeeQuery": "Mills Dynaplate Rush M2 original",
+      "tiktokQuery": "Mills Dynaplate Rush M2"
+    }
+  },
+  {
+    "id": "mills-treximo-fury",
+    "slug": "mills-treximo-fury",
+    "category": "running",
+    "name": "Treximo Fury",
+    "brand": "Mills",
+    "brandOrigin": "local",
+    "priceIdr": 549000,
+    "priceMinIdr": 450000,
+    "priceMaxIdr": 580000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "tempo"
+    ],
+    "footWidth": [
+      "normal"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "balanced",
+    "plate": "none",
+    "weightGrams": 252,
+    "dropMm": 8,
+    "stackHeelMm": 33,
+    "foamTech": "Treximo EVA Responsive",
+    "upperMaterial": "Seamless Sport Mesh",
+    "summaryId": "Lini Treximo kelas menengah Mills dengan rasa pijakan lebih sigap dan visual retro-modern untuk pelari rutin 5K.",
+    "prosId": [
+      "Midsole tidak terlalu lembek, enak untuk jogging cepat",
+      "Upper pas membungkus punggung kaki tanpa panas",
+      "Harga ramah kantong mahasiswa dan pemula"
+    ],
+    "colorway": {
+      "primary": "#1D4ED8",
+      "secondary": "#84CC16",
+      "accent": "#EC4899",
+      "outsole": "#0F172A",
+      "label": "Retro Blue / Glow Lime"
+    },
+    "popularityScore": 76,
+    "buyLinks": {
+      "shopeeQuery": "Mills Treximo Fury original",
+      "tiktokQuery": "Mills Treximo Fury"
+    }
+  },
+  {
+    "id": "mills-treximo-wave",
+    "slug": "mills-treximo-wave",
+    "category": "running",
+    "name": "Treximo Wave",
+    "brand": "Mills",
+    "brandOrigin": "local",
+    "priceIdr": 449000,
+    "priceMinIdr": 350000,
+    "priceMaxIdr": 480000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "recovery"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "balanced",
+    "plate": "none",
+    "weightGrams": 266,
+    "dropMm": 9,
+    "stackHeelMm": 33,
+    "foamTech": "Phylon Soft Wave",
+    "upperMaterial": "Air Mesh + Synthetic Overlay",
+    "summaryId": "Sepatu lari pemula ekonomis di bawah Rp 450rb yang ideal untuk jogging santai CFD, jalan cepat, dan olahraga rutin.",
+    "prosId": [
+      "Sangat terjangkau untuk pelari baru budget ketat",
+      "Bantalan nyaman untuk jalan santai maupun jog 3–5K",
+      "Potongan depan cukup ramah kaki lebar"
+    ],
+    "colorway": {
+      "primary": "#FFFFFF",
+      "secondary": "#111318",
+      "accent": "#84CC16",
+      "outsole": "#1E293B",
+      "label": "White / Black / Acid Green"
+    },
+    "popularityScore": 77,
+    "buyLinks": {
+      "shopeeQuery": "Mills Treximo Wave original",
+      "tiktokQuery": "Mills Treximo Wave"
+    }
+  },
+  {
+    "id": "mills-specter-2-0",
+    "slug": "mills-specter-2-0",
+    "category": "running",
+    "name": "Specter 2.0",
+    "brand": "Mills",
+    "brandOrigin": "local",
+    "priceIdr": 349000,
+    "priceMinIdr": 290000,
+    "priceMaxIdr": 380000,
+    "terrain": [
+      "road",
+      "track"
+    ],
+    "useCases": [
+      "daily"
+    ],
+    "footWidth": [
+      "normal"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "balanced",
+    "plate": "none",
+    "weightGrams": 248,
+    "dropMm": 8,
+    "stackHeelMm": 31,
+    "foamTech": "Mills EVA Lite",
+    "upperMaterial": "Breathable Knit Mesh",
+    "summaryId": "Opsi entry-level paling ramah kantong (~Rp 300rb-an) dari Mills untuk pemula yang baru mulai membangun kebiasaan lari.",
+    "prosId": [
+      "Harga sangat hemat di kisaran Rp 300rb-an",
+      "Bobot cukup ringan untuk treadmill & jogging ringan",
+      "Warna putih bersih serba guna untuk gym dan kasual"
+    ],
+    "colorway": {
+      "primary": "#FFFFFF",
+      "secondary": "#F1F5F9",
+      "accent": "#CBD5E1",
+      "outsole": "#E2E8F0",
+      "label": "All White"
+    },
+    "popularityScore": 78,
+    "buyLinks": {
+      "shopeeQuery": "Mills Specter 2.0 running original",
+      "tiktokQuery": "Mills Specter 2.0"
+    }
+  },
+  {
+    "id": "ortuseight-hyperblast-2-1",
+    "slug": "ortuseight-hyperblast-2-1",
+    "category": "running",
+    "name": "Hyperblast 2.1",
+    "brand": "Ortuseight",
+    "brandOrigin": "local",
+    "priceIdr": 699000,
+    "priceMinIdr": 580000,
+    "priceMaxIdr": 730000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "plush",
+    "plate": "none",
+    "weightGrams": 242,
+    "dropMm": 8,
+    "stackHeelMm": 37,
+    "foamTech": "Cumulus Foam + OrtShox",
+    "upperMaterial": "Ortflow Jacquard Mesh",
+    "summaryId": "Penyempurnaan ringan dari Hyperblast 2.0 yang sangat populer di Indonesia — lebih empuk, lebih ringan, dan nyaman untuk daily maupun long run.",
+    "prosId": [
+      "Bobot dipangkas lebih ringan dibanding generasi 2.0",
+      "Bantalan Cumulus Foam terasa empuk sekaligus memantul",
+      "Colorway kalem sage green/sand digemari komunitas"
+    ],
+    "colorway": {
+      "primary": "#86A397",
+      "secondary": "#E7E5E4",
+      "accent": "#57534E",
+      "outsole": "#292524",
+      "label": "Sage Green / Sand"
+    },
+    "popularityScore": 92,
+    "buyLinks": {
+      "shopeeQuery": "Ortuseight Hyperblast 2.1 original",
+      "tiktokQuery": "Ortuseight Hyperblast 2.1"
+    }
+  },
+  {
+    "id": "ortuseight-hyperblast-encore",
+    "slug": "ortuseight-hyperblast-encore",
+    "category": "running",
+    "name": "Hyperblast Encore",
+    "brand": "Ortuseight",
+    "brandOrigin": "local",
+    "priceIdr": 549000,
+    "priceMinIdr": 460000,
+    "priceMaxIdr": 599000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "recovery"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "plush",
+    "plate": "none",
+    "weightGrams": 265,
+    "dropMm": 8,
+    "stackHeelMm": 36,
+    "foamTech": "Cumulus Foam + OrtShox",
+    "upperMaterial": "Ortflow Engineered Mesh",
+    "summaryId": "Varian value keluarga Hyperblast yang dirancang khusus untuk lari santai jarak jauh dan pemula yang mencari sepatu empuk di bawah Rp 550rb.",
+    "prosId": [
+      "Harga sangat ramah di bawah Hyperblast 2.0/2.1",
+      "Midsole nyaman melindungi sendi untuk lari pelan",
+      "Sirkulasi udara upper baik untuk iklim lembap"
+    ],
+    "colorway": {
+      "primary": "#1C1917",
+      "secondary": "#44403C",
+      "accent": "#84CC16",
+      "outsole": "#0F172A",
+      "label": "Sacramento / Camo"
+    },
+    "popularityScore": 87,
+    "buyLinks": {
+      "shopeeQuery": "Ortuseight Hyperblast Encore original",
+      "tiktokQuery": "Ortuseight Hyperblast Encore"
+    }
+  },
+  {
+    "id": "ortuseight-hyperdrive-3-0",
+    "slug": "ortuseight-hyperdrive-3-0",
+    "category": "running",
+    "name": "Hyperdrive 3.0",
+    "brand": "Ortuseight",
+    "brandOrigin": "local",
+    "priceIdr": 699000,
+    "priceMinIdr": 580000,
+    "priceMaxIdr": 720000,
+    "terrain": [
+      "road",
+      "track"
+    ],
+    "useCases": [
+      "tempo",
+      "race"
+    ],
+    "footWidth": [
+      "normal"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "firm",
+    "plate": "nylon",
+    "weightGrams": 216,
+    "dropMm": 8,
+    "stackHeelMm": 36,
+    "foamTech": "Ortustech Superfoam + Nylon Plate",
+    "upperMaterial": "Quick-Dry Monomesh",
+    "summaryId": "Trainer cepat berplat nylon andalan Ortuseight untuk pelari yang ingin sensasi dorongan kompetitif sebelum naik ke plat karbon penuh.",
+    "prosId": [
+      "Rasa kaki lincah dan agresif di pace 4:00–5:30/km",
+      "Ideal sebagai sepatu pendamping rotasi race day",
+      "Build quality solid dengan harga sangat kompetitif"
+    ],
+    "colorway": {
+      "primary": "#FF4D1C",
+      "secondary": "#2563EB",
+      "accent": "#FFFFFF",
+      "outsole": "#111318",
+      "label": "Ortrange / Blue"
+    },
+    "popularityScore": 85,
+    "buyLinks": {
+      "shopeeQuery": "Ortuseight Hyperdrive 3.0 original",
+      "tiktokQuery": "Ortuseight Hyperdrive 3.0"
+    }
+  },
+  {
+    "id": "specs-airglide",
+    "slug": "specs-airglide",
+    "category": "running",
+    "name": "Airglide",
+    "brand": "Specs",
+    "brandOrigin": "local",
+    "priceIdr": 549800,
+    "priceMinIdr": 460000,
+    "priceMaxIdr": 580000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "recovery"
+    ],
+    "footWidth": [
+      "normal"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "balanced",
+    "plate": "none",
+    "weightGrams": 294,
+    "dropMm": 10,
+    "stackHeelMm": 36,
+    "foamTech": "Dual Density Cushion EVA",
+    "upperMaterial": "Breathable Sport Mesh",
+    "summaryId": "Sepatu lari harian resmi dari Specs yang mengutamakan kenyamanan dan stabilitas pijakan untuk jogging 5–10K maupun aktivitas harian.",
+    "prosId": [
+      "Heel drop 10 mm ramah untuk heel-striker & pemula",
+      "Bantalan midsole cukup tebal meredam aspal keras",
+      "Desain sporty hitam-abu mudah dirawat"
+    ],
+    "colorway": {
+      "primary": "#111318",
+      "secondary": "#64748B",
+      "accent": "#FFFFFF",
+      "outsole": "#0F172A",
+      "label": "Black / Quiet Shade / White"
+    },
+    "popularityScore": 78,
+    "buyLinks": {
+      "shopeeQuery": "Specs Airglide running original",
+      "tiktokQuery": "Specs Airglide sepatu lari"
+    }
+  },
+  {
+    "id": "ardiles-nfinity-sense-pro-2-0",
+    "slug": "ardiles-nfinity-sense-pro-2-0",
+    "category": "running",
+    "name": "Nfinity Sense Pro 2.0",
+    "brand": "Ardiles",
+    "brandOrigin": "local",
+    "priceIdr": 849800,
+    "priceMinIdr": 650000,
+    "priceMaxIdr": 890000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "tempo",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "balanced",
+    "plate": "nylon",
+    "weightGrams": 238,
+    "dropMm": 8,
+    "stackHeelMm": 36,
+    "foamTech": "NF Pro Foam + Support Plate",
+    "upperMaterial": "Evoknit Lightweight Mesh",
+    "summaryId": "Lini performa menengah-atas Ardiles Nfinity dengan konstruksi modern untuk pelari yang ingin respons ekstra tanpa menguras dompet.",
+    "prosId": [
+      "Transisi langkah lincah untuk easy-to-tempo run",
+      "Sering tersedia promo besar di marketplace lokal",
+      "Upper pas dan terasa ringan di kaki"
+    ],
+    "colorway": {
+      "primary": "#FFFFFF",
+      "secondary": "#DC2626",
+      "accent": "#2563EB",
+      "outsole": "#0F172A",
+      "label": "White / Red / Blue"
+    },
+    "popularityScore": 75,
+    "buyLinks": {
+      "shopeeQuery": "Ardiles Nfinity Sense Pro 2.0 original",
+      "tiktokQuery": "Ardiles Nfinity Sense Pro 2.0"
+    }
+  },
+  {
+    "id": "ardiles-nfinity-helios",
+    "slug": "ardiles-nfinity-helios",
+    "category": "running",
+    "name": "Nfinity Helios",
+    "brand": "Ardiles",
+    "brandOrigin": "local",
+    "priceIdr": 479800,
+    "priceMinIdr": 380000,
+    "priceMaxIdr": 510000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "balanced",
+    "plate": "none",
+    "weightGrams": 262,
+    "dropMm": 8,
+    "stackHeelMm": 33,
+    "foamTech": "Evoblast Soft Foam",
+    "upperMaterial": "Breathable Mesh",
+    "summaryId": "Sepatu lari harian Ardiles budget di bawah Rp 500rb yang populer di kalangan pelajar dan pelari pemula Indonesia.",
+    "prosId": [
+      "Harga sangat ramah untuk sepatu lari pertama",
+      "Fitting cukup lega untuk telapak kaki orang Indonesia",
+      "Ringan dipakai jogging pagi maupun olahraga sekolah"
+    ],
+    "colorway": {
+      "primary": "#FFFFFF",
+      "secondary": "#F1F5F9",
+      "accent": "#BE123C",
+      "outsole": "#1E293B",
+      "label": "White / Cherry"
+    },
+    "popularityScore": 74,
+    "buyLinks": {
+      "shopeeQuery": "Ardiles Nfinity Helios original",
+      "tiktokQuery": "Ardiles Nfinity Helios"
+    }
+  },
+  {
+    "id": "kanky-solace",
+    "slug": "kanky-solace",
+    "category": "running",
+    "name": "Solace",
+    "brand": "Kanky",
+    "brandOrigin": "local",
+    "priceIdr": 398800,
+    "priceMinIdr": 320000,
+    "priceMaxIdr": 430000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "recovery"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "plush",
+    "plate": "none",
+    "weightGrams": 274,
+    "dropMm": 9,
+    "stackHeelMm": 34,
+    "foamTech": "Dual EVA Phylon + Boosh",
+    "upperMaterial": "Breathable Mesh Upper",
+    "summaryId": "Sepatu easy running & harian terjangkau dari Kanky dengan midsole empuk dual-density dan outsole karet asli yang awet di jalanan kota.",
+    "prosId": [
+      "Harga super ekonomis di bawah Rp 400rb",
+      "Outsole pure rubber punya grip mantap di aspal",
+      "Nyaman dipakai jalan jauh dan easy jogging"
+    ],
+    "colorway": {
+      "primary": "#D6CFC4",
+      "secondary": "#F5F5F4",
+      "accent": "#78716C",
+      "outsole": "#292524",
+      "label": "Beige / Cream"
+    },
+    "popularityScore": 77,
+    "buyLinks": {
+      "shopeeQuery": "Kanky Solace sepatu running original",
+      "tiktokQuery": "Kanky Solace sepatu lari"
+    }
+  },
+  {
+    "id": "puma-velocity-nitro-3",
+    "slug": "puma-velocity-nitro-3",
+    "category": "running",
+    "name": "Velocity Nitro 3",
+    "brand": "Puma",
+    "brandOrigin": "global",
+    "priceIdr": 1999000,
+    "priceMinIdr": 1500000,
+    "priceMaxIdr": 2100000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "allrounder"
+    ],
+    "footWidth": [
+      "narrow",
+      "normal"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "balanced",
+    "plate": "none",
+    "weightGrams": 264,
+    "dropMm": 10,
+    "stackHeelMm": 36,
+    "foamTech": "NITROFOAM + PUMAGRIP",
+    "upperMaterial": "Engineered Mesh",
+    "summaryId": "Workhorse daily trainer terbaik Puma dengan outsole PUMAGRIP yang legendaris di jalanan aspal basah sehabis hujan.",
+    "prosId": [
+      "Grip outsole PUMAGRIP terbaik di kelas daily trainer",
+      "Kombinasi empuk-stabil nyaman untuk semua pace",
+      "Awet digunakan ratusan kilometer"
+    ],
+    "colorway": {
+      "primary": "#111318",
+      "secondary": "#334155",
+      "accent": "#F97316",
+      "outsole": "#0F172A",
+      "label": "Black / Fizzy Apple"
+    },
+    "popularityScore": 87,
+    "buyLinks": {
+      "shopeeQuery": "Puma Velocity Nitro 3 original",
+      "tiktokQuery": "Puma Velocity Nitro 3"
+    }
+  },
+  {
+    "id": "puma-deviate-nitro-3",
+    "slug": "puma-deviate-nitro-3",
+    "category": "running",
+    "name": "Deviate Nitro 3",
+    "brand": "Puma",
+    "brandOrigin": "global",
+    "priceIdr": 2499000,
+    "priceMinIdr": 1900000,
+    "priceMaxIdr": 2600000,
+    "terrain": [
+      "road",
+      "track"
+    ],
+    "useCases": [
+      "tempo",
+      "race",
+      "allrounder"
+    ],
+    "footWidth": [
+      "narrow",
+      "normal"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "balanced",
+    "plate": "carbon",
+    "weightGrams": 250,
+    "dropMm": 10,
+    "stackHeelMm": 39,
+    "foamTech": "NITROFOAM + PWRPLATE Carbon",
+    "upperMaterial": "Breathable Race Mesh",
+    "summaryId": "Sepatu super-trainer berplat karbon yang ramah dipakai harian cepat hingga race day dengan cengkeraman PUMAGRIP kelas atas.",
+    "prosId": [
+      "Plat karbon PWRPLATE terasa halus dan stabil",
+      "Grip jalan basah sangat bisa diandalkan di Indonesia",
+      "Serba bisa dari tempo run sampai marathon"
+    ],
+    "colorway": {
+      "primary": "#111318",
+      "secondary": "#FFFFFF",
+      "accent": "#64748B",
+      "outsole": "#0F172A",
+      "label": "Black / White"
+    },
+    "popularityScore": 90,
+    "buyLinks": {
+      "shopeeQuery": "Puma Deviate Nitro 3 original",
+      "tiktokQuery": "Puma Deviate Nitro 3"
+    }
+  },
+  {
+    "id": "puma-fast-r-nitro-elite-3",
+    "slug": "puma-fast-r-nitro-elite-3",
+    "category": "running",
+    "name": "Fast-R Nitro Elite 3",
+    "brand": "Puma",
+    "brandOrigin": "global",
+    "priceIdr": 4299000,
+    "priceMinIdr": 3700000,
+    "priceMaxIdr": 4500000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "race"
+    ],
+    "footWidth": [
+      "narrow",
+      "normal"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "firm",
+    "plate": "carbon",
+    "weightGrams": 170,
+    "dropMm": 8,
+    "stackHeelMm": 40,
+    "foamTech": "NITROFOAM ELITE + PWRPLATE",
+    "upperMaterial": "ULTRAWEAVE Monomesh",
+    "summaryId": "Super shoe marathon ultra-ringan berdesain futuristik dengan midsole terpisah dan plat karbon agresif untuk memecahkan rekor PB.",
+    "prosId": [
+      "Salah satu sepatu marathon paling ringan (~170 g)",
+      "Pantulan NITROFOAM ELITE eksplosif di kecepatan tinggi",
+      "Desain split-sole ikonik mencuri perhatian di garis start"
+    ],
+    "colorway": {
+      "primary": "#111318",
+      "secondary": "#F8FAFC",
+      "accent": "#94A3B8",
+      "outsole": "#0F172A",
+      "label": "Black / Alpine Snow"
+    },
+    "popularityScore": 85,
+    "buyLinks": {
+      "shopeeQuery": "Puma Fast-R Nitro Elite 3 original",
+      "tiktokQuery": "Puma Fast-R Nitro Elite 3"
+    }
+  },
+  {
+    "id": "puma-foreverrun-nitro",
+    "slug": "puma-foreverrun-nitro",
+    "category": "running",
+    "name": "ForeverRun Nitro",
+    "brand": "Puma",
+    "brandOrigin": "global",
+    "priceIdr": 2199000,
+    "priceMinIdr": 1600000,
+    "priceMaxIdr": 2300000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "recovery"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "stability",
+    "cushioning": "plush",
+    "plate": "none",
+    "weightGrams": 274,
+    "dropMm": 10,
+    "stackHeelMm": 36,
+    "foamTech": "Dual-Density NITRO + RUNGUIDE",
+    "upperMaterial": "Engineered Mesh + Heel Clip",
+    "summaryId": "Sepatu stabilitas modern tanpa terasa kaku — memadukan bantalan empuk NITRO dengan rangka pemandu kaki RUNGUIDE.",
+    "prosId": [
+      "Stabilitas lembut cocok untuk flat foot & pelari harian",
+      "Outsole PUMAGRIP antiselip di trotoar licin",
+      "Nyaman untuk jarak easy run hingga half marathon"
+    ],
+    "colorway": {
+      "primary": "#111318",
+      "secondary": "#1E293B",
+      "accent": "#F97316",
+      "outsole": "#0F172A",
+      "label": "Futrograde Black"
+    },
+    "popularityScore": 82,
+    "buyLinks": {
+      "shopeeQuery": "Puma ForeverRun Nitro original",
+      "tiktokQuery": "Puma ForeverRun Nitro"
+    }
+  },
+  {
+    "id": "on-cloudmonster-2",
+    "slug": "on-cloudmonster-2",
+    "category": "running",
+    "name": "Cloudmonster 2",
+    "brand": "On",
+    "brandOrigin": "global",
+    "priceIdr": 2999000,
+    "priceMinIdr": 2500000,
+    "priceMaxIdr": 3200000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "recovery",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "plush",
+    "plate": "nylon",
+    "weightGrams": 295,
+    "dropMm": 6,
+    "stackHeelMm": 37,
+    "foamTech": "Dual-Density Helion + Speedboard",
+    "upperMaterial": "Recycled Engineered Mesh",
+    "summaryId": "Ikon max-cushion Swiss yang digandrungi pelari kota Indonesia — pantulan Clouds tebal dengan rocker lincah dan estetika lifestyle premium.",
+    "prosId": [
+      "Sensasi bantalan unik dan sangat nyaman untuk long run",
+      "Nylon Speedboard membantu dorongan langkah mulus",
+      "Tampilan modern cocok lari pagi sekaligus nongkrong"
+    ],
+    "colorway": {
+      "primary": "#FFFFFF",
+      "secondary": "#F1F5F9",
+      "accent": "#FF4D1C",
+      "outsole": "#111318",
+      "label": "White / Flame"
+    },
+    "popularityScore": 93,
+    "buyLinks": {
+      "shopeeQuery": "On Cloudmonster 2 original",
+      "tiktokQuery": "On Cloudmonster 2"
+    }
+  },
+  {
+    "id": "on-cloudsurfer-2",
+    "slug": "on-cloudsurfer-2",
+    "category": "running",
+    "name": "Cloudsurfer 2",
+    "brand": "On",
+    "brandOrigin": "global",
+    "priceIdr": 2799000,
+    "priceMinIdr": 2300000,
+    "priceMaxIdr": 2950000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "recovery"
+    ],
+    "footWidth": [
+      "normal"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "plush",
+    "plate": "none",
+    "weightGrams": 261,
+    "dropMm": 9,
+    "stackHeelMm": 37,
+    "foamTech": "CloudTec Phase Helion Foam",
+    "upperMaterial": "Breathable Technical Mesh",
+    "summaryId": "Sepatu lari santai ultra-halus tanpa Speedboard yang mengandalkan geometri CloudTec Phase untuk transisi tumit-ke-ujung kaki yang mulus.",
+    "prosId": [
+      "Transisi langkah sangat lembut dan natural",
+      "Ringan untuk ukuran daily cruiser premium",
+      "Warna ivory minimalis super bersih"
+    ],
+    "colorway": {
+      "primary": "#F5F5F0",
+      "secondary": "#E7E5E4",
+      "accent": "#78716C",
+      "outsole": "#D6D3D1",
+      "label": "Ivory"
+    },
+    "popularityScore": 86,
+    "buyLinks": {
+      "shopeeQuery": "On Cloudsurfer 2 original",
+      "tiktokQuery": "On Cloudsurfer 2"
+    }
+  },
+  {
+    "id": "on-cloudboom-strike",
+    "slug": "on-cloudboom-strike",
+    "category": "running",
+    "name": "Cloudboom Strike",
+    "brand": "On",
+    "brandOrigin": "global",
+    "priceIdr": 4499000,
+    "priceMinIdr": 3900000,
+    "priceMaxIdr": 4700000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "race"
+    ],
+    "footWidth": [
+      "normal"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "plush",
+    "plate": "carbon",
+    "weightGrams": 211,
+    "dropMm": 4,
+    "stackHeelMm": 39,
+    "foamTech": "Helion HF PEBA + Carbon Speedboard",
+    "upperMaterial": "One-Piece Ultra-Thin Race Mesh",
+    "summaryId": "Super shoe marathon elite dari On dengan konstruksi insole Bounceboard tebal berbusa PEBA dan plat karbon kaku untuk race day.",
+    "prosId": [
+      "Midsole PEBA drop-in memberikan pantulan sangat lembut",
+      "Drop 4 mm responsif bagi pelari midfoot/forefoot",
+      "Estetika race shoe Swiss yang sangat elegan"
+    ],
+    "colorway": {
+      "primary": "#FFFFFF",
+      "secondary": "#E0F2FE",
+      "accent": "#0284C7",
+      "outsole": "#111318",
+      "label": "White / Horizon"
+    },
+    "popularityScore": 84,
+    "buyLinks": {
+      "shopeeQuery": "On Cloudboom Strike original",
+      "tiktokQuery": "On Cloudboom Strike"
+    }
+  },
+  {
+    "id": "salomon-ultra-glide-3",
+    "slug": "salomon-ultra-glide-3",
+    "category": "running",
+    "name": "Ultra Glide 3",
+    "brand": "Salomon",
+    "brandOrigin": "global",
+    "priceIdr": 2499000,
+    "priceMinIdr": 2100000,
+    "priceMaxIdr": 2650000,
+    "terrain": [
+      "trail"
+    ],
+    "useCases": [
+      "daily",
+      "recovery",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "plush",
+    "plate": "none",
+    "weightGrams": 285,
+    "dropMm": 6,
+    "stackHeelMm": 41,
+    "foamTech": "Energy Foam + RelieveSphere Outsole",
+    "upperMaterial": "Engineered Mesh + Quicklace",
+    "summaryId": "Sepatu trail ultra-distance super empuk dari Salomon dengan sistem tali Quicklace ikonik untuk jalur pegunungan panjang.",
+    "prosId": [
+      "Stack 41 mm sangat nyaman meredam batu & akar tajam",
+      "Sistem Quicklace praktis tanpa takut tali terlepas",
+      "Grip Contagrip andal untuk jalur kering maupun lembap"
+    ],
+    "colorway": {
+      "primary": "#111318",
+      "secondary": "#FFFFFF",
+      "accent": "#64748B",
+      "outsole": "#0F172A",
+      "label": "Black / White"
+    },
+    "popularityScore": 86,
+    "buyLinks": {
+      "shopeeQuery": "Salomon Ultra Glide 3 original",
+      "tiktokQuery": "Salomon Ultra Glide 3"
+    }
+  },
+  {
+    "id": "salomon-xt-6",
+    "slug": "salomon-xt-6",
+    "category": "running",
+    "name": "XT-6 GTX",
+    "brand": "Salomon",
+    "brandOrigin": "global",
+    "priceIdr": 3299000,
+    "priceMinIdr": 2700000,
+    "priceMaxIdr": 3500000,
+    "terrain": [
+      "trail"
+    ],
+    "useCases": [
+      "allrounder",
+      "daily"
+    ],
+    "footWidth": [
+      "narrow",
+      "normal"
+    ],
+    "archSupport": "stability",
+    "cushioning": "firm",
+    "plate": "none",
+    "weightGrams": 357,
+    "dropMm": 10,
+    "stackHeelMm": 31,
+    "foamTech": "Dual-Density EVA + ACS Chassis",
+    "upperMaterial": "Gore-Tex Abrasion-Resistant Mesh",
+    "summaryId": "Ikon ultra-trail & gorpcore tahan air Gore-Tex yang sangat populer di Indonesia untuk hiking ringan, trail basah, dan urban outdoor.",
+    "prosId": [
+      "Membran Gore-Tex tahan air saat hujan dan jalur berlumpur",
+      "Sasis ACS memberi stabilitas ekstra di turunan curam",
+      "Desain legendaris serbaguna trail hingga lifestyle"
+    ],
+    "colorway": {
+      "primary": "#111318",
+      "secondary": "#64748B",
+      "accent": "#CBD5E1",
+      "outsole": "#0F172A",
+      "label": "Black / Silver"
+    },
+    "popularityScore": 91,
+    "buyLinks": {
+      "shopeeQuery": "Salomon XT-6 GTX original",
+      "tiktokQuery": "Salomon XT-6 Gore-Tex"
+    }
+  },
+  {
+    "id": "nike-pegasus-plus",
+    "slug": "nike-pegasus-plus",
+    "category": "running",
+    "name": "Pegasus Plus",
+    "brand": "Nike",
+    "brandOrigin": "global",
+    "priceIdr": 2699000,
+    "priceMinIdr": 2100000,
+    "priceMaxIdr": 2850000,
+    "terrain": [
+      "road",
+      "track"
+    ],
+    "useCases": [
+      "tempo",
+      "allrounder",
+      "daily"
+    ],
+    "footWidth": [
+      "narrow",
+      "normal"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "balanced",
+    "plate": "none",
+    "weightGrams": 245,
+    "dropMm": 10,
+    "stackHeelMm": 35,
+    "foamTech": "Full-Length ZoomX Foam",
+    "upperMaterial": "Flyknit Breathable Upper",
+    "summaryId": "Penerus spiritual Pegasus Turbo — memadukan seluruh midsole superfoam ZoomX dalam bodi ramping non-plat untuk lari cepat harian.",
+    "prosId": [
+      "Busa ZoomX penuh super ringan dan memantul tanpa plat",
+      "Sangat fleksibel untuk easy pace hingga interval cepat",
+      "Kuncian upper Flyknit terasa rapat dan sporty"
+    ],
+    "colorway": {
+      "primary": "#FFFFFF",
+      "secondary": "#E5E7EB",
+      "accent": "#DC2626",
+      "outsole": "#111318",
+      "label": "White / Red"
+    },
+    "popularityScore": 89,
+    "buyLinks": {
+      "shopeeQuery": "Nike Pegasus Plus ZoomX original",
+      "tiktokQuery": "Nike Pegasus Plus"
+    }
+  },
+  {
+    "id": "nike-structure-25",
+    "slug": "nike-structure-25",
+    "category": "running",
+    "name": "Structure 25",
+    "brand": "Nike",
+    "brandOrigin": "global",
+    "priceIdr": 1999000,
+    "priceMinIdr": 1400000,
+    "priceMaxIdr": 2100000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "recovery"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "stability",
+    "cushioning": "balanced",
+    "plate": "none",
+    "weightGrams": 300,
+    "dropMm": 10,
+    "stackHeelMm": 37,
+    "foamTech": "Cushlon 3.0 + Zoom Air Forefoot",
+    "upperMaterial": "Supportive Engineered Mesh",
+    "summaryId": "Daily trainer stabilitas andalan Nike bagi pelari flat foot yang mencari dukungan arch kuat dengan harga sering diskon di marketplace.",
+    "prosId": [
+      "Midfoot support lebar mencegah kaki miring ke dalam",
+      "Sangat stabil dan awet untuk high-mileage easy run",
+      "Unit Zoom Air depan memberi sedikit respons saat toe-off"
+    ],
+    "colorway": {
+      "primary": "#FFFFFF",
+      "secondary": "#1E293B",
+      "accent": "#2563EB",
+      "outsole": "#0F172A",
+      "label": "White / Black / Photo Blue"
+    },
+    "popularityScore": 83,
+    "buyLinks": {
+      "shopeeQuery": "Nike Structure 25 original",
+      "tiktokQuery": "Nike Structure 25"
+    }
+  },
+  {
+    "id": "nike-winflo-11",
+    "slug": "nike-winflo-11",
+    "category": "running",
+    "name": "Winflo 11",
+    "brand": "Nike",
+    "brandOrigin": "global",
+    "priceIdr": 1499000,
+    "priceMinIdr": 1050000,
+    "priceMaxIdr": 1599000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "balanced",
+    "plate": "none",
+    "weightGrams": 295,
+    "dropMm": 10,
+    "stackHeelMm": 37,
+    "foamTech": "Cushlon 3.0 + Full Air Zoom",
+    "upperMaterial": "Engineered Mesh Wide Forefoot",
+    "summaryId": "Gerbang masuk paling terjangkau ke teknologi Air Zoom Nike dengan toe-box lebih lega dari Pegasus untuk lari harian pemula.",
+    "prosId": [
+      "Harga global sangat terjangkau, sering promo ~Rp 1 jt-an",
+      "Forefoot lebih lega ramah pelari berkaki agak lebar",
+      "Nyaman untuk jogging santai hingga gym"
+    ],
+    "colorway": {
+      "primary": "#111318",
+      "secondary": "#334155",
+      "accent": "#FFFFFF",
+      "outsole": "#0F172A",
+      "label": "Black / White"
+    },
+    "popularityScore": 84,
+    "buyLinks": {
+      "shopeeQuery": "Nike Winflo 11 original",
+      "tiktokQuery": "Nike Winflo 11"
+    }
+  },
+  {
+    "id": "nike-zegama-2",
+    "slug": "nike-zegama-2",
+    "category": "running",
+    "name": "ZoomX Zegama 2",
+    "brand": "Nike",
+    "brandOrigin": "global",
+    "priceIdr": 2799000,
+    "priceMinIdr": 2200000,
+    "priceMaxIdr": 2950000,
+    "terrain": [
+      "trail"
+    ],
+    "useCases": [
+      "daily",
+      "recovery",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "plush",
+    "plate": "none",
+    "weightGrams": 320,
+    "dropMm": 4,
+    "stackHeelMm": 36,
+    "foamTech": "ZoomX + Vibram Megagrip",
+    "upperMaterial": "Reinforced Trail Mesh + Gaiter",
+    "summaryId": "Sepatu trail jarak jauh flagship Nike yang kini dibekali outsole Vibram Megagrip — menggabungkan empuknya ZoomX dengan daya cengkeram elite.",
+    "prosId": [
+      "Outsole Vibram Megagrip sangat menggigit batu basah",
+      "Busa ZoomX empuk menjaga kaki segar di ultra trail",
+      "Ankle gaiter mencegah kerikil masuk ke dalam sepatu"
+    ],
+    "colorway": {
+      "primary": "#F1F5F9",
+      "secondary": "#CBD5E1",
+      "accent": "#F472B6",
+      "outsole": "#334155",
+      "label": "Pure Platinum / Pink Foam"
+    },
+    "popularityScore": 85,
+    "buyLinks": {
+      "shopeeQuery": "Nike ZoomX Zegama 2 original",
+      "tiktokQuery": "Nike Zegama 2 trail"
+    }
+  },
+  {
+    "id": "adidas-adizero-adios-pro-3",
+    "slug": "adidas-adizero-adios-pro-3",
+    "category": "running",
+    "name": "Adizero Adios Pro 3",
+    "brand": "Adidas",
+    "brandOrigin": "global",
+    "priceIdr": 3499000,
+    "priceMinIdr": 2400000,
+    "priceMaxIdr": 3600000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "race",
+      "tempo"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "balanced",
+    "plate": "carbon",
+    "weightGrams": 215,
+    "dropMm": 6.5,
+    "stackHeelMm": 39.5,
+    "foamTech": "Dual Lightstrike Pro + EnergyRods 2.0",
+    "upperMaterial": "Lightweight Celermesh 2.0",
+    "summaryId": "Super shoe juara marathon legendaris dengan EnergyRods karbon dan durabilitas Lightstrike Pro yang terkenal sangat awet untuk lomba dan diskon besar.",
+    "prosId": [
+      "Kini sering diskon jauh di bawah Adios Pro 4",
+      "Midsole Lightstrike Pro super tahan lama ratusan km",
+      "Outsole Continental sangat menggigit aspal basah"
+    ],
+    "colorway": {
+      "primary": "#FFFFFF",
+      "secondary": "#F1F5F9",
+      "accent": "#111318",
+      "outsole": "#0F172A",
+      "label": "Cloud White"
+    },
+    "popularityScore": 91,
+    "buyLinks": {
+      "shopeeQuery": "Adidas Adizero Adios Pro 3 original",
+      "tiktokQuery": "Adidas Adios Pro 3"
+    }
+  },
+  {
+    "id": "adidas-adizero-takumi-sen-10",
+    "slug": "adidas-adizero-takumi-sen-10",
+    "category": "running",
+    "name": "Adizero Takumi Sen 10",
+    "brand": "Adidas",
+    "brandOrigin": "global",
+    "priceIdr": 2999000,
+    "priceMinIdr": 2200000,
+    "priceMaxIdr": 3100000,
+    "terrain": [
+      "road",
+      "track"
+    ],
+    "useCases": [
+      "race",
+      "tempo"
+    ],
+    "footWidth": [
+      "narrow",
+      "normal"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "firm",
+    "plate": "carbon",
+    "weightGrams": 200,
+    "dropMm": 6,
+    "stackHeelMm": 33,
+    "foamTech": "Lightstrike Pro + EnergyRods 2.0",
+    "upperMaterial": "Minimal Engineered Mesh",
+    "summaryId": "Raja lomba 5K–10K dan latihan interval lintasan — lincah, ramping, responsif tinggi, dengan EnergyRods karbon di dalam Lightstrike Pro.",
+    "prosId": [
+      "Sangat lincah di tikungan tajam saat race 5K/10K",
+      "Bobot ~200 g dan ground-feel presisi",
+      "Outsole Continental antiselip di trek maupun aspal"
+    ],
+    "colorway": {
+      "primary": "#111318",
+      "secondary": "#1E293B",
+      "accent": "#F5F5F4",
+      "outsole": "#0F172A",
+      "label": "Black / Off White"
+    },
+    "popularityScore": 84,
+    "buyLinks": {
+      "shopeeQuery": "Adidas Adizero Takumi Sen 10 original",
+      "tiktokQuery": "Adidas Takumi Sen 10"
+    }
+  },
+  {
+    "id": "adidas-supernova-prima-2",
+    "slug": "adidas-supernova-prima-2",
+    "category": "running",
+    "name": "Supernova Prima 2",
+    "brand": "Adidas",
+    "brandOrigin": "global",
+    "priceIdr": 2499000,
+    "priceMinIdr": 1950000,
+    "priceMaxIdr": 2650000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "recovery"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "plush",
+    "plate": "none",
+    "weightGrams": 288,
+    "dropMm": 8,
+    "stackHeelMm": 38,
+    "foamTech": "Dreamstrike+ PEBA Superfoam",
+    "upperMaterial": "Engineered Sandwich Mesh",
+    "summaryId": "Cruiser harian paling empuk di seri Supernova Adidas dengan busa Dreamstrike+ ekstra tebal untuk kenyamanan kaki saat lari jarak jauh.",
+    "prosId": [
+      "Bantalan lembut tapi tetap stabil berkat Support Rods",
+      "Padded heel collar mewah bebas lecet",
+      "Sangat nyaman untuk easy day & pelari bertubuh berisi"
+    ],
+    "colorway": {
+      "primary": "#111318",
+      "secondary": "#FFFFFF",
+      "accent": "#14B8A6",
+      "outsole": "#0F172A",
+      "label": "Core Black / Pure Teal"
+    },
+    "popularityScore": 81,
+    "buyLinks": {
+      "shopeeQuery": "Adidas Supernova Prima 2 original",
+      "tiktokQuery": "Adidas Supernova Prima 2"
+    }
+  },
+  {
+    "id": "asics-gel-cumulus-27",
+    "slug": "asics-gel-cumulus-27",
+    "category": "running",
+    "name": "Gel-Cumulus 27",
+    "brand": "ASICS",
+    "brandOrigin": "global",
+    "priceIdr": 2099000,
+    "priceMinIdr": 1650000,
+    "priceMaxIdr": 2200000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "recovery"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "plush",
+    "plate": "none",
+    "weightGrams": 265,
+    "dropMm": 8,
+    "stackHeelMm": 38.5,
+    "foamTech": "FF BLAST+ ECO + PureGEL",
+    "upperMaterial": "Engineered Mesh",
+    "summaryId": "Adik lebih ringan dari Nimbus 27 yang menawarkan kelembutan PureGEL + FF BLAST+ ECO untuk lari harian serba nyaman.",
+    "prosId": [
+      "Lebih ringan dan lincah dibanding Gel-Nimbus",
+      "Pendaratan tumit lembut berkat PureGEL tersembunyi",
+      "Harga lebih ramah di keluarga cushion ASICS"
+    ],
+    "colorway": {
+      "primary": "#FFFFFF",
+      "secondary": "#CBD5E1",
+      "accent": "#64748B",
+      "outsole": "#94A3B8",
+      "label": "White / Lake Grey"
+    },
+    "popularityScore": 84,
+    "buyLinks": {
+      "shopeeQuery": "ASICS Gel Cumulus 27 original",
+      "tiktokQuery": "ASICS Gel Cumulus 27"
+    }
+  },
+  {
+    "id": "asics-gt-2000-13",
+    "slug": "asics-gt-2000-13",
+    "category": "running",
+    "name": "GT-2000 13",
+    "brand": "ASICS",
+    "brandOrigin": "global",
+    "priceIdr": 2199000,
+    "priceMinIdr": 1750000,
+    "priceMaxIdr": 2300000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "stability",
+    "cushioning": "balanced",
+    "plate": "none",
+    "weightGrams": 275,
+    "dropMm": 8,
+    "stackHeelMm": 36.5,
+    "foamTech": "FF BLAST+ + 3D Guidance System",
+    "upperMaterial": "Engineered Mesh",
+    "summaryId": "Alternatif stabilitas lebih ringan dan lebih hemat dibanding Gel-Kayano 31 — nyaman untuk flat foot yang tetap ingin rasa lincah.",
+    "prosId": [
+      "3D Guidance System memberi stabilitas halus alami",
+      "Bobot lebih ringan dari Kayano untuk lari sedikit lebih cepat",
+      "Daya tahan luar biasa untuk pemakaian harian"
+    ],
+    "colorway": {
+      "primary": "#94A3B8",
+      "secondary": "#E2E8F0",
+      "accent": "#1E293B",
+      "outsole": "#334155",
+      "label": "Seal Grey"
+    },
+    "popularityScore": 85,
+    "buyLinks": {
+      "shopeeQuery": "ASICS GT 2000 13 original",
+      "tiktokQuery": "ASICS GT 2000 13"
+    }
+  },
+  {
+    "id": "asics-metaspeed-edge-paris",
+    "slug": "asics-metaspeed-edge-paris",
+    "category": "running",
+    "name": "Metaspeed Edge Paris",
+    "brand": "ASICS",
+    "brandOrigin": "global",
+    "priceIdr": 3899000,
+    "priceMinIdr": 3400000,
+    "priceMaxIdr": 4100000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "race"
+    ],
+    "footWidth": [
+      "normal"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "balanced",
+    "plate": "carbon",
+    "weightGrams": 185,
+    "dropMm": 5,
+    "stackHeelMm": 39.5,
+    "foamTech": "FF TURBO+ + Carbon Plate",
+    "upperMaterial": "MOTION WRAP 2.0",
+    "summaryId": "Kembaran Metaspeed Sky Paris yang disetel khusus untuk pelari tipe cadence (langkah cepat & frekuensi tinggi) di hari lomba.",
+    "prosId": [
+      "Sangat ringan (~185 g) dengan geometri rolling cepat",
+      "Membantu mempertahankan cadence stabil di km 30+",
+      "Foam FF TURBO+ responsif tanpa terasa goyah"
+    ],
+    "colorway": {
+      "primary": "#EF4444",
+      "secondary": "#111318",
+      "accent": "#F97316",
+      "outsole": "#0F172A",
+      "label": "Sunrise Red / Black"
+    },
+    "popularityScore": 88,
+    "buyLinks": {
+      "shopeeQuery": "ASICS Metaspeed Edge Paris original",
+      "tiktokQuery": "ASICS Metaspeed Edge Paris"
+    }
+  },
+  {
+    "id": "hoka-mach-x-2",
+    "slug": "hoka-mach-x-2",
+    "category": "running",
+    "name": "Mach X 2",
+    "brand": "Hoka",
+    "brandOrigin": "global",
+    "priceIdr": 2999000,
+    "priceMinIdr": 2400000,
+    "priceMaxIdr": 3150000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "tempo",
+      "race",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "plush",
+    "plate": "nylon",
+    "weightGrams": 260,
+    "dropMm": 5,
+    "stackHeelMm": 44,
+    "foamTech": "PEBA Top Layer + Winged Pebax Plate",
+    "upperMaterial": "Ultra-Breathable Woven Mesh",
+    "summaryId": "Super-trainer ber-stack tinggi 44 mm dari Hoka yang memadukan empuknya PEBA dan plat Pebax bersayap untuk tempo jarak jauh.",
+    "prosId": [
+      "Pantulan PEBA sangat terasa untuk long run cepat",
+      "Plat Pebax lebih ramah betis dibanding karbon kaku",
+      "Drop 5 mm mendukung transisi midfoot mulus"
+    ],
+    "colorway": {
+      "primary": "#38BDF8",
+      "secondary": "#1D4ED8",
+      "accent": "#FFFFFF",
+      "outsole": "#0F172A",
+      "label": "Skyward Blue / Cobalt"
+    },
+    "popularityScore": 87,
+    "buyLinks": {
+      "shopeeQuery": "Hoka Mach X 2 original",
+      "tiktokQuery": "Hoka Mach X 2"
+    }
+  },
+  {
+    "id": "hoka-cielo-x1-2-0",
+    "slug": "hoka-cielo-x1-2-0",
+    "category": "running",
+    "name": "Cielo X1 2.0",
+    "brand": "Hoka",
+    "brandOrigin": "global",
+    "priceIdr": 4299000,
+    "priceMinIdr": 3700000,
+    "priceMaxIdr": 4500000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "race"
+    ],
+    "footWidth": [
+      "normal"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "plush",
+    "plate": "carbon",
+    "weightGrams": 228,
+    "dropMm": 7,
+    "stackHeelMm": 40,
+    "foamTech": "Dual PEBA + Winged Carbon Plate",
+    "upperMaterial": "Engineered Jacquard Race Mesh",
+    "summaryId": "Sepatu lomba marathon paling membal dari Hoka dengan rocker super agresif, plat karbon bersayap, dan bobot lebih ringan dari generasi pertama.",
+    "prosId": [
+      "Sensasi pantulan PEBA ekstrem dan menyenangkan",
+      "Rocker tajam mendorong tubuh maju otomatis",
+      "Kestabilan meningkat dibanding versi 1.0"
+    ],
+    "colorway": {
+      "primary": "#F97316",
+      "secondary": "#EF4444",
+      "accent": "#111318",
+      "outsole": "#0F172A",
+      "label": "Lava"
+    },
+    "popularityScore": 88,
+    "buyLinks": {
+      "shopeeQuery": "Hoka Cielo X1 2.0 original",
+      "tiktokQuery": "Hoka Cielo X1 2.0"
+    }
+  },
+  {
+    "id": "hoka-rincon-4",
+    "slug": "hoka-rincon-4",
+    "category": "running",
+    "name": "Rincon 4",
+    "brand": "Hoka",
+    "brandOrigin": "global",
+    "priceIdr": 2199000,
+    "priceMinIdr": 1650000,
+    "priceMaxIdr": 2300000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "tempo"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "balanced",
+    "plate": "none",
+    "weightGrams": 228,
+    "dropMm": 5,
+    "stackHeelMm": 37,
+    "foamTech": "Dual-Layer EVA + Podular Outsole",
+    "upperMaterial": "Double Jacquard Mesh",
+    "summaryId": "Sepatu harian ultra-ringan paling bernilai dari Hoka — stack tebal tetap terasa melayang di bobot hanya 228 g.",
+    "prosId": [
+      "Bobot sangat ringan (~228 g) di kelas daily trainer",
+      "Harga lebih terjangkau dibanding Clifton dan Mach",
+      "Rocker khas Hoka nyaman untuk lari santai maupun brisk pace"
+    ],
+    "colorway": {
+      "primary": "#111318",
+      "secondary": "#FFFFFF",
+      "accent": "#94A3B8",
+      "outsole": "#E2E8F0",
+      "label": "Black / White"
+    },
+    "popularityScore": 84,
+    "buyLinks": {
+      "shopeeQuery": "Hoka Rincon 4 original",
+      "tiktokQuery": "Hoka Rincon 4"
+    }
+  },
+  {
+    "id": "new-balance-more-v5",
+    "slug": "new-balance-more-v5",
+    "category": "running",
+    "name": "Fresh Foam X More v5",
+    "brand": "New Balance",
+    "brandOrigin": "global",
+    "priceIdr": 2599000,
+    "priceMinIdr": 2000000,
+    "priceMaxIdr": 2750000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "recovery",
+      "daily"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "plush",
+    "plate": "none",
+    "weightGrams": 312,
+    "dropMm": 4,
+    "stackHeelMm": 44,
+    "foamTech": "Fresh Foam X Max Stack",
+    "upperMaterial": "Breathable Engineered Mesh",
+    "summaryId": "Monster max-cushion ternyaman dari New Balance dengan stack 44 mm super empuk dan base super lebar — ideal untuk kaki lelah dan pemulihan.",
+    "prosId": [
+      "Bantalan super tebal meredam benturan sendi maksimal",
+      "Base lebar terasa stabil meski sangat empuk",
+      "Sangat ramah kaki lebar dan cocok untuk jalan jauh"
+    ],
+    "colorway": {
+      "primary": "#FFFFFF",
+      "secondary": "#E5E7EB",
+      "accent": "#CA8A04",
+      "outsole": "#D6D3D1",
+      "label": "White / Sea Salt / Gold"
+    },
+    "popularityScore": 86,
+    "buyLinks": {
+      "shopeeQuery": "New Balance More v5 original",
+      "tiktokQuery": "New Balance More v5"
+    }
+  },
+  {
+    "id": "new-balance-sc-trainer-v3",
+    "slug": "new-balance-sc-trainer-v3",
+    "category": "running",
+    "name": "SuperComp Trainer v3",
+    "brand": "New Balance",
+    "brandOrigin": "global",
+    "priceIdr": 2999000,
+    "priceMinIdr": 2350000,
+    "priceMaxIdr": 3150000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "tempo",
+      "allrounder",
+      "race"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "plush",
+    "plate": "carbon",
+    "weightGrams": 261,
+    "dropMm": 6,
+    "stackHeelMm": 40,
+    "foamTech": "FuelCell PEBA Blend + Energy Arc",
+    "upperMaterial": "Lightweight Engineered Mesh",
+    "summaryId": "Super-trainer plat karbon serba bisa dari New Balance — memadukan stabilitas base lebar, kenyamanan long run, dan dorongan FuelCell Energy Arc.",
+    "prosId": [
+      "Carbon trainer paling nyaman & stabil untuk marathon training",
+      "Toe-box cukup ramah dibanding racer karbon sempit",
+      "Cocok untuk pelari marathon 4–5 jam yang butuh proteksi"
+    ],
+    "colorway": {
+      "primary": "#111318",
+      "secondary": "#334155",
+      "accent": "#A3E635",
+      "outsole": "#0F172A",
+      "label": "Black / Lime Glo"
+    },
+    "popularityScore": 87,
+    "buyLinks": {
+      "shopeeQuery": "New Balance SC Trainer v3 original",
+      "tiktokQuery": "New Balance SC Trainer v3"
+    }
+  },
+  {
+    "id": "saucony-endorphin-pro-4",
+    "slug": "saucony-endorphin-pro-4",
+    "category": "running",
+    "name": "Endorphin Pro 4",
+    "brand": "Saucony",
+    "brandOrigin": "global",
+    "priceIdr": 3599000,
+    "priceMinIdr": 2900000,
+    "priceMaxIdr": 3799000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "race",
+      "tempo"
+    ],
+    "footWidth": [
+      "normal"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "plush",
+    "plate": "carbon",
+    "weightGrams": 212,
+    "dropMm": 8,
+    "stackHeelMm": 39.5,
+    "foamTech": "PWRRUN HG + PB + Carbon Plate",
+    "upperMaterial": "Integrated Race Knit",
+    "summaryId": "Super shoe marathon Saucony yang terkenal paling stabil, nyaman, dan mudah dikendalikan oleh pelari rekreasional hingga elite.",
+    "prosId": [
+      "Dua lapis busa PWRRUN HG & PB terasa sangat mulus",
+      "Lebih stabil dan pemaaf dibanding super shoe ekstrem lain",
+      "Upper sock-like nyaman untuk 42 km tanpa lecet"
+    ],
+    "colorway": {
+      "primary": "#FFFFFF",
+      "secondary": "#F1F5F9",
+      "accent": "#FF4D1C",
+      "outsole": "#111318",
+      "label": "White / Mutant"
+    },
+    "popularityScore": 88,
+    "buyLinks": {
+      "shopeeQuery": "Saucony Endorphin Pro 4 original",
+      "tiktokQuery": "Saucony Endorphin Pro 4"
+    }
+  },
+  {
+    "id": "saucony-triumph-22",
+    "slug": "saucony-triumph-22",
+    "category": "running",
+    "name": "Triumph 22",
+    "brand": "Saucony",
+    "brandOrigin": "global",
+    "priceIdr": 2499000,
+    "priceMinIdr": 1850000,
+    "priceMaxIdr": 2650000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "recovery",
+      "daily"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "plush",
+    "plate": "none",
+    "weightGrams": 286,
+    "dropMm": 10,
+    "stackHeelMm": 37,
+    "foamTech": "Full PWRRUN PB Superfoam",
+    "upperMaterial": "Plush Engineered Mesh",
+    "summaryId": "Daily cruiser mewah Saucony yang kini memakai superfoam PEBA PWRRUN PB untuk kenyamanan tinggi pada lari santai dan long run.",
+    "prosId": [
+      "Midsole PWRRUN PB sangat awet dan tetap kenyal",
+      "Padding tumit tebal memanjakan kaki saat recovery",
+      "Cocok untuk pelari heel-striker dengan drop 10 mm"
+    ],
+    "colorway": {
+      "primary": "#FFFFFF",
+      "secondary": "#E2E8F0",
+      "accent": "#111318",
+      "outsole": "#0F172A",
+      "label": "White / Black"
+    },
+    "popularityScore": 82,
+    "buyLinks": {
+      "shopeeQuery": "Saucony Triumph 22 original",
+      "tiktokQuery": "Saucony Triumph 22"
+    }
+  },
+  {
+    "id": "brooks-ghost-16",
+    "slug": "brooks-ghost-16",
+    "category": "running",
+    "name": "Ghost 16",
+    "brand": "Brooks",
+    "brandOrigin": "global",
+    "priceIdr": 2099000,
+    "priceMinIdr": 1650000,
+    "priceMaxIdr": 2250000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "recovery"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "balanced",
+    "plate": "none",
+    "weightGrams": 270,
+    "dropMm": 12,
+    "stackHeelMm": 36,
+    "foamTech": "DNA LOFT v3 Nitrogen-Infused",
+    "upperMaterial": "Engineered Air Mesh",
+    "summaryId": "Legenda daily trainer klasik Brooks yang terkenal super awet, aman untuk pemula, dan punya drop 12 mm ramah betis serta Achilles.",
+    "prosId": [
+      "Drop 12 mm membantu mengurangi beban otot betis",
+      "DNA LOFT v3 lebih ringan dan empuk dari generasi lalu",
+      "Tersedia pilihan fit lebar yang sangat nyaman"
+    ],
+    "colorway": {
+      "primary": "#FFFFFF",
+      "secondary": "#1E3A8A",
+      "accent": "#F97316",
+      "outsole": "#0F172A",
+      "label": "White / Peacoat / Orange"
+    },
+    "popularityScore": 84,
+    "buyLinks": {
+      "shopeeQuery": "Brooks Ghost 16 original",
+      "tiktokQuery": "Brooks Ghost 16"
+    }
+  },
+  {
+    "id": "mizuno-wave-rider-28",
+    "slug": "mizuno-wave-rider-28",
+    "category": "running",
+    "name": "Wave Rider 28",
+    "brand": "Mizuno",
+    "brandOrigin": "global",
+    "priceIdr": 2299000,
+    "priceMinIdr": 1800000,
+    "priceMaxIdr": 2450000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "balanced",
+    "plate": "nylon",
+    "weightGrams": 278,
+    "dropMm": 12,
+    "stackHeelMm": 38.5,
+    "foamTech": "MIZUNO ENERZY NXT + Wave Plate",
+    "upperMaterial": "Jacquard Air Mesh",
+    "summaryId": "Ikon lari harian Jepang selama 28 generasi — kini dengan tumit ENERZY NXT yang lebih empuk dan Wave Plate stabil untuk ribuan kilometer.",
+    "prosId": [
+      "Daya tahan legendaris & outsole sangat awet",
+      "Wave Plate menjaga kestabilan tanpa terasa kaku",
+      "Drop 12 mm klasik ideal untuk heel-striker"
+    ],
+    "colorway": {
+      "primary": "#FFFFFF",
+      "secondary": "#1E3A8A",
+      "accent": "#3B82F6",
+      "outsole": "#0F172A",
+      "label": "White / Estate Blue"
+    },
+    "popularityScore": 83,
+    "buyLinks": {
+      "shopeeQuery": "Mizuno Wave Rider 28 original",
+      "tiktokQuery": "Mizuno Wave Rider 28"
     }
   }
 ]

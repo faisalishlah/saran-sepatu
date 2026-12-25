@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useId } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import type { RunningShoe } from '@/lib/types';
 import availableImages from '@/data/generated/available-images.json';
 
@@ -36,16 +36,33 @@ export function ShoeVisual({
 }: ShoeVisualProps) {
   const uid = useId().replace(/:/g, '');
   const hasWebp = AVAILABLE_IMAGE_SET.has(shoe.slug);
+  const imgRef = useRef<HTMLImageElement>(null);
+  const [loaded, setLoaded] = useState(priority);
+
+  useEffect(() => {
+    if (!hasWebp) return;
+    if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
+      setLoaded(true);
+    } else if (!priority) {
+      setLoaded(false);
+    }
+  }, [hasWebp, priority, shoe.slug]);
 
   if (hasWebp) {
     const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
     return (
       <div className={`relative flex items-center justify-center select-none ${className}`}>
         <img
+          ref={imgRef}
           src={`${basePath}/images/shoes/${shoe.slug}.webp`}
           alt={`${shoe.brand} ${shoe.name}`}
           loading={priority ? 'eager' : 'lazy'}
-          className="h-full w-full object-contain p-0.5 drop-shadow-[0_6px_12px_rgba(15,23,42,0.16)]"
+          decoding="async"
+          onLoad={() => setLoaded(true)}
+          onError={() => setLoaded(true)}
+          className={`h-full w-full object-contain p-0.5 drop-shadow-[0_6px_12px_rgba(15,23,42,0.16)] transition-opacity duration-200 ${
+            loaded ? 'opacity-100' : 'opacity-0'
+          }`}
         />
       </div>
     );

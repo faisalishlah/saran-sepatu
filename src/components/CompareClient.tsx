@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Plus, X, Copy, Check, ExternalLink, RotateCcw } from 'lucide-react';
+import { Plus, X, Copy, Check, ExternalLink, RotateCcw, Search } from 'lucide-react';
 import { RUNNING_SHOES, getShoeBySlug } from '@/data/categories/running';
 import { useCompare } from '@/context/CompareContext';
 import { getShopeeLink, getTikTokShopLink } from '@/lib/affiliate';
@@ -13,10 +13,12 @@ import {
   CUSHIONING_LABELS,
   FOOT_WIDTH_LABELS,
   PLATE_LABELS,
+  PRICE_DISCLAIMER_SHORT,
   TERRAIN_LABELS,
   USE_CASE_LABELS,
-  formatIdr,
   formatMm,
+  formatPriceApprox,
+  formatPriceRange,
   formatWeight,
 } from '@/lib/format';
 import { ShoeVisual } from './ShoeVisual';
@@ -33,8 +35,8 @@ interface SpecRow {
 const COMPARE_ROWS: SpecRow[] = [
   {
     key: 'price',
-    label: 'Estimasi Harga',
-    getValue: (s) => formatIdr(s.priceIdr),
+    label: 'Kisaran Harga',
+    getValue: (s) => formatPriceRange(s),
     getNumeric: (s) => s.priceIdr,
     lowerIsBetter: true,
   },
@@ -109,7 +111,8 @@ export function CompareClient() {
 
   const [onlyDiff, setOnlyDiff] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [pickerValue, setPickerValue] = useState('');
+  const [pickerQuery, setPickerQuery] = useState('');
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   // Sync URL ?ids=slug1,slug2 into CompareContext once mounted
   useEffect(() => {
@@ -138,18 +141,31 @@ export function CompareClient() {
     [compareSlugs]
   );
 
+  const filteredPickerShoes = useMemo(() => {
+    const q = pickerQuery.trim().toLowerCase();
+    if (!q) return availableToAdd.slice(0, 12);
+    return availableToAdd
+      .filter((s) =>
+        `${s.brand} ${s.name} ${s.brandOrigin === 'local' ? 'lokal indonesia' : 'global'}`
+          .toLowerCase()
+          .includes(q)
+      )
+      .slice(0, 12);
+  }, [availableToAdd, pickerQuery]);
+
   const handleAddFromPicker = (slug: string) => {
     if (!slug) return;
     addCompare(slug);
-    setPickerValue('');
+    setPickerQuery('');
+    setPickerOpen(false);
     const next = Array.from(new Set([...compareSlugs, slug])).slice(0, 6);
-    router.replace(`/bandingkan?ids=${next.join(',')}`, { scroll: false });
+    router.replace(`/bandingkan/?ids=${next.join(',')}`, { scroll: false });
   };
 
   const handleRemove = (slug: string) => {
     removeCompare(slug);
     const next = compareSlugs.filter((s) => s !== slug);
-    router.replace(next.length > 0 ? `/bandingkan?ids=${next.join(',')}` : '/bandingkan', {
+    router.replace(next.length > 0 ? `/bandingkan/?ids=${next.join(',')}` : '/bandingkan', {
       scroll: false,
     });
   };
@@ -182,7 +198,7 @@ export function CompareClient() {
             Bandingkan Sepatu
           </h1>
           <p className="mt-1 text-sm text-[#64748B]">
-            Bandingkan hingga 6 sepatu lari secara berdampingan lengkap dengan harga dan spesifikasi teknis.
+            Bandingkan hingga 6 sepatu lari berdampingan. {PRICE_DISCLAIMER_SHORT}.
           </p>
         </div>
 
@@ -223,23 +239,63 @@ export function CompareClient() {
         </div>
       </div>
 
-      {/* Add shoe inline control */}
+      {/* Searchable shoe combobox */}
       {shoes.length < 6 && (
         <div className="mt-5 flex flex-wrap items-center gap-2">
-          <div className="relative flex-1 sm:max-w-sm">
-            <select
-              value={pickerValue}
-              onChange={(e) => handleAddFromPicker(e.target.value)}
-              className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-sm font-medium text-[#111318] focus:border-[#FF4D1C] focus:outline-none"
-              aria-label="Tambah sepatu untuk dibandingkan"
-            >
-              <option value="">+ Tambah sepatu ke tabel perbandingan...</option>
-              {availableToAdd.map((s) => (
-                <option key={s.slug} value={s.slug}>
-                  {s.brand} {s.name} ({s.brandOrigin === 'local' ? 'Lokal' : 'Global'})
-                </option>
-              ))}
-            </select>
+          <div className="relative flex-1 sm:max-w-md">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+            <input
+              type="text"
+              value={pickerQuery}
+              onFocus={() => setPickerOpen(true)}
+              onBlur={() => setTimeout(() => setPickerOpen(false), 180)}
+              onChange={(e) => {
+                setPickerQuery(e.target.value);
+                setPickerOpen(true);
+              }}
+              placeholder="+ Cari & tambah sepatu ke perbandingan..."
+              aria-label="Cari dan tambah sepatu untuk dibandingkan"
+              className="w-full rounded-xl border border-[#E5E7EB] bg-white py-2.5 pl-10 pr-4 text-sm font-medium text-[#111318] placeholder:text-[#94A3B8] focus:border-[#FF4D1C] focus:outline-none"
+            />
+            {pickerOpen && (
+              <div className="absolute inset-x-0 top-full z-20 mt-2 max-h-72 overflow-y-auto rounded-2xl border border-[#E5E7EB] bg-white p-1.5 shadow-xl subtle-scroll">
+                {filteredPickerShoes.length === 0 ? (
+                  <div className="px-3 py-4 text-center text-xs text-[#64748B]">
+                    Tidak ada sepatu cocok dengan &ldquo;{pickerQuery}&rdquo;
+                  </div>
+                ) : (
+                  filteredPickerShoes.map((s) => (
+                    <button
+                      key={s.slug}
+                      type="button"
+                      onMouseDown={() => handleAddFromPicker(s.slug)}
+                      className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-[#F1F5F9]"
+                    >
+                      <ShoeVisual shoe={s} showShadow={false} className="h-8 w-14 shrink-0" />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5">
+                          <span className="truncate text-xs font-bold text-[#111318]">
+                            {s.brand} {s.name}
+                          </span>
+                          <span
+                            className={`shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase ${
+                              s.brandOrigin === 'local'
+                                ? 'border border-[#10B981]/30 bg-[#ECFDF5] text-[#047857]'
+                                : 'bg-[#F1F5F9] text-[#64748B]'
+                            }`}
+                          >
+                            {s.brandOrigin === 'local' ? 'Lokal ID' : 'Global'}
+                          </span>
+                        </div>
+                        <div className="font-mono-nums text-[11px] text-[#64748B]">
+                          {formatPriceApprox(s)} · {formatWeight(s.weightGrams)}
+                        </div>
+                      </div>
+                    </button>
+                  ))
+                )}
+              </div>
+            )}
           </div>
           {shoes.length === 0 && (
             <button
@@ -247,7 +303,7 @@ export function CompareClient() {
               onClick={() => {
                 const sample = ['asics-novablast-5', 'ortuseight-hyperblast-2-0', 'nike-pegasus-41'];
                 setCompareList(sample);
-                router.replace(`/bandingkan?ids=${sample.join(',')}`, { scroll: false });
+                router.replace(`/bandingkan/?ids=${sample.join(',')}`, { scroll: false });
               }}
               className="inline-flex items-center gap-1.5 rounded-xl bg-[#111318] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#FF4D1C] hover:text-white"
             >
@@ -264,7 +320,7 @@ export function CompareClient() {
             Belum ada sepatu yang dipilih untuk dibandingkan
           </p>
           <p className="mt-1 text-sm text-[#64748B]">
-            Pilih dari menu dropdown di atas atau tambahkan sepatu dari halaman Katalog &amp; Cari Mirip.
+            Cari lewat kotak di atas atau tambahkan sepatu dari halaman Katalog &amp; Cari Mirip.
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             <Link
@@ -323,7 +379,7 @@ export function CompareClient() {
                           }
                           className="inline-flex items-center justify-center gap-1 rounded-lg bg-[#FF4D1C] px-2 py-1.5 text-[10px] font-semibold text-white"
                         >
-                          Shopee
+                          Cek Shopee
                           <ExternalLink className="h-2.5 w-2.5" />
                         </a>
                         <a
@@ -339,7 +395,7 @@ export function CompareClient() {
                           }
                           className="inline-flex items-center justify-center gap-1 rounded-lg bg-[#111318] px-2 py-1.5 text-[10px] font-semibold text-white"
                         >
-                          TikTok
+                          Cek TikTok
                           <ExternalLink className="h-2.5 w-2.5" />
                         </a>
                       </div>
@@ -379,7 +435,7 @@ export function CompareClient() {
                             <span>{val}</span>
                             {isBest && (
                               <span className="rounded-full border border-[#10B981]/30 bg-[#10B981]/15 px-1.5 py-0.5 font-sans text-[9px] font-extrabold uppercase text-[#047857]">
-                                {row.key === 'price' ? 'Termurah' : 'Teringan'}
+                                {row.key === 'price' ? 'Lebih Hemat' : 'Teringan'}
                               </span>
                             )}
                           </div>

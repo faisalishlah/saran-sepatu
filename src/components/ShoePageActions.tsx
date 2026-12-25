@@ -28,7 +28,7 @@ export function ShoePageActions({ shoe }: { shoe: RunningShoe }) {
           }
           className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#FF4D1C] px-5 py-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-92"
         >
-          Beli di Shopee
+          Cek Harga Live · Shopee
           <ExternalLink className="h-4 w-4" />
         </a>
         <a
@@ -44,7 +44,7 @@ export function ShoePageActions({ shoe }: { shoe: RunningShoe }) {
           }
           className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#111318] px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#1E222B]"
         >
-          Beli di TikTok Shop
+          Cek Harga Live · TikTok Shop
           <ExternalLink className="h-4 w-4" />
         </a>
       </div>

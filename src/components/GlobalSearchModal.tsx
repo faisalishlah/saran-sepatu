@@ -6,7 +6,7 @@ import { Search, X, ArrowRight } from 'lucide-react';
 import { useCompare } from '@/context/CompareContext';
 import { RUNNING_SHOES, getPopularShoes } from '@/data/categories/running';
 import { ShoeVisual } from './ShoeVisual';
-import { formatIdr, formatWeight, PLATE_LABELS, USE_CASE_LABELS } from '@/lib/format';
+import { formatPriceRange, formatWeight, PLATE_LABELS, USE_CASE_LABELS } from '@/lib/format';
 
 export function GlobalSearchModal() {
   const { isSearchOpen, closeSearch } = useCompare();
@@ -14,10 +14,15 @@ export function GlobalSearchModal() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (isSearchOpen) {
-      setQuery('');
-      setTimeout(() => inputRef.current?.focus(), 40);
-    }
+    if (!isSearchOpen) return;
+    setQuery('');
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const timer = setTimeout(() => inputRef.current?.focus(), 40);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      clearTimeout(timer);
+    };
   }, [isSearchOpen]);
 
   const results = useMemo(() => {
@@ -45,7 +50,7 @@ export function GlobalSearchModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-[#111318]/40 px-4 pt-[10vh] backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-[#111318]/40 px-4 pt-[10vh] backdrop-blur-sm animate-backdrop-in"
       onClick={closeSearch}
       role="dialog"
       aria-modal="true"
@@ -117,7 +122,7 @@ export function GlobalSearchModal() {
                         </span>
                       </div>
                       <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-[#64748B] font-mono-nums">
-                        <span className="font-semibold text-[#111318]">{formatIdr(shoe.priceIdr)}</span>
+                        <span className="font-semibold text-[#111318]">{formatPriceRange(shoe)}</span>
                         <span>·</span>
                         <span>{formatWeight(shoe.weightGrams)}</span>
                         <span>·</span>

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect, useDeferredValue } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -29,18 +29,21 @@ import {
   CUSHIONING_LABELS,
   FOOT_WIDTH_LABELS,
   PLATE_LABELS,
+  PRICE_DISCLAIMER_SHORT,
   TERRAIN_LABELS,
   USE_CASE_LABELS,
-  formatIdr,
   formatIdrShort,
   formatMm,
+  formatPriceRange,
   formatWeight,
+  getPriceTier,
 } from '@/lib/format';
 import { ShoeVisual } from './ShoeVisual';
 import { ShoeDetailModal } from './ShoeDetailModal';
 import { useCompare } from '@/context/CompareContext';
 
 type SortKey = 'popular' | 'price_asc' | 'price_desc' | 'weight_asc' | 'drop_asc' | 'stack_desc';
+const PAGE_SIZE = 24;
 
 interface FilterGroupProps {
   title: string;
@@ -85,11 +88,24 @@ export function CatalogClient() {
   const [archSupport, setArchSupport] = useState<ArchSupport | ''>('');
   const [cushioning, setCushioning] = useState<Cushioning | ''>('');
   const [plate, setPlate] = useState<PlateType | ''>('');
+  const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
 
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [activeShoe, setActiveShoe] = useState<RunningShoe | null>(null);
 
+  const deferredQuery = useDeferredValue(query);
+  const deferredMaxPrice = useDeferredValue(maxPrice);
+
   const allBrands = useMemo(() => getAllBrands(), []);
+
+  useEffect(() => {
+    if (!mobileFilterOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileFilterOpen]);
 
   // Initialize filters from URL search params (handoff from Finder)
   useEffect(() => {
@@ -116,6 +132,11 @@ export function CatalogClient() {
     if (q) setQuery(q);
   }, [searchParams]);
 
+  // Reset pagination whenever active filters/sort/query change
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [deferredQuery, sortBy, origin, selectedBrands, terrain, useCase, deferredMaxPrice, footWidth, archSupport, cushioning, plate]);
+
   const toggleBrand = (brand: string) => {
     setSelectedBrands((prev) =>
       prev.includes(brand) ? prev.filter((item) => item !== brand) : [...prev, brand]
@@ -134,18 +155,19 @@ export function CatalogClient() {
     setCushioning('');
     setPlate('');
     setSortBy('popular');
+    setVisibleCount(PAGE_SIZE);
     router.replace('/katalog');
   };
 
   const filteredShoes = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = deferredQuery.trim().toLowerCase();
 
     const list = RUNNING_SHOES.filter((shoe) => {
       if (origin && shoe.brandOrigin !== origin) return false;
       if (selectedBrands.length > 0 && !selectedBrands.includes(shoe.brand)) return false;
       if (terrain && !shoe.terrain.includes(terrain)) return false;
       if (useCase && !shoe.useCases.includes(useCase)) return false;
-      if (shoe.priceIdr > maxPrice) return false;
+      if (shoe.priceIdr > deferredMaxPrice) return false;
       if (footWidth && !shoe.footWidth.includes(footWidth)) return false;
       if (archSupport && shoe.archSupport !== archSupport) return false;
       if (cushioning && shoe.cushioning !== cushioning) return false;
@@ -177,7 +199,12 @@ export function CatalogClient() {
           return b.popularityScore - a.popularityScore;
       }
     });
-  }, [query, origin, selectedBrands, terrain, useCase, maxPrice, footWidth, archSupport, cushioning, plate, sortBy]);
+  }, [deferredQuery, origin, selectedBrands, terrain, useCase, deferredMaxPrice, footWidth, archSupport, cushioning, plate, sortBy]);
+
+  const visibleShoes = useMemo(
+    () => filteredShoes.slice(0, visibleCount),
+    [filteredShoes, visibleCount]
+  );
 
   const activeFilterCount =
     (origin ? 1 : 0) +
@@ -257,11 +284,11 @@ export function CatalogClient() {
       </FilterGroup>
 
       {/* 4. Rentang Harga */}
-      <FilterGroup title="Harga Maksimal">
+      <FilterGroup title="Kisaran Harga Maksimal">
         <div className="flex items-center justify-between text-xs font-mono-nums">
           <span className="text-[#64748B]">Batas</span>
           <span className="font-bold text-[#FF4D1C]">
-            {maxPrice >= 4_500_000 ? 'Tanpa batas' : formatIdr(maxPrice)}
+            {maxPrice >= 4_500_000 ? 'Tanpa batas' : `≤ ~${formatIdrShort(maxPrice)}`}
           </span>
         </div>
         <input
@@ -272,7 +299,7 @@ export function CatalogClient() {
           value={maxPrice}
           onChange={(e) => setMaxPrice(Number(e.target.value))}
           className="budget-slider mt-2 w-full"
-          aria-label="Filter harga maksimal"
+          aria-label="Filter kisaran harga maksimal"
         />
       </FilterGroup>
 
@@ -391,7 +418,7 @@ export function CatalogClient() {
           </h1>
           <p className="mt-1 text-sm text-[#64748B]">
             Menampilkan <strong className="font-mono-nums text-[#111318]">{filteredShoes.length}</strong> dari{' '}
-            {RUNNING_SHOES.length} sepatu terkurasi (Lokal Indonesia &amp; Global).
+            {RUNNING_SHOES.length} sepatu terkurasi · {PRICE_DISCLAIMER_SHORT}.
           </p>
         </div>
 
@@ -483,7 +510,7 @@ export function CatalogClient() {
               onClick={() => setMaxPrice(4_500_000)}
               className="inline-flex items-center gap-1 rounded-full bg-[#E2E8F0] px-2.5 py-1 text-xs font-semibold text-[#111318]"
             >
-              ≤ {formatIdrShort(maxPrice)}
+              ≤ ~{formatIdrShort(maxPrice)}
               <X className="h-3 w-3" />
             </button>
           )}
@@ -578,41 +605,42 @@ export function CatalogClient() {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {filteredShoes.map((shoe) => {
-                const compared = isInCompare(shoe.slug);
-                return (
-                  <article
-                    key={shoe.id}
-                    className="group flex flex-col overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white transition-all hover:border-[#CBD5E1] hover:shadow-[0_12px_32px_rgba(15,23,42,0.08)]"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setActiveShoe(shoe)}
-                      className="relative flex h-44 w-full items-center justify-center bg-[#F1F5F9] p-4 focus:outline-none"
+            <>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {visibleShoes.map((shoe) => {
+                  const compared = isInCompare(shoe.slug);
+                  const tier = getPriceTier(shoe.priceIdr);
+                  return (
+                    <article
+                      key={shoe.id}
+                      className="group flex flex-col overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white transition-all hover:border-[#CBD5E1] hover:shadow-[0_12px_32px_rgba(15,23,42,0.08)]"
                     >
-                      <span
-                        className={`absolute left-3 top-3 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
-                          shoe.brandOrigin === 'local'
-                            ? 'border border-[#10B981]/30 bg-[#ECFDF5] text-[#047857]'
-                            : 'bg-white text-[#334155] shadow-xs'
-                        }`}
+                      <button
+                        type="button"
+                        onClick={() => setActiveShoe(shoe)}
+                        className="relative flex h-44 w-full items-center justify-center bg-[#F1F5F9] p-4 focus:outline-none"
                       >
-                        {shoe.brandOrigin === 'local' ? 'Lokal ID' : 'Global'}
-                      </span>
-                      {shoe.plate !== 'none' && (
-                        <span className="absolute right-3 top-3 rounded-full bg-[#111318] px-2 py-0.5 text-[10px] font-semibold text-white">
-                          {shoe.plate === 'carbon' ? 'Karbon' : 'Nylon'}
+                        <span
+                          className={`absolute left-3 top-3 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                            shoe.brandOrigin === 'local'
+                              ? 'border border-[#10B981]/30 bg-[#ECFDF5] text-[#047857]'
+                              : 'bg-white text-[#334155] shadow-xs'
+                          }`}
+                        >
+                          {shoe.brandOrigin === 'local' ? 'Lokal ID' : 'Global'}
                         </span>
-                      )}
-                      <ShoeVisual
-                        shoe={shoe}
-                        className="h-32 w-full transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-105"
-                      />
-                    </button>
+                        {shoe.plate !== 'none' && (
+                          <span className="absolute right-3 top-3 rounded-full bg-[#111318] px-2 py-0.5 text-[10px] font-semibold text-white">
+                            {shoe.plate === 'carbon' ? 'Karbon' : 'Nylon'}
+                          </span>
+                        )}
+                        <ShoeVisual
+                          shoe={shoe}
+                          className="h-32 w-full transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-105"
+                        />
+                      </button>
 
-                    <div className="flex flex-1 flex-col p-4">
-                      <div className="flex items-start justify-between gap-2">
+                      <div className="flex flex-1 flex-col p-4">
                         <div className="min-w-0">
                           <div className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
                             {shoe.brand}
@@ -625,58 +653,84 @@ export function CatalogClient() {
                             {shoe.name}
                           </button>
                         </div>
-                        <div className="shrink-0 text-right font-mono-nums text-sm font-bold text-[#111318]">
-                          {formatIdrShort(shoe.priceIdr)}
+
+                        <div className="mt-1 flex flex-wrap items-baseline justify-between gap-1.5">
+                          <span className="font-mono-nums text-xs font-bold text-[#111318]">
+                            {formatPriceRange(shoe)}
+                          </span>
+                          <span className="text-[10px] font-medium text-[#64748B]">
+                            {tier.label}
+                          </span>
+                        </div>
+
+                        <div className="mt-2.5 flex flex-wrap gap-1.5 text-[11px] font-medium text-[#334155] font-mono-nums">
+                          <span className="rounded-lg bg-[#F1F5F9] px-2 py-0.5">
+                            {formatWeight(shoe.weightGrams)}
+                          </span>
+                          <span className="rounded-lg bg-[#F1F5F9] px-2 py-0.5">
+                            Drop {formatMm(shoe.dropMm)}
+                          </span>
+                          <span className="rounded-lg bg-[#F1F5F9] px-2 py-0.5 font-sans">
+                            {CUSHIONING_LABELS[shoe.cushioning].split(' ')[0]}
+                          </span>
+                        </div>
+
+                        <div className="mt-auto flex items-center gap-1.5 pt-4">
+                          <button
+                            type="button"
+                            onClick={() => setActiveShoe(shoe)}
+                            className="flex-1 rounded-xl bg-[#111318] px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#FF4D1C] hover:text-white"
+                          >
+                            Detail &amp; Cek Harga
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => toggleCompare(shoe.slug)}
+                            className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border transition-colors ${
+                              compared
+                                ? 'border-[#FF4D1C] bg-[#FF4D1C] text-white'
+                                : 'border-[#E5E7EB] bg-white text-[#334155] hover:bg-[#F1F5F9] hover:text-[#111318]'
+                            }`}
+                            title={compared ? 'Hapus dari perbandingan' : 'Tambah ke perbandingan'}
+                            aria-label={`Bandingkan ${shoe.name}`}
+                          >
+                            {compared ? <Check className="h-3.5 w-3.5" /> : <Scale className="h-3.5 w-3.5" />}
+                          </button>
+                          <Link
+                            href={`/mirip?shoe=${shoe.slug}`}
+                            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#E5E7EB] bg-white text-[#334155] transition-colors hover:bg-[#F1F5F9] hover:text-[#FF4D1C]"
+                            title="Cari sepatu mirip"
+                            aria-label={`Cari yang mirip ${shoe.name}`}
+                          >
+                            <Shuffle className="h-3.5 w-3.5" />
+                          </Link>
                         </div>
                       </div>
+                    </article>
+                  );
+                })}
+              </div>
 
-                      <div className="mt-2.5 flex flex-wrap gap-1.5 text-[11px] font-medium text-[#334155] font-mono-nums">
-                        <span className="rounded-lg bg-[#F1F5F9] px-2 py-0.5">
-                          {formatWeight(shoe.weightGrams)}
-                        </span>
-                        <span className="rounded-lg bg-[#F1F5F9] px-2 py-0.5">
-                          Drop {formatMm(shoe.dropMm)}
-                        </span>
-                        <span className="rounded-lg bg-[#F1F5F9] px-2 py-0.5 font-sans">
-                          {CUSHIONING_LABELS[shoe.cushioning].split(' ')[0]}
-                        </span>
-                      </div>
-
-                      <div className="mt-auto flex items-center gap-1.5 pt-4">
-                        <button
-                          type="button"
-                          onClick={() => setActiveShoe(shoe)}
-                          className="flex-1 rounded-xl bg-[#111318] px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#FF4D1C] hover:text-white"
-                        >
-                          Detail
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => toggleCompare(shoe.slug)}
-                          className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border transition-colors ${
-                            compared
-                              ? 'border-[#FF4D1C] bg-[#FF4D1C] text-white'
-                              : 'border-[#E5E7EB] bg-white text-[#334155] hover:bg-[#F1F5F9] hover:text-[#111318]'
-                          }`}
-                          title={compared ? 'Hapus dari perbandingan' : 'Tambah ke perbandingan'}
-                          aria-label={`Bandingkan ${shoe.name}`}
-                        >
-                          {compared ? <Check className="h-3.5 w-3.5" /> : <Scale className="h-3.5 w-3.5" />}
-                        </button>
-                        <Link
-                          href={`/mirip?shoe=${shoe.slug}`}
-                          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#E5E7EB] bg-white text-[#334155] transition-colors hover:bg-[#F1F5F9] hover:text-[#FF4D1C]"
-                          title="Cari sepatu mirip"
-                          aria-label={`Cari yang mirip ${shoe.name}`}
-                        >
-                          <Shuffle className="h-3.5 w-3.5" />
-                        </Link>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
+              {visibleCount < filteredShoes.length && (
+                <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+                    className="rounded-xl bg-[#111318] px-5 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#FF4D1C]"
+                  >
+                    Tampilkan {Math.min(PAGE_SIZE, filteredShoes.length - visibleCount)} lagi (sisa{' '}
+                    {filteredShoes.length - visibleCount} sepatu)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount(filteredShoes.length)}
+                    className="rounded-xl border border-[#E5E7EB] bg-white px-4 py-2.5 text-xs font-semibold text-[#334155] transition-colors hover:bg-[#F1F5F9] hover:text-[#111318]"
+                  >
+                    Tampilkan semua
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </div>
       </div>

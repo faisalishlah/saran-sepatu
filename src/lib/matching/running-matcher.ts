@@ -14,6 +14,7 @@ import {
   TERRAIN_LABELS,
   USE_CASE_LABELS,
   formatIdrShort,
+  formatPriceApprox,
 } from '../format';
 
 const WEIGHTS = {
@@ -75,9 +76,9 @@ function buildReasons(shoe: RunningShoe, answers: FinderAnswers, overBudget: boo
 
   if (reasons.length < 3) {
     if (overBudget && answers.budgetMax) {
-      reasons.push(`Sedikit di atas budget ${formatIdrShort(answers.budgetMax)}`);
+      reasons.push(`Sedikit di atas kisaran ${formatIdrShort(answers.budgetMax)}`);
     } else if (shoe.brandOrigin === 'local') {
-      reasons.push(`Brand lokal bernilai tinggi (${formatIdrShort(shoe.priceIdr)})`);
+      reasons.push(`Brand lokal bernilai tinggi (${formatPriceApprox(shoe)})`);
     } else {
       reasons.push(`Bobot ${shoe.weightGrams} g · Drop ${shoe.dropMm} mm`);
     }

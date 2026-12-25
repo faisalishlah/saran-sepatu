@@ -19,9 +19,10 @@ import { trackEvent } from '@/lib/analytics';
 import {
   CUSHIONING_LABELS,
   PLATE_LABELS,
-  formatIdr,
-  formatIdrShort,
+  PRICE_DISCLAIMER_SHORT,
   formatMm,
+  formatPriceApprox,
+  formatPriceRange,
   formatWeight,
 } from '@/lib/format';
 import { ShoeVisual } from './ShoeVisual';
@@ -136,7 +137,7 @@ export function SimilarClient() {
                       {shoe.brand} {shoe.name}
                     </div>
                     <div className="font-mono-nums text-[11px] text-[#64748B]">
-                      {formatIdrShort(shoe.priceIdr)} · {formatWeight(shoe.weightGrams)}
+                      {formatPriceApprox(shoe)} · {formatWeight(shoe.weightGrams)}
                     </div>
                   </div>
                 </button>
@@ -194,7 +195,7 @@ export function SimilarClient() {
             </h2>
             <div className="mt-2 flex flex-wrap justify-center gap-2 text-xs text-[#334155] font-mono-nums sm:justify-start">
               <span className="rounded-lg bg-white px-2.5 py-1 font-bold text-[#111318]">
-                {formatIdr(baseShoe.priceIdr)}
+                {formatPriceRange(baseShoe)}
               </span>
               <span className="rounded-lg bg-white px-2.5 py-1">
                 {formatWeight(baseShoe.weightGrams)}
@@ -268,10 +269,13 @@ export function SimilarClient() {
 
       {/* Results Grid */}
       <div className="mt-8">
-        <div className="mb-4 flex items-center justify-between">
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="font-display text-lg font-bold text-[#111318]">
             {similarResults.length} Alternatif Paling Mirip
           </h2>
+          <span className="text-[11px] font-medium text-[#64748B]">
+            {PRICE_DISCLAIMER_SHORT}
+          </span>
         </div>
 
         {similarResults.length === 0 ? (
@@ -333,9 +337,12 @@ export function SimilarClient() {
                         {shoe.name}
                       </button>
                     </div>
-                    <div className="shrink-0 font-mono-nums text-sm font-bold text-[#111318]">
-                      {formatIdrShort(shoe.priceIdr)}
-                    </div>
+                  </div>
+                  <div className="mt-1 flex items-baseline gap-1.5">
+                    <span className="font-mono-nums text-xs font-bold text-[#111318]">
+                      {formatPriceRange(shoe)}
+                    </span>
+                    <span className="text-[10px] text-[#64748B]">kisaran</span>
                   </div>
 
                   {/* Delta pills */}
@@ -363,7 +370,7 @@ export function SimilarClient() {
                   <div className="mt-auto space-y-2 pt-4">
                     <Link
                       href={`/bandingkan?ids=${baseShoe.slug},${shoe.slug}`}
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-[#F1F5F9] px-3 py-2 text-xs font-semibold text-[#111318] transition-colors hover:bg-[#F1F5F9]"
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-[#F1F5F9] px-3 py-2 text-xs font-semibold text-[#111318] transition-colors hover:bg-[#E2E8F0]/70"
                     >
                       <Scale className="h-3.5 w-3.5" />
                       Bandingkan dengan {baseShoe.name}
@@ -383,7 +390,7 @@ export function SimilarClient() {
                         }
                         className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#FF4D1C] px-2.5 py-2 text-[11px] font-semibold text-white hover:opacity-92"
                       >
-                        Shopee
+                        Cek Shopee
                         <ExternalLink className="h-3 w-3" />
                       </a>
                       <a
@@ -399,7 +406,7 @@ export function SimilarClient() {
                         }
                         className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#111318] px-2.5 py-2 text-[11px] font-semibold text-white hover:bg-[#1E222B]"
                       >
-                        TikTok Shop
+                        Cek TikTok
                         <ExternalLink className="h-3 w-3" />
                       </a>
                     </div>

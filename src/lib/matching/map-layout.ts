@@ -55,13 +55,13 @@ export interface MapNode {
 }
 
 const PRICE_STOPS: Array<{ value: number; label: string; pct: number; hideOnMobile?: boolean }> = [
-  { value: 300_000, label: 'Rp 300rb', pct: 6 },
-  { value: 750_000, label: 'Rp 750rb', pct: 20 },
-  { value: 1_500_000, label: 'Rp 1,5 jt', pct: 37, hideOnMobile: true },
-  { value: 2_200_000, label: 'Rp 2,2 jt', pct: 53 },
-  { value: 3_000_000, label: 'Rp 3 jt', pct: 68 },
-  { value: 3_800_000, label: 'Rp 3,8 jt', pct: 81, hideOnMobile: true },
-  { value: 4_500_000, label: 'Rp 4,5 jt', pct: 94 },
+  { value: 300_000, label: '~300rb', pct: 6 },
+  { value: 750_000, label: '~750rb', pct: 20 },
+  { value: 1_500_000, label: '~1,5 jt', pct: 37, hideOnMobile: true },
+  { value: 2_200_000, label: '~2,2 jt', pct: 53 },
+  { value: 3_000_000, label: '~3 jt', pct: 68 },
+  { value: 3_800_000, label: '~3,8 jt', pct: 81, hideOnMobile: true },
+  { value: 4_500_000, label: '~4,5 jt', pct: 94 },
 ];
 
 export const PRICE_TICKS: AxisTick[] = PRICE_STOPS;
@@ -154,7 +154,7 @@ export const MAP_MODES: MapModeConfig[] = [
     label: 'Harga × Berat',
     shortLabel: 'Harga×Berat',
     description: 'Cari sepatu paling ringan di budget terbaik',
-    xAxisTitle: 'HARGA: Rp 300rb → Rp 4,5 jt',
+    xAxisTitle: 'KISARAN HARGA: ~Rp 300rb → ~Rp 4,5 jt',
     yTopLabel: 'RINGAN & CEPAT ↑',
     yBottomLabel: '↓ EMPUK & MAX',
     xTicks: PRICE_TICKS,
@@ -174,7 +174,7 @@ export const MAP_MODES: MapModeConfig[] = [
     label: 'Harga × Bantalan',
     shortLabel: 'Harga×Stack',
     description: 'Bandingkan ketebalan midsole terhadap harga',
-    xAxisTitle: 'HARGA: Rp 300rb → Rp 4,5 jt',
+    xAxisTitle: 'KISARAN HARGA: ~Rp 300rb → ~Rp 4,5 jt',
     yTopLabel: 'STACK MAX & EMPUK ↑',
     yBottomLabel: '↓ RENDAH & LINCAH',
     xTicks: PRICE_TICKS,
@@ -214,7 +214,7 @@ export const MAP_MODES: MapModeConfig[] = [
     label: 'Harga × Cocok',
     shortLabel: 'Value Fit',
     description: 'Visualisasi efisiensi skor rekomendasi vs Rupiah',
-    xAxisTitle: 'HARGA: Rp 300rb → Rp 4,5 jt',
+    xAxisTitle: 'KISARAN HARGA: ~Rp 300rb → ~Rp 4,5 jt',
     yTopLabel: 'SKOR COCOK TINGGI ↑',
     yBottomLabel: '↓ SKOR LEBIH RENDAH',
     xTicks: PRICE_TICKS,
@@ -293,7 +293,7 @@ export function computeMapLayout(
     matchMap.set(result.shoe.id, { result, rank });
   });
 
-  const showAllAsSprites = matchResults.length <= 22;
+  const showAllAsSprites = matchResults.length <= 16;
 
   const nodes: MapNode[] = allShoes.map((shoe) => {
     const entry = matchMap.get(shoe.id);
@@ -313,7 +313,7 @@ export function computeMapLayout(
         xPct: rawXPct,
         yPct: rawYPct,
         displayMode: 'filtered-out' as const,
-        calloutSide: rawXPct > 62 ? 'left' : 'right',
+        calloutSide: rawXPct > 58 ? 'left' : 'right',
       };
     }
 
@@ -321,7 +321,7 @@ export function computeMapLayout(
     let displayMode: MapDisplayMode = 'sprite';
     if (rank < 3) {
       displayMode = 'hero';
-    } else if (!showAllAsSprites && rank >= 20) {
+    } else if (!showAllAsSprites && rank >= 16) {
       displayMode = 'compact-dot';
     }
 
@@ -337,7 +337,7 @@ export function computeMapLayout(
       xPct: rawXPct,
       yPct: rawYPct,
       displayMode,
-      calloutSide: rawXPct > 62 ? 'left' : 'right',
+      calloutSide: rawXPct > 58 ? 'left' : 'right',
     };
   });
 
@@ -346,21 +346,28 @@ export function computeMapLayout(
     .map((n, i) => (n.displayMode === 'hero' || n.displayMode === 'sprite' ? i : -1))
     .filter((i) => i >= 0);
 
-  const ITERATIONS = 38;
+  const ITERATIONS = 44;
   for (let iter = 0; iter < ITERATIONS; iter += 1) {
     for (let a = 0; a < activeIndices.length; a += 1) {
       for (let b = a + 1; b < activeIndices.length; b += 1) {
         const na = nodes[activeIndices[a]];
         const nb = nodes[activeIndices[b]];
 
-        const dx = na.xPct - nb.xPct;
+        const aIsHero = na.displayMode === 'hero';
+        const bIsHero = nb.displayMode === 'hero';
+
+        // Account for horizontal floating callout card footprint on hero nodes
+        const offsetAx = aIsHero ? (na.xPct > 58 ? -6 : 6) : 0;
+        const offsetBx = bIsHero ? (nb.xPct > 58 ? -6 : 6) : 0;
+
+        const dx = na.xPct + offsetAx - (nb.xPct + offsetBx);
         const dy = na.yPct - nb.yPct;
 
-        const eitherHero = na.displayMode === 'hero' || nb.displayMode === 'hero';
-        const bothHero = na.displayMode === 'hero' && nb.displayMode === 'hero';
+        const eitherHero = aIsHero || bIsHero;
+        const bothHero = aIsHero && bIsHero;
 
-        const minX = bothHero ? 21 : eitherHero ? 17.5 : 10.5;
-        const minY = bothHero ? 19 : eitherHero ? 15 : 11.5;
+        const minX = bothHero ? 25 : eitherHero ? 20.5 : 11.5;
+        const minY = bothHero ? 19.5 : eitherHero ? 15.5 : 12;
 
         const nx = dx / minX;
         const ny = dy / minY;
@@ -368,7 +375,7 @@ export function computeMapLayout(
 
         if (distSq < 1) {
           const dist = Math.sqrt(Math.max(distSq, 0.0001));
-          const overlap = (1 - dist) * 0.45;
+          const overlap = (1 - dist) * 0.48;
 
           let ux = dx / (Math.abs(dx) + Math.abs(dy) + 0.001);
           let uy = dy / (Math.abs(dx) + Math.abs(dy) + 0.001);
@@ -378,8 +385,8 @@ export function computeMapLayout(
             uy = Math.sin(angle);
           }
 
-          const weightA = na.displayMode === 'hero' ? 0.28 : 0.72;
-          const weightB = nb.displayMode === 'hero' ? 0.28 : 0.72;
+          const weightA = aIsHero ? (bIsHero ? 0.5 : 0.24) : bIsHero ? 0.78 : 0.5;
+          const weightB = bIsHero ? (aIsHero ? 0.5 : 0.24) : aIsHero ? 0.78 : 0.5;
 
           na.xPct += ux * minX * overlap * weightA;
           na.yPct += uy * minY * overlap * weightA;
@@ -391,7 +398,7 @@ export function computeMapLayout(
 
     for (const idx of activeIndices) {
       const n = nodes[idx];
-      const pull = n.displayMode === 'hero' ? 0.08 : 0.04;
+      const pull = n.displayMode === 'hero' ? 0.07 : 0.035;
       n.xPct += (n.rawXPct - n.xPct) * pull;
       n.yPct += (n.rawYPct - n.yPct) * pull;
 
@@ -401,7 +408,7 @@ export function computeMapLayout(
   }
 
   for (const n of nodes) {
-    n.calloutSide = n.xPct > 62 ? 'left' : 'right';
+    n.calloutSide = n.xPct > 58 ? 'left' : 'right';
   }
 
   return nodes;

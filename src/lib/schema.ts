@@ -30,6 +30,8 @@ export const RunningShoeSchema = z.object({
   brand: z.string().min(2),
   brandOrigin: z.enum(['local', 'global']),
   priceIdr: z.number().int().positive(),
+  priceMinIdr: z.number().int().positive().optional(),
+  priceMaxIdr: z.number().int().positive().optional(),
   terrain: z.array(z.enum(['road', 'trail', 'track'])).min(1),
   useCases: z
     .array(z.enum(['daily', 'recovery', 'tempo', 'race', 'allrounder']))
@@ -49,7 +51,16 @@ export const RunningShoeSchema = z.object({
   image: z.string().optional(),
   popularityScore: z.number().min(1).max(100),
   buyLinks: ShoeBuyLinksSchema,
-});
+}).refine(
+  (shoe) =>
+    shoe.priceMinIdr === undefined ||
+    shoe.priceMaxIdr === undefined ||
+    shoe.priceMinIdr <= shoe.priceMaxIdr,
+  {
+    message: 'priceMinIdr tidak boleh lebih besar dari priceMaxIdr',
+    path: ['priceMinIdr'],
+  }
+);
 
 export const RunningShoesArraySchema = z.array(RunningShoeSchema).superRefine((shoes, ctx) => {
   const seenIds = new Set<string>();

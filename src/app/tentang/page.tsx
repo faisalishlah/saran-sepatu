@@ -41,7 +41,7 @@ export default function AboutPage() {
             Spesifikasi teknis (berat, heel-to-toe drop, stack height, tipe plat, dan karakter busa) dikurasi dari publikasi resmi brand serta pengujian komunitas lari. Mesin pencocokan kami menggabungkan <strong>filter wajib</strong> (medan lari dan anggaran) dengan <strong>skor tertimbang</strong> pada tujuan lari, stabilitas, lebar kaki, bantalan, tipe plat, dan asal brand.
           </p>
           <p className="mt-2 text-sm leading-relaxed text-[#334155]">
-            Estimasi harga ditampilkan dalam Rupiah (IDR) berdasarkan kisaran harga retail pasar Indonesia dan dapat berubah sewaktu-waktu sesuai promo marketplace.
+            Karena harga sepatu di marketplace berubah setiap hari mengikuti promo, flash sale, voucher, dan ketersediaan ukuran, SaranSepatu menampilkan <strong>Kisaran Harga Pasaran</strong> (bukan satu angka kaku) beserta kelas harga. Gunakan tombol <strong>Cek Harga Live</strong> menuju Shopee atau TikTok Shop untuk memastikan harga terbaik hari ini.
           </p>
         </section>
 

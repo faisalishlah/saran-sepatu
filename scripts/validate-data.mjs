@@ -60,6 +60,20 @@ function validateShoes() {
       maxPrice = Math.max(maxPrice, shoe.priceIdr);
     }
 
+    if (shoe.priceMinIdr !== undefined && (!Number.isInteger(shoe.priceMinIdr) || shoe.priceMinIdr <= 0)) {
+      errors.push(`${label} priceMinIdr harus integer positif`);
+    }
+    if (shoe.priceMaxIdr !== undefined && (!Number.isInteger(shoe.priceMaxIdr) || shoe.priceMaxIdr <= 0)) {
+      errors.push(`${label} priceMaxIdr harus integer positif`);
+    }
+    if (
+      Number.isInteger(shoe.priceMinIdr) &&
+      Number.isInteger(shoe.priceMaxIdr) &&
+      shoe.priceMinIdr > shoe.priceMaxIdr
+    ) {
+      errors.push(`${label} priceMinIdr tidak boleh lebih besar dari priceMaxIdr`);
+    }
+
     for (const arrField of ['terrain', 'useCases', 'footWidth']) {
       if (!Array.isArray(shoe[arrField]) || shoe[arrField].length === 0) {
         errors.push(`${label} ${arrField} harus array minimal 1 item`);

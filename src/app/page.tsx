@@ -118,6 +118,29 @@ export default function FinderPage() {
     window.history.replaceState(null, '', window.location.pathname);
   };
 
+  useEffect(() => {
+    if (activeDetail) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'SELECT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.key === 'ArrowLeft') {
+        setStepIndex((prev) => Math.max(0, prev - 1));
+      } else if (e.key === 'ArrowRight') {
+        setStepIndex((prev) => Math.min(RUNNING_FINDER_STEPS.length, prev + 1));
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeDetail]);
+
   return (
     <main className="relative flex h-[calc(100dvh-3.5rem)] min-h-[620px] flex-col overflow-hidden bg-[#F8F9FB]">
       {/* Interactive 2D Spatial Value Map */}

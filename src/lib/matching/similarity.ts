@@ -70,9 +70,9 @@ function buildDeltas(base: RunningShoe, candidate: RunningShoe): string[] {
 
   const priceDiff = base.priceIdr - candidate.priceIdr;
   if (priceDiff >= 50_000) {
-    deltas.push(`Hemat ${formatIdrShort(priceDiff)}`);
+    deltas.push(`Hemat ~${formatIdrShort(priceDiff)}`);
   } else if (priceDiff <= -50_000) {
-    deltas.push(`+${formatIdrShort(Math.abs(priceDiff))} lebih mahal`);
+    deltas.push(`+~${formatIdrShort(Math.abs(priceDiff))} lebih mahal`);
   }
 
   if (candidate.brandOrigin === 'local' && base.brandOrigin === 'global') {

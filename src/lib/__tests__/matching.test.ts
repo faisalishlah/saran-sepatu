@@ -21,27 +21,73 @@ import {
   priceToXPct,
 } from '@/lib/matching/map-layout';
 
+import {
+  formatPriceApprox,
+  formatPriceRange,
+  getEstimatedPriceRange,
+  getPriceTier,
+} from '@/lib/format';
+
 describe('Dataset integrity', () => {
-  it('validates all 56 running shoes against Zod schema with unique slugs', () => {
+  it('validates 100+ running shoes against Zod schema with unique slugs', () => {
     const parsed = RunningShoesArraySchema.parse(RUNNING_SHOES);
-    expect(parsed.length).toBe(56);
+    expect(parsed.length).toBeGreaterThanOrEqual(100);
 
     const localCount = parsed.filter((s) => s.brandOrigin === 'local').length;
     const globalCount = parsed.filter((s) => s.brandOrigin === 'global').length;
-    expect(localCount).toBeGreaterThanOrEqual(20);
-    expect(globalCount).toBeGreaterThanOrEqual(30);
+    expect(localCount).toBeGreaterThanOrEqual(38);
+    expect(globalCount).toBeGreaterThanOrEqual(60);
 
     // Ensure rich coverage for key filter axes
-    expect(parsed.filter((s) => s.terrain.includes('trail')).length).toBeGreaterThanOrEqual(5);
-    expect(parsed.filter((s) => s.archSupport === 'stability').length).toBeGreaterThanOrEqual(5);
-    expect(parsed.filter((s) => s.plate === 'carbon').length).toBeGreaterThanOrEqual(8);
+    expect(parsed.filter((s) => s.terrain.includes('trail')).length).toBeGreaterThanOrEqual(9);
+    expect(parsed.filter((s) => s.archSupport === 'stability').length).toBeGreaterThanOrEqual(9);
+    expect(parsed.filter((s) => s.plate === 'carbon').length).toBeGreaterThanOrEqual(18);
+  });
+});
+
+describe('Estimated pricing helpers', () => {
+  it('derives clean rounded ranges for budget, mid, and premium anchors when overrides are omitted', () => {
+    const budget = getEstimatedPriceRange({ priceIdr: 420_000 });
+    expect(budget.min).toBeGreaterThanOrEqual(250_000);
+    expect(budget.max).toBeGreaterThan(budget.min);
+    expect(formatPriceRange({ priceIdr: 420_000 })).toMatch(/^Rp \d+rb – \d+rb$/);
+    expect(formatPriceApprox({ priceIdr: 420_000 })).toMatch(/^~Rp \d+rb$/);
+
+    const mixed = getEstimatedPriceRange({ priceIdr: 999_000 });
+    expect(mixed.min).toBeLessThan(1_000_000);
+    expect(mixed.max).toBeGreaterThanOrEqual(1_000_000);
+    expect(formatPriceRange({ priceIdr: 999_000 })).toContain('rb – ');
+    expect(formatPriceRange({ priceIdr: 999_000 })).toContain('jt');
+
+    const superShoe = getEstimatedPriceRange({ priceIdr: 3_999_000 });
+    expect(superShoe.max).toBeGreaterThan(superShoe.min);
+    expect(formatPriceRange({ priceIdr: 3_999_000 })).toMatch(/^Rp [\d,]+ – [\d,]+ jt$/);
+    expect(formatPriceApprox({ priceIdr: 3_999_000 })).toBe('~Rp 4 jt');
+  });
+
+  it('respects explicit priceMinIdr/priceMaxIdr overrides and classifies price tiers', () => {
+    const overridden = getEstimatedPriceRange({
+      priceIdr: 699_000,
+      priceMinIdr: 550_000,
+      priceMaxIdr: 720_000,
+    });
+    expect(overridden).toEqual({ min: 550_000, max: 720_000 });
+    expect(formatPriceRange({ priceIdr: 699_000, priceMinIdr: 550_000, priceMaxIdr: 720_000 })).toBe(
+      'Rp 550rb – 720rb'
+    );
+
+    expect(getPriceTier(450_000).id).toBe('budget');
+    expect(getPriceTier(850_000).id).toBe('value');
+    expect(getPriceTier(1_800_000).id).toBe('mid');
+    expect(getPriceTier(2_700_000).id).toBe('premium');
+    expect(getPriceTier(3_900_000).id).toBe('super');
   });
 });
 
 describe('Hybrid running shoe matcher', () => {
   it('strictly filters trail shoes when terrain is trail', () => {
     const output = matchRunningShoes(RUNNING_SHOES, { terrain: 'trail' });
-    expect(output.results.length).toBeGreaterThanOrEqual(5);
+    expect(output.results.length).toBeGreaterThanOrEqual(9);
     expect(output.results.every((r) => r.shoe.terrain.includes('trail'))).toBe(true);
     expect(output.overBudgetFallback).toBe(false);
   });
@@ -109,7 +155,7 @@ describe('Similarity engine (Cari Sepatu Mirip)', () => {
     expect(similar[0].similarity).toBeGreaterThanOrEqual(75);
   });
 
-  it('filters strictly cheaper local alternatives to ASICS Novablast 5 with Hemat Rp deltas', () => {
+  it('filters strictly cheaper local alternatives to ASICS Novablast 5 with Hemat ~Rp deltas', () => {
     const novablast = getShoeBySlug('asics-novablast-5');
     expect(novablast).toBeDefined();
 
@@ -122,7 +168,7 @@ describe('Similarity engine (Cari Sepatu Mirip)', () => {
     for (const alt of alts) {
       expect(alt.shoe.brandOrigin).toBe('local');
       expect(alt.shoe.priceIdr).toBeLessThan(novablast!.priceIdr);
-      expect(alt.deltas.some((d) => d.startsWith('Hemat Rp'))).toBe(true);
+      expect(alt.deltas.some((d) => d.startsWith('Hemat ~Rp'))).toBe(true);
       expect(alt.deltas).toContain('Brand Lokal');
     }
   });

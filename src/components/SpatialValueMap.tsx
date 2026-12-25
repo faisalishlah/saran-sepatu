@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -27,10 +27,13 @@ import { useCompare } from '@/context/CompareContext';
 import {
   CUSHIONING_LABELS,
   PLATE_LABELS,
-  formatIdr,
+  PRICE_DISCLAIMER_SHORT,
   formatIdrShort,
   formatMm,
+  formatPriceApprox,
+  formatPriceRange,
   formatWeight,
+  getPriceTier,
 } from '@/lib/format';
 import { ShoeVisual } from './ShoeVisual';
 
@@ -46,6 +49,8 @@ interface SpatialValueMapProps {
   onSelectShoe: (shoe: RunningShoe, match?: MatchResult) => void;
 }
 
+const LIST_PAGE_SIZE = 24;
+
 export function SpatialValueMap({
   allShoes,
   results,
@@ -60,12 +65,52 @@ export function SpatialValueMap({
   const { isInCompare, toggleCompare } = useCompare();
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'map' | 'list'>('map');
+  const [listVisibleCount, setListVisibleCount] = useState(LIST_PAGE_SIZE);
+
+  // Measure the 2D playground for GPU-composited translate3d positioning
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [stageSize, setStageSize] = useState<{ width: number; height: number } | null>(null);
+  const [motionReady, setMotionReady] = useState(false);
+
+  // Defer expensive layout recalculations while dragging budget slider rapidly
+  const deferredResults = useDeferredValue(results);
+  const deferredBudgetMax = useDeferredValue(answers.budgetMax);
+
+  useEffect(() => {
+    if (viewMode !== 'map') return;
+    const el = stageRef.current;
+    if (!el) return;
+
+    const updateSize = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        setStageSize({ width: rect.width, height: rect.height });
+      }
+    };
+
+    updateSize();
+    const ro = new ResizeObserver(updateSize);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [viewMode]);
+
+  useEffect(() => {
+    if (!stageSize || motionReady) return;
+    const raf = requestAnimationFrame(() => setMotionReady(true));
+    return () => cancelAnimationFrame(raf);
+  }, [stageSize, motionReady]);
+
+  // Reset list pagination when match set changes
+  const firstResultId = results[0]?.shoe.id ?? '';
+  useEffect(() => {
+    setListVisibleCount(LIST_PAGE_SIZE);
+  }, [results.length, firstResultId]);
 
   const modeConfig = useMemo(() => getMapModeConfig(mapMode), [mapMode]);
 
   const nodes = useMemo(
-    () => computeMapLayout(allShoes, results, mapMode),
-    [allShoes, results, mapMode]
+    () => computeMapLayout(allShoes, deferredResults, mapMode),
+    [allShoes, deferredResults, mapMode]
   );
 
   const matchById = useMemo(() => {
@@ -75,8 +120,8 @@ export function SpatialValueMap({
   }, [results]);
 
   const budgetLinePct =
-    modeConfig.usesPriceX && answers.budgetMax && answers.budgetMax > 0
-      ? priceToXPct(answers.budgetMax)
+    modeConfig.usesPriceX && deferredBudgetMax && deferredBudgetMax > 0
+      ? priceToXPct(deferredBudgetMax)
       : null;
 
   const hoveredNode: MapNode | null = useMemo(
@@ -89,6 +134,25 @@ export function SpatialValueMap({
   const handleOpenNode = (node: MapNode) => {
     onSelectShoe(node.shoe, matchById.get(node.shoe.id));
   };
+
+  const getNodeStyle = (xPct: number, yPct: number, scale = 1): React.CSSProperties => {
+    if (!stageSize) {
+      return {
+        left: `${xPct}%`,
+        top: `${yPct}%`,
+        transform: `translate(-50%, -50%) scale(${scale})`,
+      };
+    }
+    const px = (xPct / 100) * stageSize.width;
+    const py = (yPct / 100) * stageSize.height;
+    return {
+      left: 0,
+      top: 0,
+      transform: `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) translate(-50%, -50%) scale(${scale})`,
+    };
+  };
+
+  const nodeMotionClass = motionReady ? 'map-node' : 'map-node map-node-instant';
 
   const zone = modeConfig.highlightZone;
   const zoneStyles =
@@ -106,6 +170,11 @@ export function SpatialValueMap({
           box: 'border-slate-400/35 bg-slate-100/65',
           badge: 'bg-white/90 text-[#334155]',
         };
+
+  const visibleListResults = useMemo(
+    () => results.slice(0, listVisibleCount),
+    [results, listVisibleCount]
+  );
 
   return (
     <div className="relative flex h-full w-full flex-col overflow-hidden bg-[#F8F9FB]">
@@ -129,6 +198,7 @@ export function SpatialValueMap({
                   onClick={() => {
                     onChangeMapMode(m.id);
                     setViewMode('map');
+                    setHoveredId(null);
                   }}
                   title={m.description}
                   className={`whitespace-nowrap rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
@@ -146,7 +216,7 @@ export function SpatialValueMap({
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          {/* Desktop & Mobile Peta / Daftar View Switcher (always visible) */}
+          {/* Desktop & Mobile Peta / Daftar View Switcher */}
           <div className="inline-flex shrink-0 items-center rounded-xl border border-[#E5E7EB] bg-white p-0.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
             <button
               type="button"
@@ -163,7 +233,10 @@ export function SpatialValueMap({
             </button>
             <button
               type="button"
-              onClick={() => setViewMode('list')}
+              onClick={() => {
+                setHoveredId(null);
+                setViewMode('list');
+              }}
               className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold transition-colors ${
                 viewMode === 'list'
                   ? 'bg-[#FF4D1C] text-white'
@@ -203,12 +276,15 @@ export function SpatialValueMap({
 
       {/* RANKED LIST / GRID VIEW (Desktop & Mobile!) */}
       {viewMode === 'list' ? (
-        <div className="flex-1 overflow-y-auto px-3 py-4 sm:px-6 subtle-scroll">
+        <div className="flex-1 overflow-y-auto px-3 py-4 sm:px-6 subtle-scroll animate-step-in">
           <div className="mx-auto max-w-6xl">
             <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="font-display text-base font-extrabold text-[#111318]">
-                Peringkat {results.length} Sepatu Lari Cocok
-              </h2>
+              <div>
+                <h2 className="font-display text-base font-extrabold text-[#111318]">
+                  Peringkat {results.length} Sepatu Lari Cocok
+                </h2>
+                <p className="text-[11px] text-[#64748B]">{PRICE_DISCLAIMER_SHORT}</p>
+              </div>
               <button
                 type="button"
                 onClick={() => setViewMode('map')}
@@ -219,8 +295,9 @@ export function SpatialValueMap({
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {results.map((item, idx) => {
+              {visibleListResults.map((item, idx) => {
                 const compared = isInCompare(item.shoe.slug);
+                const tier = getPriceTier(item.shoe.priceIdr);
                 return (
                   <article
                     key={item.shoe.id}
@@ -237,7 +314,7 @@ export function SpatialValueMap({
                         className={`absolute left-2.5 top-2.5 rounded-full px-2 py-0.5 font-mono-nums text-[10px] font-bold ${
                           idx === 0
                             ? 'bg-[#FF4D1C] text-white'
-                            : 'bg-white text-[#111318] border border-[#E5E7EB]'
+                            : 'border border-[#E5E7EB] bg-white text-[#111318]'
                         }`}
                       >
                         #{idx + 1}
@@ -256,22 +333,24 @@ export function SpatialValueMap({
                     </button>
 
                     <div className="flex flex-1 flex-col p-3.5">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <div className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
-                            {item.shoe.brand}
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => onSelectShoe(item.shoe, item)}
-                            className="truncate text-left text-sm font-extrabold text-[#111318] hover:text-[#FF4D1C]"
-                          >
-                            {item.shoe.name}
-                          </button>
+                      <div className="min-w-0">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
+                          {item.shoe.brand}
                         </div>
-                        <span className="shrink-0 font-mono-nums text-xs font-bold text-[#111318]">
-                          {formatIdrShort(item.shoe.priceIdr)}
+                        <button
+                          type="button"
+                          onClick={() => onSelectShoe(item.shoe, item)}
+                          className="truncate text-left text-sm font-extrabold text-[#111318] hover:text-[#FF4D1C]"
+                        >
+                          {item.shoe.name}
+                        </button>
+                      </div>
+
+                      <div className="mt-0.5 flex flex-wrap items-baseline justify-between gap-1">
+                        <span className="font-mono-nums text-xs font-bold text-[#111318]">
+                          {formatPriceRange(item.shoe)}
                         </span>
+                        <span className="text-[10px] text-[#64748B]">{tier.label}</span>
                       </div>
 
                       <div className="mt-2 flex flex-wrap gap-1 text-[10px] font-medium text-[#334155]">
@@ -305,7 +384,7 @@ export function SpatialValueMap({
                           }
                           className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-[#FF4D1C] px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-[#E53E10]"
                         >
-                          Shopee
+                          Cek Shopee
                           <ExternalLink className="h-3 w-3" />
                         </a>
                         <a
@@ -321,7 +400,7 @@ export function SpatialValueMap({
                           }
                           className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-[#111318] px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-[#1E222B]"
                         >
-                          TikTok
+                          Cek TikTok
                           <ExternalLink className="h-3 w-3" />
                         </a>
                         <button
@@ -349,12 +428,32 @@ export function SpatialValueMap({
                 );
               })}
             </div>
+
+            {listVisibleCount < results.length && (
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setListVisibleCount((prev) => prev + LIST_PAGE_SIZE)}
+                  className="rounded-xl bg-[#111318] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#FF4D1C]"
+                >
+                  Tampilkan {Math.min(LIST_PAGE_SIZE, results.length - listVisibleCount)} lagi (sisa{' '}
+                  {results.length - listVisibleCount})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setListVisibleCount(results.length)}
+                  className="rounded-xl border border-[#E5E7EB] bg-white px-4 py-2 text-xs font-semibold text-[#334155] transition-colors hover:bg-[#F1F5F9]"
+                >
+                  Tampilkan semua
+                </button>
+              </div>
+            )}
           </div>
         </div>
       ) : (
         /* 2D SPATIAL COORDINATE PLAYGROUND */
         <div className="relative min-h-0 flex-1 select-none overflow-hidden px-2 pb-10 pt-2 sm:px-6 sm:pb-11">
-          <div className="relative h-full w-full">
+          <div ref={stageRef} className="relative h-full w-full">
             {/* Y-Axis Edge Labels */}
             <div className="pointer-events-none absolute left-0 top-3 z-20 hidden -rotate-180 items-center gap-1 font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-[#64748B] [writing-mode:vertical-rl] sm:flex">
               {modeConfig.yTopLabel}
@@ -398,6 +497,11 @@ export function SpatialValueMap({
               {modeConfig.xAxisTitle}
             </div>
 
+            {/* Unobtrusive Kisaran Harga footnote */}
+            <div className="pointer-events-none absolute bottom-1 right-1 z-20 hidden rounded-full border border-[#E5E7EB]/80 bg-white/88 px-2.5 py-0.5 text-[9.5px] font-medium text-[#64748B] backdrop-blur-xs sm:block">
+              {PRICE_DISCLAIMER_SHORT}
+            </div>
+
             {/* Mode-Specific Highlight Zone */}
             <div
               className={`pointer-events-none absolute rounded-2xl border border-dashed transition-all duration-500 ${zoneStyles.box}`}
@@ -432,15 +536,33 @@ export function SpatialValueMap({
                   style={{ left: `${budgetLinePct}%` }}
                 >
                   <span className="absolute -top-0.5 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#FF4D1C] px-2 py-0.5 font-mono-nums text-[9px] font-bold text-white shadow-sm">
-                    Batas ≤ {formatIdrShort(answers.budgetMax as number)}
+                    Kisaran ≤ {formatIdrShort(deferredBudgetMax as number)}
                   </span>
                 </div>
               </>
             )}
 
-            {/* Hover Preview Card */}
+            {/* Hover Crosshair Guides */}
+            {hoveredNode && (
+              <>
+                <div
+                  className="pointer-events-none absolute inset-x-0 z-[18] border-t border-dashed border-[#FF4D1C]/45"
+                  style={{ top: `${hoveredNode.yPct}%` }}
+                />
+                <div
+                  className="pointer-events-none absolute inset-y-0 z-[18] border-l border-dashed border-[#FF4D1C]/45"
+                  style={{ left: `${hoveredNode.xPct}%` }}
+                />
+              </>
+            )}
+
+            {/* Auto-flipping Hover Preview Card */}
             {hoveredNode && hoveredNode.displayMode !== 'hero' && (
-              <div className="pointer-events-none absolute right-2 top-3 z-40 hidden w-64 rounded-2xl border border-[#E5E7EB] bg-white/96 p-3 shadow-[0_14px_36px_rgba(15,23,42,0.12)] backdrop-blur-md animate-modal-in sm:block">
+              <div
+                className={`pointer-events-none absolute top-3 z-40 hidden w-72 rounded-2xl border border-[#E5E7EB] bg-white/96 p-3 shadow-[0_14px_36px_rgba(15,23,42,0.14)] backdrop-blur-md animate-modal-in sm:block ${
+                  hoveredNode.xPct > 55 ? 'left-3' : 'right-3'
+                }`}
+              >
                 <div className="flex items-center gap-2.5">
                   <ShoeVisual
                     shoe={hoveredNode.shoe}
@@ -465,13 +587,13 @@ export function SpatialValueMap({
                     )}
                   </div>
                 </div>
-                <div className="mt-2 grid grid-cols-4 gap-1 border-t border-[#F1F5F9] pt-2 text-center font-mono-nums text-[10px]">
-                  <div>
-                    <div className="text-[#94A3B8]">Harga</div>
-                    <div className="font-bold text-[#111318]">
-                      {formatIdrShort(hoveredNode.shoe.priceIdr).replace('Rp ', '')}
-                    </div>
-                  </div>
+                <div className="mt-2 flex items-center justify-between border-t border-[#F1F5F9] pt-2 text-[10px]">
+                  <span className="text-[#64748B]">Kisaran pasaran</span>
+                  <span className="font-mono-nums font-bold text-[#111318]">
+                    {formatPriceRange(hoveredNode.shoe)}
+                  </span>
+                </div>
+                <div className="mt-1.5 grid grid-cols-3 gap-1 border-t border-[#F1F5F9] pt-1.5 text-center font-mono-nums text-[10px]">
                   <div>
                     <div className="text-[#94A3B8]">Berat</div>
                     <div className="font-bold text-[#111318]">
@@ -487,20 +609,21 @@ export function SpatialValueMap({
                   <div>
                     <div className="text-[#94A3B8]">Stack</div>
                     <div className="font-bold text-[#111318]">
-                      {hoveredNode.shoe.stackHeelMm}
+                      {hoveredNode.shoe.stackHeelMm}mm
                     </div>
                   </div>
                 </div>
                 <div className="mt-1.5 text-center text-[10px] font-medium text-[#64748B]">
-                  Klik untuk detail &amp; link Shopee/TikTok
+                  Klik untuk detail &amp; cek harga live
                 </div>
               </div>
             )}
 
-            {/* ALL SHOE NODES */}
+            {/* ALL SHOE NODES (GPU-composited translate3d + hover focus dimming) */}
             {nodes.map((node) => {
               const { shoe, isMatched, rank, score, displayMode, xPct, yPct, calloutSide } = node;
               const isHovered = hoveredId === shoe.id;
+              const isDimmed = hoveredId !== null && !isHovered;
 
               if (displayMode === 'filtered-out') {
                 return (
@@ -510,10 +633,16 @@ export function SpatialValueMap({
                     onClick={() => handleOpenNode(node)}
                     onMouseEnter={() => setHoveredId(shoe.id)}
                     onMouseLeave={() => setHoveredId((prev) => (prev === shoe.id ? null : prev))}
-                    style={{ left: `${xPct}%`, top: `${yPct}%` }}
-                    className="map-node absolute z-[5] h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-slate-300/80 opacity-65 transition-all hover:z-30 hover:scale-150 hover:bg-slate-500"
+                    style={getNodeStyle(xPct, yPct, isHovered ? 1.8 : 1)}
+                    className={`${nodeMotionClass} absolute h-2 w-2 rounded-full ${
+                      isHovered
+                        ? 'z-40 bg-slate-600 opacity-100 ring-2 ring-white'
+                        : isDimmed
+                        ? 'z-[5] bg-slate-300/80 opacity-20'
+                        : 'z-[5] bg-slate-300/80 opacity-65'
+                    }`}
                     aria-label={`${shoe.brand} ${shoe.name} (di luar filter)`}
-                    title={`${shoe.brand} ${shoe.name} · ${formatIdr(shoe.priceIdr)}`}
+                    title={`${shoe.brand} ${shoe.name} · ${formatPriceApprox(shoe)}`}
                   />
                 );
               }
@@ -526,11 +655,17 @@ export function SpatialValueMap({
                     onClick={() => handleOpenNode(node)}
                     onMouseEnter={() => setHoveredId(shoe.id)}
                     onMouseLeave={() => setHoveredId((prev) => (prev === shoe.id ? null : prev))}
-                    style={{ left: `${xPct}%`, top: `${yPct}%` }}
-                    className={`map-node absolute z-10 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-sm hover:z-30 hover:scale-150 ${
-                      shoe.brandOrigin === 'local'
-                        ? 'bg-[#059669]'
-                        : 'bg-[#111318]/55 hover:bg-[#FF4D1C]'
+                    style={getNodeStyle(xPct, yPct, isHovered ? 1.65 : 1)}
+                    className={`${nodeMotionClass} absolute h-3 w-3 rounded-full border-2 border-white shadow-sm ${
+                      isHovered
+                        ? 'z-40 bg-[#FF4D1C] opacity-100 ring-2 ring-[#FF4D1C]/30'
+                        : shoe.brandOrigin === 'local'
+                        ? isDimmed
+                          ? 'z-10 bg-[#059669] opacity-30'
+                          : 'z-10 bg-[#059669] opacity-95'
+                        : isDimmed
+                        ? 'z-10 bg-[#111318]/55 opacity-25'
+                        : 'z-10 bg-[#111318]/60 opacity-90'
                     }`}
                     aria-label={`${shoe.brand} ${shoe.name} (${score}% cocok)`}
                   />
@@ -545,11 +680,15 @@ export function SpatialValueMap({
                     onClick={() => handleOpenNode(node)}
                     onMouseEnter={() => setHoveredId(shoe.id)}
                     onMouseLeave={() => setHoveredId((prev) => (prev === shoe.id ? null : prev))}
-                    style={{ left: `${xPct}%`, top: `${yPct}%` }}
-                    className={`map-node group absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center focus:outline-none ${
-                      isHovered ? 'z-30 scale-115' : 'z-15 hover:z-30 hover:scale-115'
+                    style={getNodeStyle(xPct, yPct, isHovered ? 1.14 : 1)}
+                    className={`${nodeMotionClass} group absolute flex flex-col items-center focus:outline-none ${
+                      isHovered
+                        ? 'z-40 opacity-100'
+                        : isDimmed
+                        ? 'z-15 opacity-35'
+                        : 'z-15 opacity-100'
                     }`}
-                    aria-label={`${shoe.brand} ${shoe.name} — ${score}% cocok, ${formatIdr(shoe.priceIdr)}`}
+                    aria-label={`${shoe.brand} ${shoe.name} — ${score}% cocok, ${formatPriceApprox(shoe)}`}
                   >
                     <div className="h-9 w-16 sm:h-11 sm:w-[82px]">
                       <ShoeVisual shoe={shoe} showShadow={false} className="h-full w-full" />
@@ -563,7 +702,7 @@ export function SpatialValueMap({
                         {shoe.name.split(' ').slice(0, 2).join(' ')}
                       </span>
                       <span className="font-mono-nums text-[8px] font-bold text-[#64748B] sm:hidden">
-                        {formatIdrShort(shoe.priceIdr).replace('Rp ', '')}
+                        {formatPriceApprox(shoe).replace('Rp ', '')}
                       </span>
                     </div>
                   </button>
@@ -579,9 +718,17 @@ export function SpatialValueMap({
               return (
                 <div
                   key={shoe.id}
-                  style={{ left: `${xPct}%`, top: `${yPct}%` }}
-                  className={`map-node absolute -translate-x-1/2 -translate-y-1/2 hover:z-40 ${
-                    isFirst ? 'z-[28]' : isMatched ? 'z-[25]' : 'z-20'
+                  style={getNodeStyle(xPct, yPct, 1)}
+                  className={`${nodeMotionClass} absolute ${
+                    isHovered
+                      ? 'z-40 opacity-100'
+                      : isDimmed
+                      ? 'z-[24] opacity-45'
+                      : isFirst
+                      ? 'z-[28] opacity-100'
+                      : isMatched
+                      ? 'z-[25] opacity-100'
+                      : 'z-20 opacity-100'
                   }`}
                   onMouseEnter={() => setHoveredId(shoe.id)}
                   onMouseLeave={() => setHoveredId((prev) => (prev === shoe.id ? null : prev))}
@@ -589,7 +736,7 @@ export function SpatialValueMap({
                   <button
                     type="button"
                     onClick={() => handleOpenNode(node)}
-                    className={`group relative flex items-center justify-center rounded-full bg-white transition-transform duration-200 hover:scale-105 focus:outline-none ${ringClass} ${
+                    className={`group relative flex items-center justify-center rounded-full bg-white transition-transform duration-200 hover:scale-106 focus:outline-none ${ringClass} ${
                       isFirst
                         ? 'h-16 w-16 p-1.5 sm:h-[78px] sm:w-[78px] sm:p-2'
                         : 'h-13 w-13 p-1.5 sm:h-[66px] sm:w-[66px] sm:p-2'
@@ -633,7 +780,7 @@ export function SpatialValueMap({
                     <div className="mt-0.5 text-[10px] font-extrabold leading-tight">
                       {shoe.name.split(' ').slice(0, 2).join(' ')} ·{' '}
                       <span className="font-mono-nums font-bold">
-                        {formatIdrShort(shoe.priceIdr)}
+                        {formatPriceApprox(shoe)}
                       </span>
                     </div>
                   </button>

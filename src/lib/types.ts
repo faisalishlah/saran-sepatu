@@ -31,6 +31,8 @@ export interface RunningShoe {
   brand: string;
   brandOrigin: BrandOrigin;
   priceIdr: number;
+  priceMinIdr?: number;
+  priceMaxIdr?: number;
   terrain: Terrain[];
   useCases: UseCase[];
   footWidth: FootWidth[];

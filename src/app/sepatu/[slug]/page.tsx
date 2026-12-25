@@ -10,12 +10,14 @@ import {
   CUSHIONING_LABELS,
   FOOT_WIDTH_LABELS,
   PLATE_LABELS,
+  PRICE_DISCLAIMER_FULL,
   TERRAIN_LABELS,
   USE_CASE_LABELS,
-  formatIdr,
-  formatIdrShort,
   formatMm,
+  formatPriceRange,
   formatWeight,
+  getEstimatedPriceRange,
+  getPriceTier,
 } from '@/lib/format';
 import { ShoeVisual } from '@/components/ShoeVisual';
 import { ShoePageActions } from '@/components/ShoePageActions';
@@ -35,10 +37,10 @@ export async function generateMetadata({
     return { title: 'Sepatu tidak ditemukan' };
   }
   return {
-    title: `${shoe.brand} ${shoe.name} — Spesifikasi & Harga Indonesia`,
-    description: `${shoe.summaryId} Berat ${shoe.weightGrams} g, drop ${shoe.dropMm} mm, estimasi harga ${formatIdr(
-      shoe.priceIdr
-    )}. Bandingkan dan cek di Shopee & TikTok Shop.`,
+    title: `${shoe.brand} ${shoe.name} — Spesifikasi & Kisaran Harga Indonesia`,
+    description: `${shoe.summaryId} Berat ${shoe.weightGrams} g, drop ${shoe.dropMm} mm, kisaran harga ${formatPriceRange(
+      shoe
+    )}. Bandingkan dan cek harga live di Shopee & TikTok Shop.`,
     alternates: {
       canonical: `https://saransepatu.com/sepatu/${shoe.slug}`,
     },
@@ -61,6 +63,8 @@ export default async function ShoeDetailPage({
     shoe.brandOrigin === 'global'
       ? findSimilarShoes(shoe, RUNNING_SHOES, { localOnly: true, cheaperOnly: true, limit: 2 })
       : [];
+  const priceRange = getEstimatedPriceRange(shoe);
+  const priceTier = getPriceTier(shoe.priceIdr);
 
   const productJsonLd = {
     '@context': 'https://schema.org',
@@ -69,9 +73,10 @@ export default async function ShoeDetailPage({
     brand: { '@type': 'Brand', name: shoe.brand },
     description: shoe.summaryId,
     offers: {
-      '@type': 'Offer',
+      '@type': 'AggregateOffer',
       priceCurrency: 'IDR',
-      price: shoe.priceIdr,
+      lowPrice: priceRange.min,
+      highPrice: priceRange.max,
       availability: 'https://schema.org/InStock',
       url: `https://saransepatu.com/sepatu/${shoe.slug}`,
     },
@@ -79,6 +84,7 @@ export default async function ShoeDetailPage({
 
   const specs = [
     { label: 'Asal Brand', value: shoe.brandOrigin === 'local' ? 'Brand Lokal Indonesia' : 'Brand Global' },
+    { label: 'Kelas Harga', value: `${priceTier.label} (${formatPriceRange(shoe)})` },
     { label: 'Medan', value: shoe.terrain.map((t) => TERRAIN_LABELS[t]).join(', ') },
     { label: 'Tujuan Lari', value: shoe.useCases.map((u) => USE_CASE_LABELS[u]).join(', ') },
     { label: 'Lebar Kaki', value: shoe.footWidth.map((w) => FOOT_WIDTH_LABELS[w]).join(', ') },
@@ -112,7 +118,7 @@ export default async function ShoeDetailPage({
         </div>
 
         <div className="flex flex-col justify-center lg:col-span-5">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-[#64748B]">
               {shoe.brand}
             </span>
@@ -125,6 +131,9 @@ export default async function ShoeDetailPage({
             >
               {shoe.brandOrigin === 'local' ? 'Brand Lokal ID' : 'Brand Global'}
             </span>
+            <span className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[10px] font-bold text-[#334155]">
+              {priceTier.label}
+            </span>
           </div>
 
           <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-[#111318] sm:text-4xl">
@@ -132,10 +141,13 @@ export default async function ShoeDetailPage({
           </h1>
 
           <div className="mt-3">
-            <span className="text-xs font-medium text-[#64748B]">Estimasi harga retail Indonesia</span>
+            <span className="text-xs font-medium text-[#64748B]">Kisaran harga pasaran Indonesia</span>
             <div className="font-mono-nums text-2xl font-bold text-[#111318]">
-              {formatIdr(shoe.priceIdr)}
+              {formatPriceRange(shoe)}
             </div>
+            <p className="mt-1.5 rounded-xl border border-[#E5E7EB] bg-[#F8F9FB] px-3 py-2 text-[11px] leading-relaxed text-[#64748B]">
+              {PRICE_DISCLAIMER_FULL}
+            </p>
           </div>
 
           <p className="mt-4 text-sm leading-relaxed text-[#334155]">{shoe.summaryId}</p>
@@ -232,7 +244,7 @@ export default async function ShoeDetailPage({
                     </span>
                   </div>
                   <div className="font-mono-nums text-xs font-semibold text-[#334155]">
-                    {formatIdr(alt.priceIdr)}
+                    {formatPriceRange(alt)}
                   </div>
                   <div className="mt-1 flex flex-wrap gap-1">
                     {deltas.slice(0, 2).map((d) => (
@@ -284,7 +296,7 @@ export default async function ShoeDetailPage({
                   {item.name}
                 </div>
                 <div className="mt-1 font-mono-nums text-xs font-semibold text-[#334155]">
-                  {formatIdrShort(item.priceIdr)} · {formatWeight(item.weightGrams)}
+                  {formatPriceRange(item)} · {formatWeight(item.weightGrams)}
                 </div>
               </div>
             </Link>

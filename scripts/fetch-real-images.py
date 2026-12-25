@@ -252,6 +252,159 @@ SHOE_SOURCES: dict[str, list[str]] = {
         "https://images.stockx.com/images/Mizuno-Neo-Vista-Onihayai-Pack.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&trim=color",
         "https://images.stockx.com/images/Mizuno-Neo-Vista-2-White-Iris-Bloom.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&trim=color",
     ],
+    # --- EXPANSION: LOCAL 910 Nineten (+8) ---
+    "910-nineten-haze-2-0": [
+        "https://cdn.shopify.com/s/files/1/0670/0371/1670/files/01_d1881238-d3be-4689-8526-653a67616eec.jpg?v=1794984166",
+    ],
+    "910-nineten-haze-veloce": [
+        "https://cdn.shopify.com/s/files/1/0670/0371/1670/files/41.png?v=1744259103",
+    ],
+    "910-nineten-haze-meridian": [
+        "https://cdn.shopify.com/s/files/1/0670/0371/1670/files/01_73d8c55c-ddf1-4c2b-89c6-0ce0d512dbf8.jpg?v=1797920041",
+    ],
+    "910-nineten-haze-tempo-2-0": [
+        "https://cdn.shopify.com/s/files/1/0670/0371/1670/files/01_c7504b4e-6dd7-4dd5-a48b-f8e3d505cd57.jpg?v=1793242611",
+    ],
+    "910-nineten-geist-ekiden-elite-x2": [
+        "https://cdn.shopify.com/s/files/1/0670/0371/1670/files/01_d8f4f60a-5048-4b9f-a26d-a3e5c2511ad7.png?v=1795162377",
+    ],
+    "910-nineten-aurorun-stride": [
+        "https://cdn.shopify.com/s/files/1/0670/0371/1670/files/01_0f90ac6a-9a76-493e-a166-8ac98fef25f1.jpg?v=1796096647",
+    ],
+    "910-nineten-yuza-mars-jezero": [
+        "https://cdn.shopify.com/s/files/1/0670/0371/1670/files/01_c80af7f9-27f2-47eb-ba27-d543e5a75d35.jpg?v=1796443856",
+    ],
+    "910-nineten-haze-strike-pro": [
+        "https://cdn.shopify.com/s/files/1/0670/0371/1670/files/1_47f6c233-a8e0-4a9b-9e24-618d209fc890.png?v=1794466335",
+    ],
+    # --- EXPANSION: LOCAL Mills (+6) ---
+    "mills-enerpro-r26": [
+        "https://cdn.shopify.com/s/files/1/0852/5457/0263/files/mills-sepatu-lari-running-shoes-enerpro-r26-flashyellowblack-9104603-flash_yellow_black.png?v=1796294147",
+    ],
+    "mills-enerstrike-zenith-m2": [
+        "https://cdn.shopify.com/s/files/1/0852/5457/0263/files/9106906_-_white__off_white__black.png?v=1796182022",
+    ],
+    "mills-dynaplate-rush-m2": [
+        "https://cdn.shopify.com/s/files/1/0852/5457/0263/files/mills-sepatu-lari-running-shoes-dynaplate-rush-m2-off-whiteacid-greenhot-pink-9104905-off_white_acid_green_hot_pink.png?v=1796289786",
+    ],
+    "mills-treximo-fury": [
+        "https://cdn.shopify.com/s/files/1/0852/5457/0263/files/retro_blue_glow_lime_electric_pink_97bb8164-9ca0-4ab1-9c36-b7cb4d32fead.png?v=1794544063",
+    ],
+    "mills-treximo-wave": [
+        "https://cdn.shopify.com/s/files/1/0852/5457/0263/files/9108506_-_white__black__acid_green.png?v=1794455352",
+    ],
+    "mills-specter-2-0": [
+        "https://cdn.shopify.com/s/files/1/0852/5457/0263/files/mills-sepatu-lari-running-shoes-specter-20-all-white-9101506-all_white.png?v=1795229678",
+    ],
+    # --- EXPANSION: LOCAL Ortuseight (+3) / Specs (+1) / Ardiles (+2) / Kanky (+1) ---
+    "ortuseight-hyperblast-2-1": [
+        "https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/catalog-image/97/MTA-182505921/brd-19594_ortuseight-sepatu-running-hyperblast-2-1-sage-green-sand_full01-b2998d7c.jpg",
+    ],
+    "ortuseight-hyperblast-encore": [
+        "https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/catalog-image/103/MTA-182253199/brd-19594_ortuseight-sepatu-running-hyperblast-encore-sacramento-camo_full01-865440b2.jpg",
+    ],
+    "ortuseight-hyperdrive-3-0": [
+        "https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/catalog-image/100/MTA-184082715/brd-19594_ortuseight-sepatu-running-hyperdrive-3-0-ortrange-blue_full01-e56a8551.webp",
+    ],
+    "specs-airglide": [
+        "https://www.specs.id/media/catalog/product/s/p/spe1040269_1.jpg",
+    ],
+    "ardiles-nfinity-sense-pro-2-0": [
+        "https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/catalog-image/98/MTA-180714048/ardiles_ardiles_nfinity_sense_pro_2-0_sepatu_lari_-_white_red_blue_full01_br5we8de.jpg",
+    ],
+    "ardiles-nfinity-helios": [
+        "https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/catalog-image/98/MTA-180601665/ardiles_ardiles_nfinity_helios_sepatu_lari_-_white_cherry_full01_mxcmlb16.jpg",
+    ],
+    "kanky-solace": [
+        "https://d2kchovjbwl1tk.cloudfront.net/vendor/11367/product/Solace___Beige_a_1754724401325.jpg",
+    ],
+    # --- EXPANSION: GLOBAL Puma (+4) / On (+3) / Salomon (+2) ---
+    "puma-velocity-nitro-3": [
+        "https://images.stockx.com/images/Puma-Velocity-Nitro-3-Gore-Tex-Black-Fizzy-Apple.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&trim=color",
+    ],
+    "puma-deviate-nitro-3": [
+        "https://images.stockx.com/images/Puma-Deviate-Nitro-3-Black-White.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&trim=color",
+    ],
+    "puma-fast-r-nitro-elite-3": [
+        "https://images.stockx.com/360/Puma-Fast-R-Nitro-Elite-3-Represent-247-Black-Alpine-Snow/Images/Puma-Fast-R-Nitro-Elite-3-Represent-247-Black-Alpine-Snow/Lv2/img01.jpg?w=640&h=420&q=88",
+    ],
+    "puma-foreverrun-nitro": [
+        "https://images.stockx.com/images/Puma-ForeverRUN-Nitro-Futrograde-Black.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&trim=color",
+    ],
+    "on-cloudmonster-2": [
+        "https://images.stockx.com/images/On-Running-Cloudmonster-2-White-Flame.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&trim=color",
+    ],
+    "on-cloudsurfer-2": [
+        "https://images.stockx.com/images/On-Running-Cloudsurfer-2-Ivory.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&trim=color",
+    ],
+    "on-cloudboom-strike": [
+        "https://images.stockx.com/images/On-Running-Cloudboom-Strike-White-Horizon.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&trim=color",
+    ],
+    "salomon-ultra-glide-3": [
+        "https://images.stockx.com/images/Salomon-Ultra-Glide-3-Black-White-Black.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&trim=color",
+    ],
+    "salomon-xt-6": [
+        "https://images.stockx.com/images/Salomon-XT-6-Gore-Tex-Black-Silver-Product.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&trim=color",
+    ],
+    # --- EXPANSION: GLOBAL Nike/Adidas/ASICS/Hoka/NB/Saucony/Brooks/Mizuno (+19) ---
+    "nike-pegasus-plus": [
+        "https://images.stockx.com/images/Nike-Pegasus-Plus-White-Red.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&trim=color",
+    ],
+    "nike-structure-25": [
+        "https://images.stockx.com/360/Nike-Air-Zoom-Structure-25-White-Black-Sail-Photo-Blue/Images/Nike-Air-Zoom-Structure-25-White-Black-Sail-Photo-Blue/Lv2/img01.jpg?w=640&h=420&q=88",
+        "https://images.stockx.com/images/Nike-Structure-25-White-Speed-Yellow-Speed-Red-Black.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&trim=color",
+    ],
+    "nike-winflo-11": [
+        "https://images.stockx.com/images/Nike-Winflo-11-Black-White.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&trim=color",
+    ],
+    "nike-zegama-2": [
+        "https://images.stockx.com/images/Nike-ZoomX-Zegama-Trail-2-Pure-Platinum-Football-Grey-Pink-Foam-White.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&trim=color",
+    ],
+    "adidas-adizero-adios-pro-3": [
+        "https://images.stockx.com/images/adidas-Adios-Pro-3-Cloud-White.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&trim=color",
+    ],
+    "adidas-adizero-takumi-sen-10": [
+        "https://images.stockx.com/360/adidas-Y-3-Takumi-Sen-10-Black-Off-White/Images/adidas-Y-3-Takumi-Sen-10-Black-Off-White/Lv2/img01.jpg?w=640&h=420&q=88",
+    ],
+    "adidas-supernova-prima-2": [
+        "https://images.stockx.com/images/adidas-Supernova-Prima-2-Core-Black-Cloud-White-Pure-Teal.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&trim=color",
+    ],
+    "asics-gel-cumulus-27": [
+        "https://images.stockx.com/images/ASICS-Gel-Cumulus-27-White-Lake-Grey.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&trim=color",
+    ],
+    "asics-gt-2000-13": [
+        "https://images.stockx.com/images/ASICS-GT-2000-13-ASICS-Track-Club-Seal-Grey.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&trim=color",
+    ],
+    "asics-metaspeed-edge-paris": [
+        "https://images.stockx.com/360/ASICS-Metaspeed-Edge-Paris-Sunrise-Red/Images/ASICS-Metaspeed-Edge-Paris-Sunrise-Red/Lv2/img01.jpg?w=640&h=420&q=88",
+    ],
+    "hoka-mach-x-2": [
+        "https://images.stockx.com/images/Hoka-One-One-Mach-X-2-Skyward-Blue-Electric-Cobalt.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&trim=color",
+    ],
+    "hoka-cielo-x1-2-0": [
+        "https://images.stockx.com/images/Hoka-One-One-Cielo-X1-20-Lava.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&trim=color",
+    ],
+    "hoka-rincon-4": [
+        "https://images.stockx.com/images/Hoka-One-One-Rincon-4-Black-White.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&trim=color",
+    ],
+    "new-balance-more-v5": [
+        "https://images.stockx.com/images/New-Balance-Fresh-Foam-X-More-v5-White-Sea-Salt-Light-Gold-Metallic-Womens-v2.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&trim=color",
+    ],
+    "new-balance-sc-trainer-v3": [
+        "https://images.stockx.com/images/New-Balance-FuelCell-SuperComp-Trainer-v3-Black-Bleached-Lime-Glo.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&trim=color",
+    ],
+    "saucony-endorphin-pro-4": [
+        "https://images.stockx.com/images/Saucony-Endorphin-Pro-4-White-Mutant.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&trim=color",
+    ],
+    "saucony-triumph-22": [
+        "https://images.stockx.com/images/Saucony-Triumph-22-White-Black.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&trim=color",
+    ],
+    "brooks-ghost-16": [
+        "https://images.stockx.com/images/Brooks-Ghost-16-White-Peacoat-Orange.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&trim=color",
+    ],
+    "mizuno-wave-rider-28": [
+        "https://images.stockx.com/images/Mizuno-Wave-Rider-28-White-Estate-Blue.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&trim=color",
+    ],
 }
 
 
@@ -463,7 +616,9 @@ def process_one(item: tuple[str, list[str]]) -> tuple[str, bool, str, str]:
     return slug, False, last_err, ""
 
 
-def build_contact_sheet(slugs: list[str]) -> None:
+def build_contact_sheet(slugs: list[str], out_path: Path = CONTACT_SHEET) -> None:
+    if not slugs:
+        return
     cols = 8
     rows = (len(slugs) + cols - 1) // cols
     cell_w, cell_h = 200, 140
@@ -493,18 +648,31 @@ def build_contact_sheet(slugs: list[str]) -> None:
         draw.text((x + 8, y + cell_h - 19), short[:28], fill=(17, 19, 24, 255), font=font)
 
     SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
-    sheet.convert("RGB").save(CONTACT_SHEET, "PNG")
-    print(f"Contact sheet saved to {CONTACT_SHEET}")
+    sheet.convert("RGB").save(out_path, "PNG")
+    print(f"Contact sheet saved to {out_path}")
 
 
 def main() -> int:
+    import sys
+
+    force = "--force" in sys.argv
+    only_missing = ("--only-missing" in sys.argv) or (not force)
+
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     shoes_json = ROOT / "src" / "data" / "categories" / "running" / "shoes.json"
     all_slugs = [s["slug"] for s in json.loads(shoes_json.read_text())]
 
+    target_slugs = [
+        slug for slug in all_slugs
+        if not only_missing or not (OUT_DIR / f"{slug}.webp").exists()
+    ]
+
+    if only_missing:
+        print(f"Skipping {len(all_slugs) - len(target_slugs)} existing cutouts; fetching {len(target_slugs)} missing...")
+
     ok_count = 0
     failed: list[tuple[str, str]] = []
-    tasks = [(slug, SHOE_SOURCES.get(slug, [])) for slug in all_slugs]
+    tasks = [(slug, SHOE_SOURCES.get(slug, [])) for slug in target_slugs]
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
         for slug, ok, info, url in ex.map(process_one, tasks):
@@ -515,8 +683,10 @@ def main() -> int:
                 failed.append((slug, info))
                 print(f"FAIL | {slug:32s} | {info}")
 
-    build_contact_sheet(all_slugs)
-    print(f"\nDONE: {ok_count}/{len(all_slugs)} transparent WebP cutouts saved.")
+    if target_slugs:
+        build_contact_sheet(target_slugs, SCRATCH_DIR / "new_shoes_contact_sheet.png")
+    build_contact_sheet(all_slugs, CONTACT_SHEET)
+    print(f"\nDONE: {ok_count}/{len(target_slugs)} newly fetched cutouts saved ({len(all_slugs)} total in dataset).")
     if failed:
         print("Failed:", [s for s, _ in failed])
     return 0

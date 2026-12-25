@@ -238,7 +238,7 @@ export const RUNNING_FINDER_STEPS: FinderStepConfig[] = [
       {
         value: 'global',
         label: 'Brand Global',
-        description: 'Nike, Adidas, ASICS, Hoka, NB, Saucony, dll.',
+        description: 'Nike, Adidas, ASICS, Hoka, NB, Puma, On, dll.',
         icon: 'origin-global',
       },
     ],

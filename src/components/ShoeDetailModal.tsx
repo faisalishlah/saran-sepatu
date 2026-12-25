@@ -21,11 +21,13 @@ import {
   CUSHIONING_LABELS,
   FOOT_WIDTH_LABELS,
   PLATE_LABELS,
+  PRICE_DISCLAIMER_SHORT,
   TERRAIN_LABELS,
   USE_CASE_LABELS,
-  formatIdr,
   formatMm,
+  formatPriceRange,
   formatWeight,
+  getPriceTier,
 } from '@/lib/format';
 
 interface ShoeDetailModalProps {
@@ -47,11 +49,16 @@ export function ShoeDetailModal({
 
   useEffect(() => {
     if (!shoe) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onEsc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onEsc);
-    return () => window.removeEventListener('keydown', onEsc);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onEsc);
+    };
   }, [shoe, onClose]);
 
   if (!shoe) return null;
@@ -59,8 +66,10 @@ export function ShoeDetailModal({
   const compared = isInCompare(shoe.slug);
   const shopeeUrl = getShopeeLink(shoe);
   const tiktokUrl = getTikTokShopLink(shoe);
+  const priceTier = getPriceTier(shoe.priceIdr);
 
   const specs = [
+    { label: 'Kelas Harga', value: `${priceTier.label} (${formatPriceRange(shoe)})` },
     { label: 'Medan', value: shoe.terrain.map((t) => TERRAIN_LABELS[t]).join(', ') },
     { label: 'Tujuan Lari', value: shoe.useCases.map((u) => USE_CASE_LABELS[u]).join(', ') },
     { label: 'Lebar Kaki', value: shoe.footWidth.map((w) => FOOT_WIDTH_LABELS[w]).join(', ') },
@@ -73,19 +82,19 @@ export function ShoeDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#111318]/40 p-3 sm:p-5 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#111318]/45 p-0 backdrop-blur-sm animate-backdrop-in sm:items-center sm:p-5"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={`Detail ${shoe.brand} ${shoe.name}`}
     >
       <div
-        className="relative max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-[#E5E7EB] bg-white shadow-[0_24px_72px_rgba(15,23,42,0.28)] animate-modal-in subtle-scroll"
+        className="relative max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-t-3xl border border-[#E5E7EB] bg-white shadow-[0_24px_72px_rgba(15,23,42,0.28)] animate-sheet-up sm:max-h-[90dvh] sm:rounded-3xl sm:animate-modal-in subtle-scroll"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top bar */}
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#E5E7EB] bg-white/95 px-5 py-3.5 backdrop-blur-md">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span
               className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${
                 shoe.brandOrigin === 'local'
@@ -94,6 +103,9 @@ export function ShoeDetailModal({
               }`}
             >
               {shoe.brandOrigin === 'local' ? 'Brand Lokal ID' : 'Brand Global'}
+            </span>
+            <span className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[11px] font-semibold text-[#334155]">
+              {priceTier.label}
             </span>
             {matchScore !== undefined && (
               <span className="rounded-full bg-[#FF4D1C] px-2.5 py-0.5 text-[11px] font-bold text-white font-mono-nums">
@@ -140,9 +152,9 @@ export function ShoeDetailModal({
               </h2>
             </div>
             <div className="sm:text-right">
-              <div className="text-[11px] font-medium text-[#64748B]">Estimasi harga retail</div>
+              <div className="text-[11px] font-medium text-[#64748B]">Kisaran harga pasaran</div>
               <div className="font-mono-nums text-xl font-bold text-[#111318]">
-                {formatIdr(shoe.priceIdr)}
+                {formatPriceRange(shoe)}
               </div>
             </div>
           </div>
@@ -194,8 +206,14 @@ export function ShoeDetailModal({
             </div>
           </div>
 
+          {/* Daily price volatility disclaimer */}
+          <div className="mt-4 rounded-xl border border-[#E5E7EB] bg-[#F8F9FB] px-3 py-2 text-[11px] leading-snug text-[#64748B]">
+            <strong className="font-semibold text-[#334155]">{PRICE_DISCLAIMER_SHORT}.</strong>{' '}
+            Harga promo &amp; ukuran berbeda tiap hari — klik tombol di bawah untuk cek harga live.
+          </div>
+
           {/* Primary Affiliate Buy CTAs */}
-          <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             <a
               href={shopeeUrl}
               target="_blank"
@@ -210,7 +228,7 @@ export function ShoeDetailModal({
               }
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#FF4D1C] px-4 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-92"
             >
-              Beli di Shopee
+              Cek Harga Live · Shopee
               <ExternalLink className="h-4 w-4" />
             </a>
             <a
@@ -227,7 +245,7 @@ export function ShoeDetailModal({
               }
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#111318] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#1E222B]"
             >
-              Beli di TikTok Shop
+              Cek Harga Live · TikTok Shop
               <ExternalLink className="h-4 w-4" />
             </a>
           </div>

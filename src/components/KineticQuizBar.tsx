@@ -33,6 +33,8 @@ import {
   Repeat2,
   Loader2,
   Shield,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import {
   BUDGET_MAX,
@@ -62,6 +64,8 @@ interface KineticQuizBarProps {
   overBudgetFallback: boolean;
   availability: Record<string, number>;
   recommendedValue: string | null;
+  mobileCollapsed: boolean;
+  onToggleMobileCollapse: () => void;
   onJumpToStep: (idx: number) => void;
   onSelectChoice: (stepId: FinderStepId, value: string) => void;
   onBudgetChange: (value: number | null) => void;
@@ -140,6 +144,8 @@ export function KineticQuizBar({
   overBudgetFallback,
   availability,
   recommendedValue,
+  mobileCollapsed,
+  onToggleMobileCollapse,
   onJumpToStep,
   onSelectChoice,
   onBudgetChange,
@@ -159,6 +165,8 @@ export function KineticQuizBar({
   const currentStep = isComplete ? null : RUNNING_FINDER_STEPS[stepIndex];
   const activeBudget = answers.budgetMax === undefined ? null : answers.budgetMax;
   const sliderValue = activeBudget ?? BUDGET_MAX;
+  const mobileStepTotal = stepIndex < CORE_STEPS_COUNT ? CORE_STEPS_COUNT : RUNNING_FINDER_STEPS.length;
+  const progressPct = isComplete ? 100 : Math.min(100, Math.round(((stepIndex + 1) / mobileStepTotal) * 100));
 
   const isStepAnswered = (stepId: FinderStepId) => {
     if (stepId === 'budgetMax') return answers.budgetMax !== undefined;
@@ -202,12 +210,133 @@ export function KineticQuizBar({
   return (
     <section
       aria-label="Kontrol pencari sepatu lari"
-      className="mx-auto w-full max-w-5xl px-3 pb-3 sm:px-6 sm:pb-4"
+      className="mx-auto w-full max-w-5xl px-3 pb-2.5 sm:px-6 sm:pb-4"
     >
-      <div className="rounded-2xl border border-black/10 bg-[#111318]/96 p-3.5 shadow-[0_18px_48px_rgba(15,23,42,0.22)] backdrop-blur-xl sm:rounded-3xl sm:p-4">
-        {/* Top Interactive Step Breadcrumb Strip */}
-        <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-white/[0.08] pb-2">
-          <div className="flex min-w-0 items-center gap-1 overflow-x-auto subtle-scroll">
+      {/* Mobile Collapsed Compact Pill Dock (~52px) */}
+      {mobileCollapsed && (
+        <div className="flex items-center justify-between gap-2 rounded-2xl border border-black/10 bg-[#111318]/96 px-3 py-2 shadow-[0_12px_32px_rgba(15,23,42,0.22)] backdrop-blur-xl sm:hidden">
+          <button
+            type="button"
+            onClick={onToggleMobileCollapse}
+            className="flex min-w-0 flex-1 items-center gap-2 text-left"
+          >
+            <span
+              className={`h-2 w-2 shrink-0 rounded-full ${
+                overBudgetFallback ? 'bg-amber-400' : 'bg-[#10B981]'
+              }`}
+            />
+            <span className="truncate text-xs font-bold text-[#F8FAFC]">
+              {hasAnyAnswer
+                ? `${totalMatched} cocok · #1 ${activeResult?.shoe.name ?? ''}`
+                : `${totalMatched} sepatu · Pilih budget & gaya lari`}
+            </span>
+          </button>
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            {hasAnyAnswer && topResults.length > 0 && (
+              <button
+                type="button"
+                onClick={handleDownloadShareCard}
+                disabled={generatingCard}
+                aria-label="Unduh Kartu Top 3"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/12 bg-[#181B22] text-[#FFD2C6] transition-colors hover:bg-white/10 disabled:opacity-60"
+              >
+                {generatingCard ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Download className="h-4 w-4" />
+                )}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onToggleMobileCollapse}
+              className="inline-flex h-9 items-center gap-1 rounded-xl bg-[#FF4D1C] px-3 text-xs font-bold text-white transition-colors hover:bg-[#E53E10]"
+            >
+              <span>Filter</span>
+              <ChevronUp className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div
+        className={`rounded-2xl border border-black/10 bg-[#111318]/96 p-3 shadow-[0_18px_48px_rgba(15,23,42,0.22)] backdrop-blur-xl sm:rounded-3xl sm:p-4 ${
+          mobileCollapsed ? 'hidden sm:block' : 'block'
+        }`}
+      >
+        {/* Mobile-Only Clean Step Header + Thin Progress Bar + Collapse Chevron */}
+        <div className="mb-2.5 sm:hidden">
+          <div className="flex items-center justify-between gap-2 pb-2">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <span className="font-mono-nums text-[11px] font-bold text-[#FF4D1C]">
+                {isComplete ? 'Selesai' : `0${stepIndex + 1}/0${mobileStepTotal}`}
+              </span>
+              {!isComplete && currentStep && (
+                <>
+                  <span className="text-[#475569]">·</span>
+                  <span className="truncate text-xs font-bold text-[#F8FAFC]">
+                    {SHORT_LABELS[currentStep.id]}
+                  </span>
+                </>
+              )}
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1.5">
+              {stepIndex >= 2 && !isComplete && (
+                <button
+                  type="button"
+                  onClick={onFinishEarly}
+                  className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#10B981]/20 px-2.5 text-[11px] font-bold text-[#34D399]"
+                >
+                  <span>Lihat Hasil</span>
+                  <ArrowRight className="h-3 w-3" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setShowInfo(false);
+                  onBack();
+                }}
+                disabled={stepIndex === 0}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-[#181B22] text-[#CBD5E1] disabled:cursor-not-allowed disabled:opacity-30"
+                aria-label="Langkah sebelumnya"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowInfo(false);
+                  onReset();
+                }}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-[#181B22] text-[#CBD5E1]"
+                aria-label="Ulangi dari awal"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={onToggleMobileCollapse}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 bg-white/10 text-[#F8FAFC]"
+                aria-label="Sembunyikan filter"
+              >
+                <ChevronDown className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+          <div className="h-1 w-full overflow-hidden rounded-full bg-white/10">
+            <div
+              className="h-full rounded-full bg-[#FF4D1C] transition-all duration-300"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
+        </div>
+
+        {/* Desktop Interactive Step Breadcrumb Strip */}
+        <div className="mb-2.5 hidden items-center justify-between gap-2 border-b border-white/[0.08] pb-2 sm:flex">
+          <div className="flex min-w-0 items-center gap-1 overflow-x-auto no-scrollbar">
             {RUNNING_FINDER_STEPS.map((step, idx) => {
               const active = idx === stepIndex;
               const answered = isStepAnswered(step.id);
@@ -287,7 +416,7 @@ export function KineticQuizBar({
 
         {/* One-Click Quick Presets Strip (shown on Step 01 when fresh) */}
         {stepIndex === 0 && !hasAnyAnswer && (
-          <div className="mb-2.5 flex items-center gap-1.5 overflow-x-auto pb-0.5 subtle-scroll">
+          <div className="mb-2.5 flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
             <span className="shrink-0 font-mono text-[9.5px] font-bold uppercase tracking-wider text-[#64748B]">
               Pintasan:
             </span>
@@ -296,7 +425,7 @@ export function KineticQuizBar({
                 key={preset.id}
                 type="button"
                 onClick={() => onApplyPreset(preset)}
-                className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/12 bg-white/[0.06] px-2.5 py-1 text-[10.5px] font-semibold text-[#E2E8F0] transition-colors hover:border-[#FF4D1C]/60 hover:bg-[#FF4D1C]/15 hover:text-white"
+                className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-white/12 bg-white/[0.06] px-3 text-[10.5px] font-semibold text-[#E2E8F0] transition-colors hover:border-[#FF4D1C]/60 hover:bg-[#FF4D1C]/15 hover:text-white sm:h-auto sm:px-2.5 sm:py-1"
               >
                 <span>{preset.label}</span>
                 {preset.badge && (
@@ -394,11 +523,11 @@ export function KineticQuizBar({
               </div>
 
               {/* Secondary Utility Row: Share Link, Top-3 Card PNG, Compare, Rotasi, Katalog */}
-              <div className="flex flex-wrap items-center gap-1.5 border-t border-white/[0.08] pt-2.5">
+              <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto border-t border-white/[0.08] pt-2.5 no-scrollbar sm:flex-wrap">
                 <button
                   type="button"
                   onClick={handleCopyShareLink}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-[#181B22] px-2.5 py-1.5 text-[11px] font-semibold text-[#F8FAFC] transition-colors hover:bg-white/10"
+                  className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-white/12 bg-[#181B22] px-2.5 text-[11px] font-semibold text-[#F8FAFC] transition-colors hover:bg-white/10 sm:h-auto sm:py-1.5"
                 >
                   {copiedLink ? <Check className="h-3 w-3 text-[#34D399]" /> : <Share2 className="h-3 w-3" />}
                   {copiedLink ? 'Link Disalin' : 'Salin Link'}
@@ -407,7 +536,7 @@ export function KineticQuizBar({
                   type="button"
                   onClick={handleDownloadShareCard}
                   disabled={generatingCard}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#FF4D1C]/40 bg-[#FF4D1C]/15 px-2.5 py-1.5 text-[11px] font-semibold text-[#FFD2C6] transition-colors hover:bg-[#FF4D1C]/25 disabled:opacity-60"
+                  className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-[#FF4D1C]/40 bg-[#FF4D1C]/15 px-2.5 text-[11px] font-semibold text-[#FFD2C6] transition-colors hover:bg-[#FF4D1C]/25 disabled:opacity-60 sm:h-auto sm:py-1.5"
                 >
                   {generatingCard ? <Loader2 className="h-3 w-3 animate-spin" /> : <Download className="h-3 w-3" />}
                   Kartu Top 3
@@ -415,21 +544,21 @@ export function KineticQuizBar({
                 <button
                   type="button"
                   onClick={handleCompareTop3}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-[#181B22] px-2.5 py-1.5 text-[11px] font-semibold text-[#CBD5E1] transition-colors hover:bg-white/10 hover:text-white"
+                  className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-white/12 bg-[#181B22] px-2.5 text-[11px] font-semibold text-[#CBD5E1] transition-colors hover:bg-white/10 hover:text-white sm:h-auto sm:py-1.5"
                 >
                   <Scale className="h-3 w-3" />
                   Adu Top 3
                 </button>
                 <Link
                   href={rotationHref}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-[#181B22] px-2.5 py-1.5 text-[11px] font-semibold text-[#CBD5E1] transition-colors hover:bg-white/10 hover:text-white"
+                  className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-white/12 bg-[#181B22] px-2.5 text-[11px] font-semibold text-[#CBD5E1] transition-colors hover:bg-white/10 hover:text-white sm:h-auto sm:py-1.5"
                 >
                   <Repeat2 className="h-3 w-3" />
                   Rotasi 2 Sepatu
                 </Link>
                 <Link
                   href={catalogHref}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-[#181B22] px-2.5 py-1.5 text-[11px] font-semibold text-[#CBD5E1] transition-colors hover:bg-white/10 hover:text-white"
+                  className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-white/12 bg-[#181B22] px-2.5 text-[11px] font-semibold text-[#CBD5E1] transition-colors hover:bg-white/10 hover:text-white sm:h-auto sm:py-1.5"
                 >
                   <Grid2X2 className="h-3 w-3" />
                   Katalog
@@ -459,7 +588,7 @@ export function KineticQuizBar({
               </div>
 
               <div className="flex flex-col gap-3 md:flex-row md:items-center">
-                <div className="flex-1">
+                <div className="min-w-0 flex-1">
                   <input
                     type="range"
                     min={BUDGET_MIN}
@@ -473,8 +602,8 @@ export function KineticQuizBar({
                     className="budget-slider-dark w-full"
                     aria-label="Batas kisaran budget maksimal dalam Rupiah"
                   />
-                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap gap-1.5">
+                  <div className="mt-2 min-w-0">
+                    <div className="flex flex-nowrap gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap">
                       {BUDGET_PRESETS.map((preset) => {
                         const selected = activeBudget === preset.value;
                         return (
@@ -482,7 +611,7 @@ export function KineticQuizBar({
                             key={preset.label}
                             type="button"
                             onClick={() => onBudgetChange(preset.value)}
-                            className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                            className={`h-8 shrink-0 rounded-full border px-3 text-[11px] font-semibold transition-colors sm:h-auto sm:px-2.5 sm:py-1 ${
                               selected
                                 ? 'border-[#FF4D1C] bg-[#FF4D1C] text-white'
                                 : 'border-white/10 bg-[#181B22] text-[#CBD5E1] hover:border-white/25 hover:text-white'
@@ -502,7 +631,7 @@ export function KineticQuizBar({
                 <button
                   type="button"
                   onClick={onNext}
-                  className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#FF4D1C] px-5 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#E53E10] sm:text-sm"
+                  className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#FF4D1C] px-5 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#E53E10] sm:min-h-0 sm:text-sm"
                 >
                   Lanjut
                   <ArrowRight className="h-4 w-4" />
@@ -526,10 +655,10 @@ export function KineticQuizBar({
                       <button
                         type="button"
                         onClick={() => setShowInfo((p) => !p)}
-                        className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-white/8 text-[#94A3B8] transition-colors hover:bg-white/15 hover:text-white"
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/8 text-[#94A3B8] transition-colors hover:bg-white/15 hover:text-white sm:h-5 sm:w-5"
                         aria-label="Penjelasan"
                       >
-                        <Info className="h-3 w-3" />
+                        <Info className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
                       </button>
                     )}
                   </div>
@@ -568,7 +697,7 @@ export function KineticQuizBar({
                           setShowInfo(false);
                           onSelectChoice(currentStep.id, option.value);
                         }}
-                        className={`group relative flex items-center gap-2 rounded-xl border px-2.5 py-2 text-left transition-all sm:gap-2.5 sm:px-3 sm:py-2.5 ${
+                        className={`group relative flex min-h-[44px] items-center gap-2 rounded-xl border px-2.5 py-2 text-left transition-all sm:gap-2.5 sm:px-3 sm:py-2.5 ${
                           disabled
                             ? 'cursor-not-allowed border-white/5 bg-white/[0.02] opacity-35'
                             : selected

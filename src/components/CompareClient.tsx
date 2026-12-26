@@ -349,102 +349,111 @@ export function CompareClient() {
           </div>
         </div>
       ) : (
-        <div className="mt-6 overflow-x-auto rounded-3xl border border-[#E5E7EB] bg-white shadow-[0_8px_28px_rgba(15,23,42,0.04)] subtle-scroll">
-          <table className="w-full min-w-[640px] border-collapse text-left">
-            <thead>
-              <tr className="border-b border-[#E5E7EB] bg-[#F8F9FB]">
-                <th className="w-44 p-4 align-bottom text-xs font-bold uppercase tracking-wider text-[#64748B]">
-                  Spesifikasi
-                </th>
-                {shoes.map((shoe) => (
-                  <th key={shoe.slug} className="min-w-[180px] p-4 align-top">
-                    <div className="relative rounded-2xl border border-[#E5E7EB] bg-white p-3">
-                      <button
-                        type="button"
-                        onClick={() => handleRemove(shoe.slug)}
-                        className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-[#F1F5F9] text-[#64748B] hover:bg-[#E2E8F0] hover:text-[#111318]"
-                        aria-label={`Hapus ${shoe.name}`}
-                      >
-                        <X className="h-3.5 w-3.5" />
-                      </button>
-                      <Link href={`/sepatu/${shoe.slug}`} className="block">
-                        <ShoeVisual shoe={shoe} showShadow={false} className="h-24 w-full" />
-                        <div className="mt-2 text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
-                          {shoe.brand}
-                        </div>
-                        <div className="font-display text-sm font-bold text-[#111318] hover:text-[#FF4D1C]">
-                          {shoe.name}
-                        </div>
-                      </Link>
-                      <div className="mt-2.5 grid grid-cols-3 gap-1">
-                        <a
-                          href={getShopeeLink(shoe)}
-                          target="_blank"
-                          rel="noopener noreferrer sponsored"
-                          onClick={() =>
-                            trackEvent('affiliate_click', {
-                              marketplace: 'shopee',
-                              slug: shoe.slug,
-                              source: 'compare_page',
-                            })
-                          }
-                          className="inline-flex items-center justify-center gap-0.5 rounded-lg bg-[#FF4D1C] px-1.5 py-1.5 text-[9.5px] font-semibold text-white"
-                        >
-                          Shopee
-                          <ExternalLink className="h-2.5 w-2.5" />
-                        </a>
-                        <a
-                          href={getTokopediaLink(shoe)}
-                          target="_blank"
-                          rel="noopener noreferrer sponsored"
-                          onClick={() =>
-                            trackEvent('affiliate_click', {
-                              marketplace: 'tokopedia',
-                              slug: shoe.slug,
-                              source: 'compare_page',
-                            })
-                          }
-                          className="inline-flex items-center justify-center gap-0.5 rounded-lg bg-[#059669] px-1.5 py-1.5 text-[9.5px] font-semibold text-white"
-                        >
-                          Tokped
-                          <ExternalLink className="h-2.5 w-2.5" />
-                        </a>
-                        <a
-                          href={getTikTokShopLink(shoe)}
-                          target="_blank"
-                          rel="noopener noreferrer sponsored"
-                          onClick={() =>
-                            trackEvent('affiliate_click', {
-                              marketplace: 'tiktok',
-                              slug: shoe.slug,
-                              source: 'compare_page',
-                            })
-                          }
-                          className="inline-flex items-center justify-center gap-0.5 rounded-lg bg-[#111318] px-1.5 py-1.5 text-[9.5px] font-semibold text-white"
-                        >
-                          TikTok
-                          <ExternalLink className="h-2.5 w-2.5" />
-                        </a>
-                      </div>
-                    </div>
+        <>
+          {shoes.length >= 2 && (
+            <div className="mt-4 flex items-center justify-between text-[11px] font-medium text-[#64748B] sm:hidden">
+              <span>Geser tabel ke samping untuk bandingkan →</span>
+              <span>{shoes.length} sepatu</span>
+            </div>
+          )}
+          <div className="mt-2 overflow-x-auto rounded-3xl border border-[#E5E7EB] bg-white shadow-[0_8px_28px_rgba(15,23,42,0.04)] subtle-scroll sm:mt-6">
+            <table className="w-full min-w-[480px] border-collapse text-left sm:min-w-[640px]">
+              <thead>
+                <tr className="border-b border-[#E5E7EB] bg-[#F8F9FB]">
+                  <th className="sticky left-0 z-20 w-28 bg-[#F8F9FB] p-3 align-bottom text-[10.5px] font-bold uppercase tracking-wider text-[#64748B] shadow-[4px_0_10px_rgba(15,23,42,0.06)] sm:static sm:w-44 sm:p-4 sm:text-xs sm:shadow-none">
+                    Spesifikasi
                   </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#F1F5F9]">
-              {visibleRows.map((row) => {
-                const numericValues = row.getNumeric ? shoes.map(row.getNumeric) : [];
-                const bestVal =
-                  row.getNumeric && shoes.length > 1
-                    ? row.lowerIsBetter
-                      ? Math.min(...numericValues)
-                      : Math.max(...numericValues)
-                    : null;
+                  {shoes.map((shoe) => (
+                    <th key={shoe.slug} className="min-w-[165px] p-3 align-top sm:min-w-[180px] sm:p-4">
+                      <div className="relative rounded-2xl border border-[#E5E7EB] bg-white p-2.5 sm:p-3">
+                        <button
+                          type="button"
+                          onClick={() => handleRemove(shoe.slug)}
+                          className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-[#F1F5F9] text-[#64748B] hover:bg-[#E2E8F0] hover:text-[#111318] sm:h-6 sm:w-6"
+                          aria-label={`Hapus ${shoe.name}`}
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                        <Link href={`/sepatu/${shoe.slug}`} className="block">
+                          <ShoeVisual shoe={shoe} showShadow={false} className="h-20 w-full sm:h-24" />
+                          <div className="mt-2 text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
+                            {shoe.brand}
+                          </div>
+                          <div className="font-display text-xs font-bold text-[#111318] hover:text-[#FF4D1C] sm:text-sm">
+                            {shoe.name}
+                          </div>
+                        </Link>
+                        <div className="mt-2.5 grid grid-cols-3 gap-1">
+                          <a
+                            href={getShopeeLink(shoe)}
+                            target="_blank"
+                            rel="noopener noreferrer sponsored"
+                            onClick={() =>
+                              trackEvent('affiliate_click', {
+                                marketplace: 'shopee',
+                                slug: shoe.slug,
+                                source: 'compare_page',
+                              })
+                            }
+                            className="inline-flex items-center justify-center gap-0.5 rounded-lg bg-[#FF4D1C] px-1.5 py-1.5 text-[9.5px] font-semibold text-white"
+                          >
+                            Shopee
+                            <ExternalLink className="h-2.5 w-2.5" />
+                          </a>
+                          <a
+                            href={getTokopediaLink(shoe)}
+                            target="_blank"
+                            rel="noopener noreferrer sponsored"
+                            onClick={() =>
+                              trackEvent('affiliate_click', {
+                                marketplace: 'tokopedia',
+                                slug: shoe.slug,
+                                source: 'compare_page',
+                              })
+                            }
+                            className="inline-flex items-center justify-center gap-0.5 rounded-lg bg-[#059669] px-1.5 py-1.5 text-[9.5px] font-semibold text-white"
+                          >
+                            Tokped
+                            <ExternalLink className="h-2.5 w-2.5" />
+                          </a>
+                          <a
+                            href={getTikTokShopLink(shoe)}
+                            target="_blank"
+                            rel="noopener noreferrer sponsored"
+                            onClick={() =>
+                              trackEvent('affiliate_click', {
+                                marketplace: 'tiktok',
+                                slug: shoe.slug,
+                                source: 'compare_page',
+                              })
+                            }
+                            className="inline-flex items-center justify-center gap-0.5 rounded-lg bg-[#111318] px-1.5 py-1.5 text-[9.5px] font-semibold text-white"
+                          >
+                            TikTok
+                            <ExternalLink className="h-2.5 w-2.5" />
+                          </a>
+                        </div>
+                      </div>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F1F5F9]">
+                {visibleRows.map((row) => {
+                  const numericValues = row.getNumeric ? shoes.map(row.getNumeric) : [];
+                  const bestVal =
+                    row.getNumeric && shoes.length > 1
+                      ? row.lowerIsBetter
+                        ? Math.min(...numericValues)
+                        : Math.max(...numericValues)
+                      : null;
 
-                return (
-                  <tr key={row.key} className="hover:bg-[#F1F5F9]/75">
-                    <td className="p-4 text-xs font-semibold text-[#64748B]">{row.label}</td>
-                    {shoes.map((shoe) => {
+                  return (
+                    <tr key={row.key} className="group hover:bg-[#F1F5F9]/75">
+                      <td className="sticky left-0 z-10 bg-white p-3 text-[11px] font-semibold text-[#64748B] shadow-[4px_0_10px_rgba(15,23,42,0.05)] group-hover:bg-[#F1F5F9] sm:static sm:p-4 sm:text-xs sm:shadow-none">
+                        {row.label}
+                      </td>
+                      {shoes.map((shoe) => {
                       const val = row.getValue(shoe);
                       const isBest =
                         bestVal !== null &&
@@ -454,7 +463,7 @@ export function CompareClient() {
                       return (
                         <td
                           key={shoe.slug}
-                          className={`p-4 text-xs ${
+                          className={`p-3 text-xs sm:p-4 ${
                             row.getNumeric ? 'font-mono-nums' : ''
                           } ${isBest ? 'font-bold text-[#111318]' : 'font-medium text-[#334155]'}`}
                         >
@@ -475,6 +484,7 @@ export function CompareClient() {
             </tbody>
           </table>
         </div>
+        </>
       )}
     </main>
   );

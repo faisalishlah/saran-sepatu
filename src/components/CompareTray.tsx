@@ -21,7 +21,7 @@ export function CompareTray() {
 
   return (
     <div
-      className="fixed bottom-4 left-1/2 z-40 w-[calc(100%-1.5rem)] max-w-4xl -translate-x-1/2 animate-modal-in"
+      className="fixed bottom-[calc(4.25rem+env(safe-area-inset-bottom))] left-1/2 z-40 w-[calc(100%-1.5rem)] max-w-4xl -translate-x-1/2 animate-modal-in md:bottom-4"
       role="region"
       aria-label="Daftar perbandingan sepatu"
     >

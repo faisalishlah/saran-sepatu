@@ -52,6 +52,7 @@ interface SpatialValueMapProps {
   mapMode: MapMode;
   onChangeMapMode: (mode: MapMode) => void;
   onSelectShoe: (shoe: RunningShoe, match?: MatchResult) => void;
+  onListScrollCollapse?: () => void;
 }
 
 const LIST_PAGE_SIZE = 24;
@@ -74,6 +75,7 @@ export function SpatialValueMap({
   mapMode,
   onChangeMapMode,
   onSelectShoe,
+  onListScrollCollapse,
 }: SpatialValueMapProps) {
   const { isInCompare, toggleCompare } = useCompare();
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -81,6 +83,7 @@ export function SpatialValueMap({
   const [listVisibleCount, setListVisibleCount] = useState(LIST_PAGE_SIZE);
   const [copiedLink, setCopiedLink] = useState(false);
   const [generatingCard, setGeneratingCard] = useState(false);
+  const lastScrollTopRef = useRef(0);
 
   // Mobile-first default: start on Peringkat list view for < 640px viewports
   useEffect(() => {
@@ -231,39 +234,64 @@ export function SpatialValueMap({
   return (
     <div className="relative flex h-full w-full flex-col overflow-hidden bg-[#F8F9FB]">
       {/* Compact Top Map Toolbar with 5 Interactive Modes + Desktop/Mobile Peta|Peringkat */}
-      <div className="relative z-30 flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB]/80 bg-[#F8F9FB]/95 px-3 py-2 backdrop-blur-sm sm:px-6">
-        <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto subtle-scroll">
-          {/* 5-Mode Selector */}
-          <div
-            className="inline-flex shrink-0 items-center rounded-xl border border-[#E5E7EB] bg-white p-0.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"
-            role="tablist"
-            aria-label="Mode visualisasi peta"
-          >
-            {MAP_MODES.map((m) => {
-              const active = m.id === mapMode && viewMode === 'map';
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => {
-                    onChangeMapMode(m.id);
-                    switchViewMode('map');
-                  }}
-                  title={m.description}
-                  className={`whitespace-nowrap rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
-                    active
-                      ? 'bg-[#111318] text-white'
-                      : 'text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#111318]'
+      <div className="relative z-30 flex items-center justify-between gap-2 border-b border-[#E5E7EB]/80 bg-[#F8F9FB]/95 px-3 py-2 backdrop-blur-sm sm:flex-wrap sm:px-6">
+        <div className="relative min-w-0 flex-1">
+          <div className="flex items-center gap-2 overflow-x-auto pr-4 no-scrollbar sm:pr-0">
+            {/* Mobile match count badge when in Peringkat list view */}
+            {viewMode === 'list' && (
+              <span
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono-nums text-[11px] font-bold sm:hidden ${
+                  overBudgetFallback
+                    ? 'border-amber-300 bg-amber-50 text-amber-800'
+                    : 'border-[#10B981]/30 bg-[#ECFDF5] text-[#047857]'
+                }`}
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    overBudgetFallback ? 'bg-amber-500' : 'bg-[#10B981]'
                   }`}
-                >
-                  <span className="hidden lg:inline">{m.label}</span>
-                  <span className="lg:hidden">{m.shortLabel}</span>
-                </button>
-              );
-            })}
+                />
+                {overBudgetFallback ? 'Opsi terdekat' : `${totalMatched} Cocok`}
+              </span>
+            )}
+
+            {/* 5-Mode Selector (hidden on mobile while in Peringkat list view) */}
+            <div
+              className={`${
+                viewMode === 'list' ? 'hidden sm:inline-flex' : 'inline-flex'
+              } shrink-0 items-center rounded-xl border border-[#E5E7EB] bg-white p-0.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]`}
+              role="tablist"
+              aria-label="Mode visualisasi peta"
+            >
+              {MAP_MODES.map((m) => {
+                const active = m.id === mapMode && viewMode === 'map';
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => {
+                      onChangeMapMode(m.id);
+                      switchViewMode('map');
+                    }}
+                    title={m.description}
+                    className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-colors sm:py-1 ${
+                      active
+                        ? 'bg-[#111318] text-white'
+                        : 'text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#111318]'
+                    }`}
+                  >
+                    <span className="hidden lg:inline">{m.label}</span>
+                    <span className="lg:hidden">{m.shortLabel}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
+          {viewMode === 'map' && (
+            <div className="pointer-events-none absolute inset-y-0 right-0 w-7 bg-gradient-to-l from-[#F8F9FB] via-[#F8F9FB]/85 to-transparent sm:hidden" />
+          )}
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
@@ -272,7 +300,7 @@ export function SpatialValueMap({
             <button
               type="button"
               onClick={() => switchViewMode('map')}
-              className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold transition-colors ${
+              className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-colors sm:px-2 sm:py-1 ${
                 viewMode === 'map'
                   ? 'bg-[#FF4D1C] text-white'
                   : 'text-[#64748B] hover:text-[#111318]'
@@ -285,7 +313,7 @@ export function SpatialValueMap({
             <button
               type="button"
               onClick={() => switchViewMode('list')}
-              className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold transition-colors ${
+              className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-colors sm:px-2 sm:py-1 ${
                 viewMode === 'list'
                   ? 'bg-[#FF4D1C] text-white'
                   : 'text-[#64748B] hover:text-[#111318]'
@@ -324,14 +352,25 @@ export function SpatialValueMap({
 
       {/* RANKED VIEW (Peringkat — Mobile Default & Desktop Option!) */}
       {viewMode === 'list' ? (
-        <div className="flex-1 overflow-y-auto px-3 py-4 sm:px-6 subtle-scroll animate-step-in">
+        <div
+          onScroll={(e) => {
+            const top = e.currentTarget.scrollTop;
+            if (top > 48 && top > lastScrollTopRef.current) {
+              onListScrollCollapse?.();
+            }
+            lastScrollTopRef.current = top;
+          }}
+          className="flex-1 overflow-y-auto px-3 pb-6 pt-3 sm:px-6 sm:py-4 subtle-scroll animate-step-in"
+        >
           <div className="mx-auto max-w-6xl">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="font-display text-base font-extrabold text-[#111318]">
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 sm:mb-3">
+              <div className="min-w-0">
+                <h2 className="font-display text-sm font-extrabold text-[#111318] sm:text-base">
                   Peringkat {results.length} Sepatu Lari Cocok
                 </h2>
-                <p className="text-[11px] text-[#64748B]">{PRICE_DISCLAIMER_SHORT}</p>
+                <p className="text-[10.5px] text-[#64748B] sm:text-[11px]">
+                  {PRICE_DISCLAIMER_SHORT}
+                </p>
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
                 {results.length > 0 && (
@@ -339,7 +378,7 @@ export function SpatialValueMap({
                     <button
                       type="button"
                       onClick={handleCopyShareLink}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#111318] hover:bg-[#F1F5F9]"
+                      className="inline-flex h-9 items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2.5 text-[11px] font-semibold text-[#111318] hover:bg-[#F1F5F9] sm:h-auto sm:py-1.5"
                     >
                       {copiedLink ? <Check className="h-3 w-3 text-[#047857]" /> : <Share2 className="h-3 w-3" />}
                       {copiedLink ? 'Tersalin' : 'Salin Link'}
@@ -348,7 +387,7 @@ export function SpatialValueMap({
                       type="button"
                       onClick={handleDownloadShareCard}
                       disabled={generatingCard}
-                      className="inline-flex items-center gap-1 rounded-lg bg-[#111318] px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-[#FF4D1C] disabled:opacity-60"
+                      className="inline-flex h-9 items-center gap-1 rounded-lg bg-[#111318] px-2.5 text-[11px] font-semibold text-white hover:bg-[#FF4D1C] disabled:opacity-60 sm:h-auto sm:py-1.5"
                     >
                       {generatingCard ? <Loader2 className="h-3 w-3 animate-spin" /> : <Download className="h-3 w-3" />}
                       Kartu Top 3
@@ -358,14 +397,14 @@ export function SpatialValueMap({
                 <button
                   type="button"
                   onClick={() => switchViewMode('map')}
-                  className="ml-1 text-xs font-semibold text-[#FF4D1C] hover:underline"
+                  className="ml-1 hidden text-xs font-semibold text-[#FF4D1C] hover:underline sm:inline"
                 >
                   Lihat Peta →
                 </button>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
               {visibleListResults.map((item, idx) => {
                 const compared = isInCompare(item.shoe.slug);
                 const tier = getPriceTier(item.shoe.priceIdr);
@@ -377,166 +416,173 @@ export function SpatialValueMap({
                       idx === 0 ? 'border-[#FF4D1C]/50 ring-1 ring-[#FF4D1C]/20' : 'border-[#E5E7EB]'
                     }`}
                   >
-                    <button
-                      type="button"
-                      onClick={() => onSelectShoe(item.shoe, item)}
-                      className="relative flex h-32 items-center justify-center bg-[#F8F9FB] p-3 focus:outline-none"
-                    >
-                      <span
-                        className={`absolute left-2.5 top-2.5 rounded-full px-2 py-0.5 font-mono-nums text-[10px] font-bold ${
-                          idx === 0
-                            ? 'bg-[#FF4D1C] text-white'
-                            : 'border border-[#E5E7EB] bg-white text-[#111318]'
-                        }`}
+                    <div className="flex flex-row sm:flex-col">
+                      <button
+                        type="button"
+                        onClick={() => onSelectShoe(item.shoe, item)}
+                        className="relative flex h-24 w-[104px] shrink-0 items-center justify-center bg-[#F8F9FB] p-2 focus:outline-none sm:h-32 sm:w-full sm:p-3"
                       >
-                        #{idx + 1}
-                        {hasAnyAnswer ? ` · ${item.score}%` : ''}
-                      </span>
-                      <span
-                        className={`absolute right-2.5 top-2.5 rounded-full px-2 py-0.5 font-mono text-[9px] font-bold uppercase ${
-                          item.shoe.brandOrigin === 'local'
-                            ? 'border border-[#10B981]/30 bg-[#ECFDF5] text-[#047857]'
-                            : 'bg-white text-[#64748B]'
-                        }`}
-                      >
-                        {item.shoe.brandOrigin === 'local' ? 'Lokal ID' : 'Global'}
-                      </span>
-                      <ShoeVisual shoe={item.shoe} showShadow={false} className="h-24 w-full" />
-                    </button>
-
-                    <div className="flex flex-1 flex-col p-3.5">
-                      <div className="min-w-0">
-                        <div className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
-                          {item.shoe.brand}
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => onSelectShoe(item.shoe, item)}
-                          className="truncate text-left text-sm font-extrabold text-[#111318] hover:text-[#FF4D1C]"
-                        >
-                          {item.shoe.name}
-                        </button>
-                      </div>
-
-                      <div className="mt-0.5 flex flex-wrap items-baseline justify-between gap-1">
-                        <span className="font-mono-nums text-xs font-bold text-[#111318]">
-                          {formatPriceRange(item.shoe)}
-                        </span>
-                        <span className="text-[10px] text-[#64748B]">{tier.label}</span>
-                      </div>
-
-                      {/* Smart Badges (Promo, Heavy Runner, Local Alt, etc.) */}
-                      {hasAnyAnswer && item.badges.length > 0 && (
-                        <div className="mt-2 flex flex-wrap gap-1">
-                          {item.badges.slice(0, 3).map((b) => (
-                            <span
-                              key={b}
-                              className={`rounded-full border px-1.5 py-0.5 text-[9.5px] font-bold ${getBadgeStyle(b)}`}
-                            >
-                              {b}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-
-                      {/* Direct Match Reasons on Card */}
-                      {showReasons && (
-                        <ul className="mt-2 space-y-1 rounded-xl bg-[#F8F9FB] px-2.5 py-2 text-[10.5px] text-[#334155]">
-                          {item.reasons.slice(0, 2).map((reason) => (
-                            <li key={reason} className="flex items-start gap-1.5">
-                              <CheckCircle2 className="mt-0.5 h-3 w-3 shrink-0 text-[#10B981]" />
-                              <span className="leading-snug">{reason}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-
-                      <div className="mt-2 flex flex-wrap gap-1 text-[10px] font-medium text-[#334155]">
-                        <span className="rounded bg-[#F1F5F9] px-1.5 py-0.5 font-mono-nums">
-                          {formatWeight(item.shoe.weightGrams)}
-                        </span>
-                        <span className="rounded bg-[#F1F5F9] px-1.5 py-0.5 font-mono-nums">
-                          Drop {formatMm(item.shoe.dropMm)}
-                        </span>
-                        <span className="rounded bg-[#F1F5F9] px-1.5 py-0.5">
-                          {CUSHIONING_LABELS[item.shoe.cushioning].split(' ')[0]}
-                        </span>
-                        <span className="rounded bg-[#F1F5F9] px-1.5 py-0.5">
-                          {item.shoe.plate === 'none'
-                            ? 'Non-Plat'
-                            : PLATE_LABELS[item.shoe.plate].replace('Plat ', '')}
-                        </span>
-                      </div>
-
-                      <div className="mt-auto flex items-center gap-1 pt-3">
-                        <a
-                          href={getShopeeLink(item.shoe)}
-                          target="_blank"
-                          rel="noopener noreferrer sponsored"
-                          onClick={() =>
-                            trackEvent('affiliate_click', {
-                              marketplace: 'shopee',
-                              slug: item.shoe.slug,
-                              source: 'map_list_view',
-                            })
-                          }
-                          className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-[#FF4D1C] px-2 py-1.5 text-[10.5px] font-semibold text-white hover:bg-[#E53E10]"
-                        >
-                          Shopee
-                          <ExternalLink className="h-2.5 w-2.5" />
-                        </a>
-                        <a
-                          href={getTokopediaLink(item.shoe)}
-                          target="_blank"
-                          rel="noopener noreferrer sponsored"
-                          onClick={() =>
-                            trackEvent('affiliate_click', {
-                              marketplace: 'tokopedia',
-                              slug: item.shoe.slug,
-                              source: 'map_list_view',
-                            })
-                          }
-                          className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-[#059669] px-2 py-1.5 text-[10.5px] font-semibold text-white hover:bg-[#047857]"
-                        >
-                          Tokped
-                          <ExternalLink className="h-2.5 w-2.5" />
-                        </a>
-                        <a
-                          href={getTikTokShopLink(item.shoe)}
-                          target="_blank"
-                          rel="noopener noreferrer sponsored"
-                          onClick={() =>
-                            trackEvent('affiliate_click', {
-                              marketplace: 'tiktok',
-                              slug: item.shoe.slug,
-                              source: 'map_list_view',
-                            })
-                          }
-                          className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-[#111318] px-2 py-1.5 text-[10.5px] font-semibold text-white hover:bg-[#1E222B]"
-                        >
-                          TikTok
-                          <ExternalLink className="h-2.5 w-2.5" />
-                        </a>
-                        <button
-                          type="button"
-                          onClick={() => toggleCompare(item.shoe.slug)}
-                          className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border transition-colors ${
-                            compared
-                              ? 'border-[#10B981]/40 bg-[#ECFDF5] text-[#047857]'
-                              : 'border-[#E5E7EB] bg-white text-[#64748B] hover:text-[#111318]'
+                        <span
+                          className={`absolute left-1.5 top-1.5 rounded-full px-1.5 py-0.5 font-mono-nums text-[9px] font-bold sm:left-2.5 sm:top-2.5 sm:px-2 sm:text-[10px] ${
+                            idx === 0
+                              ? 'bg-[#FF4D1C] text-white'
+                              : 'border border-[#E5E7EB] bg-white text-[#111318]'
                           }`}
-                          aria-label={`Bandingkan ${item.shoe.name}`}
                         >
-                          {compared ? <Check className="h-3 w-3" /> : <Scale className="h-3 w-3" />}
-                        </button>
-                        <Link
-                          href={`/mirip?shoe=${item.shoe.slug}`}
-                          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#64748B] hover:text-[#FF4D1C]"
-                          aria-label={`Cari mirip ${item.shoe.name}`}
+                          #{idx + 1}
+                          {hasAnyAnswer ? ` · ${item.score}%` : ''}
+                        </span>
+                        <span
+                          className={`absolute bottom-1.5 left-1.5 rounded-full px-1.5 py-0.5 font-mono text-[8px] font-bold uppercase sm:bottom-auto sm:left-auto sm:right-2.5 sm:top-2.5 sm:px-2 sm:text-[9px] ${
+                            item.shoe.brandOrigin === 'local'
+                              ? 'border border-[#10B981]/30 bg-[#ECFDF5] text-[#047857]'
+                              : 'bg-white text-[#64748B]'
+                          }`}
                         >
-                          <Shuffle className="h-3 w-3" />
-                        </Link>
+                          {item.shoe.brandOrigin === 'local' ? 'Lokal ID' : 'Global'}
+                        </span>
+                        <ShoeVisual shoe={item.shoe} showShadow={false} className="h-16 w-full sm:h-24" />
+                      </button>
+
+                      <div className="flex min-w-0 flex-1 flex-col justify-center p-2.5 sm:justify-start sm:p-3.5 sm:pb-0">
+                        <div className="min-w-0">
+                          <div className="text-[9.5px] font-bold uppercase tracking-wider text-[#64748B] sm:text-[10px]">
+                            {item.shoe.brand}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => onSelectShoe(item.shoe, item)}
+                            className="block max-w-full truncate text-left text-[13px] font-extrabold text-[#111318] hover:text-[#FF4D1C] sm:text-sm"
+                          >
+                            {item.shoe.name}
+                          </button>
+                        </div>
+
+                        <div className="mt-0.5 flex flex-wrap items-baseline justify-between gap-1">
+                          <span className="font-mono-nums text-[11.5px] font-bold text-[#111318] sm:text-xs">
+                            {formatPriceRange(item.shoe)}
+                          </span>
+                          <span className="hidden text-[10px] text-[#64748B] sm:inline">{tier.label}</span>
+                        </div>
+
+                        {/* Smart Badges (Promo, Heavy Runner, Local Alt, etc.) */}
+                        {hasAnyAnswer && item.badges.length > 0 && (
+                          <div className="mt-1 flex flex-wrap gap-1 sm:mt-2">
+                            {item.badges.slice(0, 3).map((b, badgeIdx) => (
+                              <span
+                                key={b}
+                                className={`rounded-full border px-1.5 py-0.5 text-[9px] font-bold sm:text-[9.5px] ${
+                                  badgeIdx >= 2 ? 'hidden sm:inline-flex' : 'inline-flex'
+                                } ${getBadgeStyle(b)}`}
+                              >
+                                {b}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+
+                        {/* Direct Match Reasons on Card (1 line on mobile, 2 on sm+) */}
+                        {showReasons && (
+                          <ul className="mt-1 space-y-0.5 rounded-lg bg-[#F8F9FB] px-2 py-1 text-[10px] text-[#334155] sm:mt-2 sm:space-y-1 sm:rounded-xl sm:px-2.5 sm:py-2 sm:text-[10.5px]">
+                            {item.reasons.slice(0, 2).map((reason, rIdx) => (
+                              <li
+                                key={reason}
+                                className={`${rIdx > 0 ? 'hidden sm:flex' : 'flex'} items-start gap-1`}
+                              >
+                                <CheckCircle2 className="mt-0.5 h-2.5 w-2.5 shrink-0 text-[#10B981] sm:h-3 sm:w-3" />
+                                <span className="line-clamp-1 leading-snug sm:line-clamp-2">{reason}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+
+                        <div className="mt-1.5 flex flex-wrap gap-1 text-[9.5px] font-medium text-[#334155] sm:mt-2 sm:text-[10px]">
+                          <span className="rounded bg-[#F1F5F9] px-1.5 py-0.5 font-mono-nums">
+                            {formatWeight(item.shoe.weightGrams)}
+                          </span>
+                          <span className="rounded bg-[#F1F5F9] px-1.5 py-0.5 font-mono-nums">
+                            Drop {formatMm(item.shoe.dropMm)}
+                          </span>
+                          <span className="rounded bg-[#F1F5F9] px-1.5 py-0.5">
+                            {CUSHIONING_LABELS[item.shoe.cushioning].split(' ')[0]}
+                          </span>
+                          <span className="hidden rounded bg-[#F1F5F9] px-1.5 py-0.5 sm:inline">
+                            {item.shoe.plate === 'none'
+                              ? 'Non-Plat'
+                              : PLATE_LABELS[item.shoe.plate].replace('Plat ', '')}
+                          </span>
+                        </div>
                       </div>
+                    </div>
+
+                    <div className="mt-auto flex items-center gap-1.5 border-t border-[#F1F5F9] px-2.5 py-1.5 sm:border-t-0 sm:px-3.5 sm:pb-3.5 sm:pt-3">
+                      <a
+                        href={getShopeeLink(item.shoe)}
+                        target="_blank"
+                        rel="noopener noreferrer sponsored"
+                        onClick={() =>
+                          trackEvent('affiliate_click', {
+                            marketplace: 'shopee',
+                            slug: item.shoe.slug,
+                            source: 'map_list_view',
+                          })
+                        }
+                        className="inline-flex h-9 flex-1 items-center justify-center gap-1 rounded-lg bg-[#FF4D1C] px-2 text-[10.5px] font-semibold text-white hover:bg-[#E53E10] sm:h-8"
+                      >
+                        Shopee
+                        <ExternalLink className="h-2.5 w-2.5" />
+                      </a>
+                      <a
+                        href={getTokopediaLink(item.shoe)}
+                        target="_blank"
+                        rel="noopener noreferrer sponsored"
+                        onClick={() =>
+                          trackEvent('affiliate_click', {
+                            marketplace: 'tokopedia',
+                            slug: item.shoe.slug,
+                            source: 'map_list_view',
+                          })
+                        }
+                        className="inline-flex h-9 flex-1 items-center justify-center gap-1 rounded-lg bg-[#059669] px-2 text-[10.5px] font-semibold text-white hover:bg-[#047857] sm:h-8"
+                      >
+                        Tokped
+                        <ExternalLink className="h-2.5 w-2.5" />
+                      </a>
+                      <a
+                        href={getTikTokShopLink(item.shoe)}
+                        target="_blank"
+                        rel="noopener noreferrer sponsored"
+                        onClick={() =>
+                          trackEvent('affiliate_click', {
+                            marketplace: 'tiktok',
+                            slug: item.shoe.slug,
+                            source: 'map_list_view',
+                          })
+                        }
+                        className="inline-flex h-9 flex-1 items-center justify-center gap-1 rounded-lg bg-[#111318] px-2 text-[10.5px] font-semibold text-white hover:bg-[#1E222B] sm:h-8"
+                      >
+                        TikTok
+                        <ExternalLink className="h-2.5 w-2.5" />
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => toggleCompare(item.shoe.slug)}
+                        className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors sm:h-7 sm:w-7 ${
+                          compared
+                            ? 'border-[#10B981]/40 bg-[#ECFDF5] text-[#047857]'
+                            : 'border-[#E5E7EB] bg-white text-[#64748B] hover:text-[#111318]'
+                        }`}
+                        aria-label={`Bandingkan ${item.shoe.name}`}
+                      >
+                        {compared ? <Check className="h-3.5 w-3.5 sm:h-3 sm:w-3" /> : <Scale className="h-3.5 w-3.5 sm:h-3 sm:w-3" />}
+                      </button>
+                      <Link
+                        href={`/mirip?shoe=${item.shoe.slug}`}
+                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#64748B] hover:text-[#FF4D1C] sm:h-7 sm:w-7"
+                        aria-label={`Cari mirip ${item.shoe.name}`}
+                      >
+                        <Shuffle className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
+                      </Link>
                     </div>
                   </article>
                 );
@@ -566,7 +612,7 @@ export function SpatialValueMap({
         </div>
       ) : (
         /* 2D SPATIAL COORDINATE PLAYGROUND */
-        <div className="relative min-h-0 flex-1 select-none overflow-hidden px-2 pb-10 pt-2 sm:px-6 sm:pb-11">
+        <div className="relative min-h-0 flex-1 select-none overflow-hidden pb-9 pl-9 pr-2 pt-2 sm:px-6 sm:pb-11">
           <div ref={stageRef} className="relative h-full w-full">
             {/* Y-Axis Edge Labels */}
             <div className="pointer-events-none absolute left-0 top-3 z-20 hidden -rotate-180 items-center gap-1 font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-[#64748B] [writing-mode:vertical-rl] sm:flex">
@@ -583,7 +629,7 @@ export function SpatialValueMap({
                 className="pointer-events-none absolute inset-x-0 border-t border-dashed border-[#CBD5E1]/70 transition-all duration-300"
                 style={{ top: `${tick.pct}%` }}
               >
-                <span className="ml-1 -translate-y-1/2 rounded bg-[#F8F9FB]/90 px-1 font-mono-nums text-[9px] font-semibold text-[#64748B] sm:ml-4 sm:text-[10px]">
+                <span className="absolute -left-9 top-0 w-8 -translate-y-1/2 bg-transparent pr-1 text-right font-mono-nums text-[9px] font-semibold text-[#64748B] sm:left-4 sm:w-auto sm:rounded sm:bg-[#F8F9FB]/90 sm:px-1 sm:pr-1 sm:text-left sm:text-[10px]">
                   {tick.label}
                 </span>
               </div>
@@ -849,8 +895,8 @@ export function SpatialValueMap({
                     onClick={() => handleOpenNode(node)}
                     className={`group relative flex items-center justify-center rounded-full bg-white transition-transform duration-200 hover:scale-106 focus:outline-none ${ringClass} ${
                       isFirst
-                        ? 'h-16 w-16 p-1.5 sm:h-[78px] sm:w-[78px] sm:p-2'
-                        : 'h-13 w-13 p-1.5 sm:h-[66px] sm:w-[66px] sm:p-2'
+                        ? 'h-12 w-12 p-1 sm:h-[78px] sm:w-[78px] sm:p-2'
+                        : 'h-10 w-10 p-1 sm:h-[66px] sm:w-[66px] sm:p-2'
                     }`}
                     aria-label={`#${rank + 1} ${shoe.brand} ${shoe.name} — ${score}% cocok`}
                   >

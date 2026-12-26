@@ -21,10 +21,14 @@ export default function FinderPage() {
   const [stepIndex, setStepIndex] = useState(0);
   const [mapMode, setMapMode] = useState<MapMode>('price-weight');
   const [hydrated, setHydrated] = useState(false);
+  const [mobileBarCollapsed, setMobileBarCollapsed] = useState(false);
   const [activeDetail, setActiveDetail] = useState<{
     shoe: RunningShoe;
     match?: MatchResult;
   } | null>(null);
+
+  const isMobileViewport = () =>
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches;
 
   // Hydrate answers from URL hash
   useEffect(() => {
@@ -36,6 +40,9 @@ export default function FinderPage() {
         return parsed[step.id] === undefined;
       });
       setStepIndex(firstUnanswered === -1 ? RUNNING_FINDER_STEPS.length : firstUnanswered);
+      if (firstUnanswered === -1 && isMobileViewport()) {
+        setMobileBarCollapsed(true);
+      }
     }
     setHydrated(true);
   }, []);
@@ -87,6 +94,9 @@ export default function FinderPage() {
         matched: finalMatch.totalMatched,
         topSlug: finalMatch.results[0]?.shoe.slug,
       });
+      if (isMobileViewport()) {
+        setMobileBarCollapsed(true);
+      }
     }
   };
 
@@ -97,6 +107,9 @@ export default function FinderPage() {
   const handleApplyPreset = (preset: QuickPreset) => {
     setAnswers(preset.answers);
     setStepIndex(RUNNING_FINDER_STEPS.length);
+    if (isMobileViewport()) {
+      setMobileBarCollapsed(true);
+    }
     trackEvent('preset_click', { presetId: preset.id });
     const finalMatch = matchRunningShoes(RUNNING_SHOES, preset.answers);
     trackEvent('quiz_complete', {
@@ -108,6 +121,9 @@ export default function FinderPage() {
 
   const handleFinishEarly = () => {
     setStepIndex(RUNNING_FINDER_STEPS.length);
+    if (isMobileViewport()) {
+      setMobileBarCollapsed(true);
+    }
     trackEvent('quiz_complete', {
       matched: matchOutput.totalMatched,
       topSlug: matchOutput.results[0]?.shoe.slug,
@@ -122,6 +138,9 @@ export default function FinderPage() {
     const nextIdx = Math.min(RUNNING_FINDER_STEPS.length, stepIndex + 1);
     setStepIndex(nextIdx);
     if (nextIdx === RUNNING_FINDER_STEPS.length) {
+      if (isMobileViewport()) {
+        setMobileBarCollapsed(true);
+      }
       trackEvent('quiz_complete', {
         matched: matchOutput.totalMatched,
         topSlug: matchOutput.results[0]?.shoe.slug,
@@ -136,6 +155,7 @@ export default function FinderPage() {
   const handleReset = () => {
     setAnswers({});
     setStepIndex(0);
+    setMobileBarCollapsed(false);
     window.history.replaceState(null, '', window.location.pathname);
   };
 
@@ -163,7 +183,7 @@ export default function FinderPage() {
   }, [activeDetail]);
 
   return (
-    <main className="relative flex h-[calc(100dvh-3.5rem)] min-h-[620px] flex-col overflow-hidden bg-[#F8F9FB]">
+    <main className="relative flex h-[calc(100dvh-3.5rem-3.65rem-env(safe-area-inset-bottom))] flex-col overflow-hidden bg-[#F8F9FB] md:h-[calc(100dvh-3.5rem)] md:min-h-[620px]">
       {/* Interactive 2D Spatial Value Map */}
       <div className="relative min-h-0 flex-1">
         <SpatialValueMap
@@ -176,6 +196,9 @@ export default function FinderPage() {
           mapMode={mapMode}
           onChangeMapMode={setMapMode}
           onSelectShoe={(shoe, match) => setActiveDetail({ shoe, match })}
+          onListScrollCollapse={() => {
+            if (isMobileViewport()) setMobileBarCollapsed(true);
+          }}
         />
       </div>
 
@@ -191,6 +214,8 @@ export default function FinderPage() {
           overBudgetFallback={matchOutput.overBudgetFallback}
           availability={availability}
           recommendedValue={recommendedValue}
+          mobileCollapsed={mobileBarCollapsed}
+          onToggleMobileCollapse={() => setMobileBarCollapsed((prev) => !prev)}
           onJumpToStep={setStepIndex}
           onSelectChoice={handleSelectChoice}
           onBudgetChange={handleBudgetChange}

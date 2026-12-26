@@ -4,6 +4,7 @@ import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { CompareProvider } from '@/context/CompareContext';
 import { TopNav } from '@/components/TopNav';
+import { MobileBottomNav } from '@/components/MobileBottomNav';
 import { GlobalSearchModal } from '@/components/GlobalSearchModal';
 import { CompareTray } from '@/components/CompareTray';
 
@@ -70,6 +71,7 @@ export const viewport: Viewport = {
   themeColor: '#F8F9FB',
   width: 'device-width',
   initialScale: 1,
+  viewportFit: 'cover',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -144,6 +146,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="pt-14">{children}</div>
           <GlobalSearchModal />
           <CompareTray />
+          <MobileBottomNav />
         </CompareProvider>
       </body>
     </html>

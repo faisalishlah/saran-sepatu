@@ -30,6 +30,7 @@ import {
   FOOT_WIDTH_LABELS,
   PLATE_LABELS,
   PRICE_DISCLAIMER_SHORT,
+  SIZING_FIT_SHORT,
   TERRAIN_LABELS,
   USE_CASE_LABELS,
   formatIdrShort,
@@ -84,6 +85,7 @@ export function CatalogClient() {
   const [terrain, setTerrain] = useState<Terrain | ''>('');
   const [useCase, setUseCase] = useState<UseCase | ''>('');
   const [maxPrice, setMaxPrice] = useState<number>(4_500_000);
+  const [heavyOnly, setHeavyOnly] = useState<boolean>(false);
   const [footWidth, setFootWidth] = useState<FootWidth | ''>('');
   const [archSupport, setArchSupport] = useState<ArchSupport | ''>('');
   const [cushioning, setCushioning] = useState<Cushioning | ''>('');
@@ -112,6 +114,7 @@ export function CatalogClient() {
     const t = searchParams.get('terrain') as Terrain | null;
     const u = searchParams.get('use') as UseCase | null;
     const mp = searchParams.get('maxPrice');
+    const hv = searchParams.get('heavy');
     const w = searchParams.get('width') as FootWidth | null;
     const a = searchParams.get('arch') as ArchSupport | null;
     const c = searchParams.get('cushion') as Cushioning | null;
@@ -123,6 +126,7 @@ export function CatalogClient() {
     if (t && ['road', 'trail', 'track'].includes(t)) setTerrain(t);
     if (u && ['daily', 'recovery', 'tempo', 'race', 'allrounder'].includes(u)) setUseCase(u);
     if (mp && !Number.isNaN(Number(mp))) setMaxPrice(Number(mp));
+    if (hv === '1' || hv === 'true') setHeavyOnly(true);
     if (w && ['narrow', 'normal', 'wide'].includes(w)) setFootWidth(w);
     if (a && ['neutral', 'stability'].includes(a)) setArchSupport(a);
     if (c && ['plush', 'balanced', 'firm'].includes(c)) setCushioning(c);
@@ -135,7 +139,7 @@ export function CatalogClient() {
   // Reset pagination whenever active filters/sort/query change
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
-  }, [deferredQuery, sortBy, origin, selectedBrands, terrain, useCase, deferredMaxPrice, footWidth, archSupport, cushioning, plate]);
+  }, [deferredQuery, sortBy, origin, selectedBrands, terrain, useCase, deferredMaxPrice, heavyOnly, footWidth, archSupport, cushioning, plate]);
 
   const toggleBrand = (brand: string) => {
     setSelectedBrands((prev) =>
@@ -150,6 +154,7 @@ export function CatalogClient() {
     setTerrain('');
     setUseCase('');
     setMaxPrice(4_500_000);
+    setHeavyOnly(false);
     setFootWidth('');
     setArchSupport('');
     setCushioning('');
@@ -168,6 +173,7 @@ export function CatalogClient() {
       if (terrain && !shoe.terrain.includes(terrain)) return false;
       if (useCase && !shoe.useCases.includes(useCase)) return false;
       if (shoe.priceIdr > deferredMaxPrice) return false;
+      if (heavyOnly && !shoe.heavyRunnerFriendly) return false;
       if (footWidth && !shoe.footWidth.includes(footWidth)) return false;
       if (archSupport && shoe.archSupport !== archSupport) return false;
       if (cushioning && shoe.cushioning !== cushioning) return false;
@@ -199,7 +205,7 @@ export function CatalogClient() {
           return b.popularityScore - a.popularityScore;
       }
     });
-  }, [deferredQuery, origin, selectedBrands, terrain, useCase, deferredMaxPrice, footWidth, archSupport, cushioning, plate, sortBy]);
+  }, [deferredQuery, origin, selectedBrands, terrain, useCase, deferredMaxPrice, heavyOnly, footWidth, archSupport, cushioning, plate, sortBy]);
 
   const visibleShoes = useMemo(
     () => filteredShoes.slice(0, visibleCount),
@@ -212,6 +218,7 @@ export function CatalogClient() {
     (terrain ? 1 : 0) +
     (useCase ? 1 : 0) +
     (maxPrice < 4_500_000 ? 1 : 0) +
+    (heavyOnly ? 1 : 0) +
     (footWidth ? 1 : 0) +
     (archSupport ? 1 : 0) +
     (cushioning ? 1 : 0) +
@@ -293,14 +300,27 @@ export function CatalogClient() {
         </div>
         <input
           type="range"
-          min={350_000}
+          min={250_000}
           max={4_500_000}
-          step={100_000}
+          step={50_000}
           value={maxPrice}
           onChange={(e) => setMaxPrice(Number(e.target.value))}
           className="budget-slider mt-2 w-full"
           aria-label="Filter kisaran harga maksimal"
         />
+      </FilterGroup>
+
+      {/* 4b. Postur & Sendi */}
+      <FilterGroup title="Postur & Sendi">
+        <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-[#E5E7EB] bg-[#F8F9FB] px-3 py-2 text-xs font-semibold text-[#111318] transition-colors hover:border-sky-300">
+          <input
+            type="checkbox"
+            checked={heavyOnly}
+            onChange={(e) => setHeavyOnly(e.target.checked)}
+            className="h-3.5 w-3.5 rounded border-[#CBD5E1] accent-[#0284C7]"
+          />
+          <span>Ramah BB &gt; 80 kg / Aman Lutut</span>
+        </label>
       </FilterGroup>
 
       {/* 5. Tipe Plat */}
@@ -514,6 +534,16 @@ export function CatalogClient() {
               <X className="h-3 w-3" />
             </button>
           )}
+          {heavyOnly && (
+            <button
+              type="button"
+              onClick={() => setHeavyOnly(false)}
+              className="inline-flex items-center gap-1 rounded-full border border-sky-200 bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-800"
+            >
+              Ramah BB &gt;80kg
+              <X className="h-3 w-3" />
+            </button>
+          )}
           {footWidth && (
             <button
               type="button"
@@ -673,6 +703,16 @@ export function CatalogClient() {
                           <span className="rounded-lg bg-[#F1F5F9] px-2 py-0.5 font-sans">
                             {CUSHIONING_LABELS[shoe.cushioning].split(' ')[0]}
                           </span>
+                          {shoe.heavyRunnerFriendly && heavyOnly && (
+                            <span className="rounded-lg bg-sky-50 px-2 py-0.5 font-sans text-[10px] font-bold text-sky-800">
+                              BB &gt;80kg
+                            </span>
+                          )}
+                          {shoe.sizingAdvice.fit !== 'tts' && (
+                            <span className="rounded-lg bg-amber-50 px-2 py-0.5 font-sans text-[10px] font-semibold text-amber-800">
+                              {SIZING_FIT_SHORT[shoe.sizingAdvice.fit]}
+                            </span>
+                          )}
                         </div>
 
                         <div className="mt-auto flex items-center gap-1.5 pt-4">

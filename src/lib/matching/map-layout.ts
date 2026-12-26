@@ -55,7 +55,7 @@ export interface MapNode {
 }
 
 const PRICE_STOPS: Array<{ value: number; label: string; pct: number; hideOnMobile?: boolean }> = [
-  { value: 300_000, label: '~300rb', pct: 6 },
+  { value: 250_000, label: '~250rb', pct: 6 },
   { value: 750_000, label: '~750rb', pct: 20 },
   { value: 1_500_000, label: '~1,5 jt', pct: 37, hideOnMobile: true },
   { value: 2_200_000, label: '~2,2 jt', pct: 53 },
@@ -154,7 +154,7 @@ export const MAP_MODES: MapModeConfig[] = [
     label: 'Harga × Berat',
     shortLabel: 'Harga×Berat',
     description: 'Cari sepatu paling ringan di budget terbaik',
-    xAxisTitle: 'KISARAN HARGA: ~Rp 300rb → ~Rp 4,5 jt',
+    xAxisTitle: 'KISARAN HARGA: ~Rp 250rb → ~Rp 4,5 jt',
     yTopLabel: 'RINGAN & CEPAT ↑',
     yBottomLabel: '↓ EMPUK & MAX',
     xTicks: PRICE_TICKS,
@@ -174,7 +174,7 @@ export const MAP_MODES: MapModeConfig[] = [
     label: 'Harga × Bantalan',
     shortLabel: 'Harga×Stack',
     description: 'Bandingkan ketebalan midsole terhadap harga',
-    xAxisTitle: 'KISARAN HARGA: ~Rp 300rb → ~Rp 4,5 jt',
+    xAxisTitle: 'KISARAN HARGA: ~Rp 250rb → ~Rp 4,5 jt',
     yTopLabel: 'STACK MAX & EMPUK ↑',
     yBottomLabel: '↓ RENDAH & LINCAH',
     xTicks: PRICE_TICKS,
@@ -214,7 +214,7 @@ export const MAP_MODES: MapModeConfig[] = [
     label: 'Harga × Cocok',
     shortLabel: 'Value Fit',
     description: 'Visualisasi efisiensi skor rekomendasi vs Rupiah',
-    xAxisTitle: 'KISARAN HARGA: ~Rp 300rb → ~Rp 4,5 jt',
+    xAxisTitle: 'KISARAN HARGA: ~Rp 250rb → ~Rp 4,5 jt',
     yTopLabel: 'SKOR COCOK TINGGI ↑',
     yBottomLabel: '↓ SKOR LEBIH RENDAH',
     xTicks: PRICE_TICKS,

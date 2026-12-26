@@ -32,10 +32,15 @@ function validateShoes() {
   const errors = [];
   const seenIds = new Set();
   const seenSlugs = new Set();
+  const seenBrands = new Set();
   let localCount = 0;
   let globalCount = 0;
+  let budget500kCount = 0;
+  let heavyFriendlyCount = 0;
   let minPrice = Infinity;
   let maxPrice = -Infinity;
+
+  const SIZING_FITS = ['tts', 'upsize_half', 'upsize_full', 'downsize_half'];
 
   raw.forEach((shoe, i) => {
     const label = `[#${i} ${shoe?.slug ?? 'unknown'}]`;
@@ -48,6 +53,8 @@ function validateShoes() {
     else if (seenSlugs.has(shoe.slug)) errors.push(`${label} slug duplikat: ${shoe.slug}`);
     seenSlugs.add(shoe.slug);
 
+    if (shoe.brand) seenBrands.add(shoe.brand);
+
     if (!ENUMS.category.includes(shoe.category)) errors.push(`${label} category tidak valid`);
     if (!ENUMS.brandOrigin.includes(shoe.brandOrigin)) errors.push(`${label} brandOrigin tidak valid`);
     if (shoe.brandOrigin === 'local') localCount += 1;
@@ -58,6 +65,7 @@ function validateShoes() {
     } else {
       minPrice = Math.min(minPrice, shoe.priceIdr);
       maxPrice = Math.max(maxPrice, shoe.priceIdr);
+      if (shoe.priceIdr <= 500_000) budget500kCount += 1;
     }
 
     if (shoe.priceMinIdr !== undefined && (!Number.isInteger(shoe.priceMinIdr) || shoe.priceMinIdr <= 0)) {
@@ -103,6 +111,25 @@ function validateShoes() {
     if (!Array.isArray(shoe.prosId) || shoe.prosId.length < 2) {
       errors.push(`${label} prosId minimal 2 poin`);
     }
+
+    if (!Array.isArray(shoe.consId) || shoe.consId.length < 2) {
+      errors.push(`${label} consId minimal 2 poin`);
+    }
+
+    if (
+      !shoe.sizingAdvice ||
+      !SIZING_FITS.includes(shoe.sizingAdvice.fit) ||
+      typeof shoe.sizingAdvice.noteId !== 'string' ||
+      shoe.sizingAdvice.noteId.trim().length < 5
+    ) {
+      errors.push(`${label} sizingAdvice tidak valid`);
+    }
+
+    if (typeof shoe.heavyRunnerFriendly !== 'boolean') {
+      errors.push(`${label} heavyRunnerFriendly harus boolean`);
+    } else if (shoe.heavyRunnerFriendly) {
+      heavyFriendlyCount += 1;
+    }
   });
 
   if (errors.length > 0) {
@@ -110,7 +137,12 @@ function validateShoes() {
     process.exit(1);
   }
 
-  console.log(`Dataset VALID: ${raw.length} sepatu (${localCount} Lokal, ${globalCount} Global)`);
+  console.log(
+    `Dataset VALID: ${raw.length} sepatu (${localCount} Lokal, ${globalCount} Global, ${seenBrands.size} brand)`
+  );
+  console.log(
+    `Cakupan tambahan: ${budget500kCount} model ≤ Rp 500rb | ${heavyFriendlyCount} ramah BB >80kg`
+  );
   console.log(`Rentang harga: Rp ${minPrice.toLocaleString('id-ID')} – Rp ${maxPrice.toLocaleString('id-ID')}`);
 }
 

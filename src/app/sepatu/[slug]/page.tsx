@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, AlertTriangle, Ruler } from 'lucide-react';
 import { RUNNING_SHOES, getShoeBySlug } from '@/data/categories/running';
 import { findSimilarShoes } from '@/lib/matching/similarity';
 import {
@@ -11,6 +11,7 @@ import {
   FOOT_WIDTH_LABELS,
   PLATE_LABELS,
   PRICE_DISCLAIMER_FULL,
+  SIZING_FIT_LABELS,
   TERRAIN_LABELS,
   USE_CASE_LABELS,
   formatMm,
@@ -40,7 +41,7 @@ export async function generateMetadata({
     title: `${shoe.brand} ${shoe.name} — Spesifikasi & Kisaran Harga Indonesia`,
     description: `${shoe.summaryId} Berat ${shoe.weightGrams} g, drop ${shoe.dropMm} mm, kisaran harga ${formatPriceRange(
       shoe
-    )}. Bandingkan dan cek harga live di Shopee & TikTok Shop.`,
+    )}. Bandingkan dan cek harga live di Shopee, Tokopedia & TikTok Shop.`,
     alternates: {
       canonical: `https://saransepatu.com/sepatu/${shoe.slug}`,
     },
@@ -89,6 +90,8 @@ export default async function ShoeDetailPage({
     { label: 'Tujuan Lari', value: shoe.useCases.map((u) => USE_CASE_LABELS[u]).join(', ') },
     { label: 'Lebar Kaki', value: shoe.footWidth.map((w) => FOOT_WIDTH_LABELS[w]).join(', ') },
     { label: 'Stabilitas', value: ARCH_SUPPORT_LABELS[shoe.archSupport] },
+    { label: 'Ramah BB > 80 kg', value: shoe.heavyRunnerFriendly ? 'Ya (Direkomendasikan)' : 'Kurang disarankan' },
+    { label: 'Panduan Ukuran', value: SIZING_FIT_LABELS[shoe.sizingAdvice.fit] },
     { label: 'Sensasi Bantalan', value: CUSHIONING_LABELS[shoe.cushioning] },
     { label: 'Tipe Plat', value: PLATE_LABELS[shoe.plate] },
     { label: 'Teknologi Busa', value: shoe.foamTech },
@@ -134,6 +137,11 @@ export default async function ShoeDetailPage({
             <span className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[10px] font-bold text-[#334155]">
               {priceTier.label}
             </span>
+            {shoe.heavyRunnerFriendly && (
+              <span className="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[10px] font-bold text-sky-800">
+                Ramah BB &gt;80kg
+              </span>
+            )}
           </div>
 
           <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-[#111318] sm:text-4xl">
@@ -152,7 +160,29 @@ export default async function ShoeDetailPage({
 
           <p className="mt-4 text-sm leading-relaxed text-[#334155]">{shoe.summaryId}</p>
 
-          <div className="mt-5 grid grid-cols-3 gap-2">
+          {/* Sizing Advice Box */}
+          <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-[#E5E7EB] bg-white p-3.5">
+            <Ruler className="mt-0.5 h-4 w-4 shrink-0 text-[#111318]" />
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                  Panduan Ukuran
+                </span>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                    shoe.sizingAdvice.fit === 'tts'
+                      ? 'bg-[#ECFDF5] text-[#047857]'
+                      : 'bg-amber-100 text-amber-800'
+                  }`}
+                >
+                  {SIZING_FIT_LABELS[shoe.sizingAdvice.fit]}
+                </span>
+              </div>
+              <p className="mt-1 text-xs text-[#334155]">{shoe.sizingAdvice.noteId}</p>
+            </div>
+          </div>
+
+          <div className="mt-4 grid grid-cols-3 gap-2">
             <div className="rounded-xl border border-[#E5E7EB] bg-white p-3">
               <div className="text-[11px] text-[#64748B]">Berat</div>
               <div className="font-mono-nums text-sm font-bold text-[#111318]">
@@ -179,19 +209,39 @@ export default async function ShoeDetailPage({
         </div>
       </div>
 
-      {/* Specs & Pros */}
+      {/* Specs, Pros & Cons */}
       <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <section className="rounded-3xl border border-[#E5E7EB] bg-white p-6 lg:col-span-5">
-          <h2 className="font-display text-lg font-bold text-[#111318]">Kelebihan Utama</h2>
-          <ul className="mt-4 space-y-3">
-            {shoe.prosId.map((pro) => (
-              <li key={pro} className="flex items-start gap-2.5 text-sm text-[#334155]">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#FF4D1C]" />
-                <span>{pro}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <div className="space-y-5 lg:col-span-5">
+          <section className="rounded-3xl border border-[#10B981]/25 bg-[#ECFDF5]/40 p-6">
+            <h2 className="flex items-center gap-2 font-display text-lg font-bold text-[#047857]">
+              <CheckCircle2 className="h-5 w-5" />
+              Kelebihan Utama
+            </h2>
+            <ul className="mt-4 space-y-3">
+              {shoe.prosId.map((pro) => (
+                <li key={pro} className="flex items-start gap-2.5 text-sm text-[#1E293B]">
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#10B981]" />
+                  <span>{pro}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="rounded-3xl border border-amber-200 bg-amber-50/55 p-6">
+            <h2 className="flex items-center gap-2 font-display text-lg font-bold text-amber-800">
+              <AlertTriangle className="h-5 w-5" />
+              Perlu Diperhatikan
+            </h2>
+            <ul className="mt-4 space-y-3">
+              {shoe.consId.map((con) => (
+                <li key={con} className="flex items-start gap-2.5 text-sm text-[#1E293B]">
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+                  <span>{con}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
 
         <section className="rounded-3xl border border-[#E5E7EB] bg-white p-6 lg:col-span-7">
           <h2 className="font-display text-lg font-bold text-[#111318]">Spesifikasi Lengkap</h2>

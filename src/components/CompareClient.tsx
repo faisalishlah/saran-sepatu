@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { Plus, X, Copy, Check, ExternalLink, RotateCcw, Search } from 'lucide-react';
 import { RUNNING_SHOES, getShoeBySlug } from '@/data/categories/running';
 import { useCompare } from '@/context/CompareContext';
-import { getShopeeLink, getTikTokShopLink } from '@/lib/affiliate';
+import { getShopeeLink, getTikTokShopLink, getTokopediaLink } from '@/lib/affiliate';
 import { trackEvent } from '@/lib/analytics';
 import {
   ARCH_SUPPORT_LABELS,
@@ -14,6 +14,7 @@ import {
   FOOT_WIDTH_LABELS,
   PLATE_LABELS,
   PRICE_DISCLAIMER_SHORT,
+  SIZING_FIT_SHORT,
   TERRAIN_LABELS,
   USE_CASE_LABELS,
   formatMm,
@@ -76,6 +77,16 @@ const COMPARE_ROWS: SpecRow[] = [
     key: 'arch',
     label: 'Stabilitas',
     getValue: (s) => ARCH_SUPPORT_LABELS[s.archSupport],
+  },
+  {
+    key: 'heavyRunner',
+    label: 'Ramah BB > 80 kg',
+    getValue: (s) => (s.heavyRunnerFriendly ? 'Ya (Direkomendasikan)' : 'Kurang disarankan'),
+  },
+  {
+    key: 'sizing',
+    label: 'Panduan Ukuran',
+    getValue: (s) => `${SIZING_FIT_SHORT[s.sizingAdvice.fit]} — ${s.sizingAdvice.noteId}`,
   },
   {
     key: 'width',
@@ -365,7 +376,7 @@ export function CompareClient() {
                           {shoe.name}
                         </div>
                       </Link>
-                      <div className="mt-2.5 grid grid-cols-2 gap-1">
+                      <div className="mt-2.5 grid grid-cols-3 gap-1">
                         <a
                           href={getShopeeLink(shoe)}
                           target="_blank"
@@ -377,9 +388,25 @@ export function CompareClient() {
                               source: 'compare_page',
                             })
                           }
-                          className="inline-flex items-center justify-center gap-1 rounded-lg bg-[#FF4D1C] px-2 py-1.5 text-[10px] font-semibold text-white"
+                          className="inline-flex items-center justify-center gap-0.5 rounded-lg bg-[#FF4D1C] px-1.5 py-1.5 text-[9.5px] font-semibold text-white"
                         >
-                          Cek Shopee
+                          Shopee
+                          <ExternalLink className="h-2.5 w-2.5" />
+                        </a>
+                        <a
+                          href={getTokopediaLink(shoe)}
+                          target="_blank"
+                          rel="noopener noreferrer sponsored"
+                          onClick={() =>
+                            trackEvent('affiliate_click', {
+                              marketplace: 'tokopedia',
+                              slug: shoe.slug,
+                              source: 'compare_page',
+                            })
+                          }
+                          className="inline-flex items-center justify-center gap-0.5 rounded-lg bg-[#059669] px-1.5 py-1.5 text-[9.5px] font-semibold text-white"
+                        >
+                          Tokped
                           <ExternalLink className="h-2.5 w-2.5" />
                         </a>
                         <a
@@ -393,9 +420,9 @@ export function CompareClient() {
                               source: 'compare_page',
                             })
                           }
-                          className="inline-flex items-center justify-center gap-1 rounded-lg bg-[#111318] px-2 py-1.5 text-[10px] font-semibold text-white"
+                          className="inline-flex items-center justify-center gap-0.5 rounded-lg bg-[#111318] px-1.5 py-1.5 text-[9.5px] font-semibold text-white"
                         >
-                          Cek TikTok
+                          TikTok
                           <ExternalLink className="h-2.5 w-2.5" />
                         </a>
                       </div>

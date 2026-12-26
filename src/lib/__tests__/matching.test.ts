@@ -7,7 +7,14 @@ import {
   matchRunningShoes,
 } from '@/lib/matching/running-matcher';
 import { findSimilarShoes } from '@/lib/matching/similarity';
-import { getShopeeLink, getTikTokShopLink } from '@/lib/affiliate';
+import { buildShoeRotations } from '@/lib/matching/rotation-builder';
+import {
+  getBlibliLink,
+  getOfficialStoreLink,
+  getShopeeLink,
+  getTikTokShopLink,
+  getTokopediaLink,
+} from '@/lib/affiliate';
 import {
   answersToCatalogQuery,
   parseAnswersFromHash,
@@ -29,19 +36,30 @@ import {
 } from '@/lib/format';
 
 describe('Dataset integrity', () => {
-  it('validates 100+ running shoes against Zod schema with unique slugs', () => {
+  it('validates 120+ running shoes with consId, sizingAdvice, heavyRunnerFriendly, and explicit price ranges', () => {
     const parsed = RunningShoesArraySchema.parse(RUNNING_SHOES);
-    expect(parsed.length).toBeGreaterThanOrEqual(100);
+    expect(parsed.length).toBeGreaterThanOrEqual(120);
 
     const localCount = parsed.filter((s) => s.brandOrigin === 'local').length;
     const globalCount = parsed.filter((s) => s.brandOrigin === 'global').length;
-    expect(localCount).toBeGreaterThanOrEqual(38);
+    expect(localCount).toBeGreaterThanOrEqual(55);
     expect(globalCount).toBeGreaterThanOrEqual(60);
 
-    // Ensure rich coverage for key filter axes
-    expect(parsed.filter((s) => s.terrain.includes('trail')).length).toBeGreaterThanOrEqual(9);
+    // Rich budget & category coverage
+    expect(parsed.filter((s) => s.priceIdr <= 400_000).length).toBeGreaterThanOrEqual(14);
+    expect(parsed.filter((s) => s.priceIdr <= 550_000).length).toBeGreaterThanOrEqual(25);
+    expect(parsed.filter((s) => s.terrain.includes('trail')).length).toBeGreaterThanOrEqual(12);
     expect(parsed.filter((s) => s.archSupport === 'stability').length).toBeGreaterThanOrEqual(9);
     expect(parsed.filter((s) => s.plate === 'carbon').length).toBeGreaterThanOrEqual(18);
+    expect(parsed.filter((s) => s.heavyRunnerFriendly).length).toBeGreaterThanOrEqual(45);
+    expect(parsed.filter((s) => Boolean(s.buyLinks.officialStoreUrl)).length).toBeGreaterThanOrEqual(30);
+
+    for (const s of parsed) {
+      expect(s.priceMinIdr).toBeDefined();
+      expect(s.priceMaxIdr).toBeDefined();
+      expect(s.consId.length).toBeGreaterThanOrEqual(2);
+      expect(s.sizingAdvice.noteId.length).toBeGreaterThanOrEqual(5);
+    }
   });
 });
 
@@ -87,20 +105,44 @@ describe('Estimated pricing helpers', () => {
 describe('Hybrid running shoe matcher', () => {
   it('strictly filters trail shoes when terrain is trail', () => {
     const output = matchRunningShoes(RUNNING_SHOES, { terrain: 'trail' });
-    expect(output.results.length).toBeGreaterThanOrEqual(9);
+    expect(output.results.length).toBeGreaterThanOrEqual(12);
     expect(output.results.every((r) => r.shoe.terrain.includes('trail'))).toBe(true);
     expect(output.overBudgetFallback).toBe(false);
   });
 
-  it('gracefully falls back when budget is extremely tight without returning empty results', () => {
+  it('gracefully falls back when budget is extremely tight (below cheapest promo min)', () => {
     const output = matchRunningShoes(RUNNING_SHOES, {
       terrain: 'trail',
-      budgetMax: 400_000,
+      budgetMax: 250_000,
     });
     expect(output.results.length).toBeGreaterThan(0);
     expect(output.overBudgetFallback).toBe(true);
     expect(output.totalMatched).toBe(0);
     expect(output.results.every((r) => r.shoe.terrain.includes('trail'))).toBe(true);
+  });
+
+  it('includes promo-eligible shoes with Masuk saat Promo badge when priceMinIdr <= budgetMax < priceIdr', () => {
+    const output = matchRunningShoes(RUNNING_SHOES, {
+      terrain: 'road',
+      budgetMax: 500_000,
+    });
+    const promoItems = output.results.filter((r) => r.promoInBudget);
+    expect(promoItems.length).toBeGreaterThan(0);
+    expect(promoItems.every((r) => r.badges.includes('Masuk saat Promo'))).toBe(true);
+    expect(promoItems.every((r) => r.shoe.priceIdr > 500_000)).toBe(true);
+    expect(promoItems.every((r) => getEstimatedPriceRange(r.shoe).min <= 500_000)).toBe(true);
+  });
+
+  it('prioritizes heavyRunnerFriendly models and badges when runnerWeight is heavy', () => {
+    const output = matchRunningShoes(RUNNING_SHOES, {
+      terrain: 'road',
+      use: 'daily',
+      runnerWeight: 'heavy',
+    });
+    expect(output.results.length).toBeGreaterThan(10);
+    expect(output.results[0].shoe.heavyRunnerFriendly).toBe(true);
+    expect(output.results[0].badges).toContain('Ramah BB >80kg');
+    expect(output.results[0].reasons.some((r) => r.includes('BB > 80 kg'))).toBe(true);
   });
 
   it('assigns smart badges and Indonesian reasons for multi-answer queries', () => {
@@ -139,7 +181,61 @@ describe('Hybrid running shoe matcher', () => {
   it('returns contextual recommendations for quiz steps', () => {
     expect(getRecommendedOption('plate', { use: 'race' })).toBe('carbon');
     expect(getRecommendedOption('plate', { use: 'daily' })).toBe('none');
+    expect(getRecommendedOption('plate', { runnerWeight: 'heavy', use: 'daily' })).toBe('none');
+    expect(getRecommendedOption('cushioning', { runnerWeight: 'heavy', use: 'daily' })).toBe('plush');
     expect(getRecommendedOption('brandOrigin', { budgetMax: 900_000 })).toBe('local');
+  });
+});
+
+describe('Rotation builder engine', () => {
+  it('builds complementary pairs for all 3 presets including local and hybrid mixes', () => {
+    const dailySpeed = buildShoeRotations(RUNNING_SHOES, {
+      totalBudget: 1_500_000,
+      preset: 'daily-speed',
+      brandMix: 'local',
+      heavyRunner: true,
+    });
+    expect(dailySpeed.pairs.length).toBe(5);
+    expect(dailySpeed.overBudgetFallback).toBe(false);
+    for (const pair of dailySpeed.pairs) {
+      expect(pair.slotA.shoe.brandOrigin).toBe('local');
+      expect(pair.slotB.shoe.brandOrigin).toBe('local');
+      expect(pair.slotA.shoe.id).not.toBe(pair.slotB.shoe.id);
+      expect(pair.totalMinPrice).toBeLessThanOrEqual(1_500_000);
+    }
+
+    const recoveryTempo = buildShoeRotations(RUNNING_SHOES, {
+      totalBudget: 3_500_000,
+      preset: 'recovery-tempo',
+      brandMix: 'hybrid',
+      wideFoot: true,
+      stabilityNeeded: true,
+    });
+    expect(recoveryTempo.pairs.length).toBe(5);
+    for (const pair of recoveryTempo.pairs) {
+      expect(pair.slotA.shoe.brandOrigin).not.toBe(pair.slotB.shoe.brandOrigin);
+    }
+
+    const roadTrail = buildShoeRotations(RUNNING_SHOES, {
+      totalBudget: 1_500_000,
+      preset: 'road-trail',
+      brandMix: 'local',
+    });
+    expect(roadTrail.pairs.length).toBeGreaterThan(0);
+    for (const pair of roadTrail.pairs) {
+      expect(pair.slotA.shoe.terrain).toContain('road');
+      expect(pair.slotB.shoe.terrain).toContain('trail');
+    }
+  });
+
+  it('falls back gracefully when total budget is below cheapest pair', () => {
+    const output = buildShoeRotations(RUNNING_SHOES, {
+      totalBudget: 400_000,
+      preset: 'road-trail',
+      brandMix: 'any',
+    });
+    expect(output.overBudgetFallback).toBe(true);
+    expect(output.pairs.length).toBeGreaterThan(0);
   });
 });
 
@@ -175,17 +271,21 @@ describe('Similarity engine (Cari Sepatu Mirip)', () => {
 });
 
 describe('Affiliate & URL state helpers', () => {
-  it('builds valid Shopee and TikTok Shop search fallback URLs', () => {
+  it('builds Official/Mall-filtered Shopee, Tokopedia, Blibli, TikTok, and Official Web links', () => {
     const shoe = getShoeBySlug('ortuseight-hyperblast-2-0')!;
-    expect(getShopeeLink(shoe)).toContain('https://shopee.co.id/search?keyword=');
+    expect(getShopeeLink(shoe)).toContain('official_mall=1');
+    expect(getTokopediaLink(shoe)).toContain('shop_tier=2');
+    expect(getBlibliLink(shoe)).toContain('official=true');
     expect(getTikTokShopLink(shoe)).toContain('https://www.tiktok.com/search?q=');
+    expect(getOfficialStoreLink(shoe)).toContain('https://ortuseight.com');
   });
 
-  it('round-trips finder answers through URL hash and catalog query', () => {
+  it('round-trips finder answers including runnerWeight through URL hash and catalog query', () => {
     const answers = {
       terrain: 'road' as const,
       use: 'daily' as const,
       budgetMax: 1_500_000,
+      runnerWeight: 'heavy' as const,
       footWidth: 'wide' as const,
       archSupport: 'neutral' as const,
       cushioning: 'plush' as const,
@@ -194,18 +294,20 @@ describe('Affiliate & URL state helpers', () => {
     };
 
     const hash = serializeAnswersToHash(answers);
+    expect(hash).toContain('rw=heavy');
     expect(parseAnswersFromHash(hash)).toEqual(answers);
 
     const query = answersToCatalogQuery(answers);
     expect(query).toContain('terrain=road');
     expect(query).toContain('maxPrice=1500000');
+    expect(query).toContain('heavy=1');
     expect(query).toContain('origin=local');
   });
 });
 
 describe('Spatial Value Map layout engine', () => {
   it('maps prices, weights, stacks, drops, and scores monotonically within safe bounds', () => {
-    expect(priceToXPct(300_000)).toBeLessThan(priceToXPct(1_500_000));
+    expect(priceToXPct(250_000)).toBeLessThan(priceToXPct(1_500_000));
     expect(priceToXPct(1_500_000)).toBeLessThan(priceToXPct(4_500_000));
 
     const light = getShoeBySlug('asics-metaspeed-sky-paris')!;

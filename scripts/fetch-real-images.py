@@ -405,6 +405,70 @@ SHOE_SOURCES: dict[str, list[str]] = {
     "mizuno-wave-rider-28": [
         "https://images.stockx.com/images/Mizuno-Wave-Rider-28-White-Estate-Blue.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&trim=color",
     ],
+    # --- EXPANSION: BUDGET & LOCAL TRAIL (+20 -> 125 total) ---
+    "league-mask": [
+        "https://cdn.shopify.com/s/files/1/0805/2362/4662/files/88-mask---1024123224-0.jpg?v=1779019477",
+        "https://cdn.shopify.com/s/files/1/0805/2362/4662/files/825-mask---1024123022-0.jpg?v=1778905479",
+    ],
+    "league-articuno": [
+        "https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/catalog-image/102/MTA-181636076/brd-44261_league-sepatu-lari-uniseks-articuno-u-1020424746n_full01-bf21005b.jpg",
+    ],
+    "league-kumo-2": [
+        "https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/catalog-image/96/MTA-184108532/br-m036969-01882_league-sepatu-running-men-kumo-2-m-1020326021n_full01-1a21a869.webp",
+    ],
+    "eagle-fury": [
+        "https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/catalog-image/108/MTA-180372869/eagle_eagle_fury_furi_sepatu_lari_pria_olahraga_running_shoes_unisex_full01_kan3x64t.jpg",
+    ],
+    "spotec-lauren": [
+        "https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/catalog-image/96/MTA-184023805/spotec_spotec-lauren-lace-putih-sepatu-olahraga-sepatu-running-wanita_full02.webp",
+    ],
+    "spotec-venture": [
+        "https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/catalog-image/99/MTA-184023791/spotec_spotec-venture-putih-merah-sepatu-olahraga-sepatu-running-pria-wanita_full02.webp",
+    ],
+    "mills-treximo-saga-v2": [
+        "https://cdn.shopify.com/s/files/1/0852/5457/0263/files/9101209_-_red_fiesta_black_neon_white.png?v=1795515742",
+    ],
+    "mills-enermax-nanoknit": [
+        "https://cdn.shopify.com/s/files/1/0852/5457/0263/files/9103107_-_white_green_turquoise_70d16ac2-1fcb-403d-abde-3cc6faa0f7ef.png?v=1727770387",
+    ],
+    "mills-echo": [
+        "https://cdn.shopify.com/s/files/1/0852/5457/0263/files/mills-sepatu-lari-running-shoes-echo-black-white-9702302-9702302_-_black_white.png?v=1789108367",
+    ],
+    "mills-enermax-stream": [
+        "https://cdn.shopify.com/s/files/1/0852/5457/0263/files/BLACK_MAGENTA_WHITE-6.jpg?v=1720260343",
+    ],
+    "mills-treximo-vision": [
+        "https://cdn.shopify.com/s/files/1/0852/5457/0263/files/5307-9103405_-_black_dkgrey_white.png?v=1794904962",
+    ],
+    "mills-treximo-axelo": [
+        "https://cdn.shopify.com/s/files/1/0852/5457/0263/files/9109201_-_white___java_cyan___fresh_orange_c2253610-aca2-4008-86df-227fb61ec923.png?v=1796899875",
+    ],
+    "910-nineten-yuza": [
+        "https://cdn.shopify.com/s/files/1/0670/0371/1670/files/27_31b2422a-7666-4dcf-bbd7-d11d330263fe.png?v=1731613182",
+    ],
+    "910-nineten-yuza-matterhorn-2-0": [
+        "https://cdn.shopify.com/s/files/1/0670/0371/1670/files/01_c685e7cb-a81c-441d-b8ca-3b7b8d7f20da.jpg?v=1797844750",
+        "https://cdn.shopify.com/s/files/1/0670/0371/1670/files/15-2_9f1af076-c0bc-4196-b288-16d964312f56.png?v=1731613184",
+    ],
+    "910-nineten-haze-eternal": [
+        "https://cdn.shopify.com/s/files/1/0670/0371/1670/files/HAZE_ETERNAL-BLACK-DARK_GRAY_1.jpg?v=1766483372",
+    ],
+    "kanky-story-gozen": [
+        "https://d2kchovjbwl1tk.cloudfront.net/vendor/11367/product/Gozen___Black_M_Blue_a_1754722611153.jpg",
+    ],
+    "kanky-story-honjo-v2": [
+        "https://d2kchovjbwl1tk.cloudfront.net/vendor/11367/product/HONJO_V2_WEB___Black_Blue_a_1771478135669.jpg",
+        "https://d2kchovjbwl1tk.cloudfront.net/vendor/11367/product/HONJO_V2_WEB___Black_Blue_a_1771478135669_resized512-jpg.webp",
+    ],
+    "ardiles-trail-gerbera-2-0": [
+        "https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/catalog-image/90/MTA-181153600/ardiles_ardiles_trail_gerbera_2-0_sepatu_lari_-_coffee_full01_g6qn019t.jpg",
+    ],
+    "ardiles-nfinity-runactive": [
+        "https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/catalog-image/110/MTA-180884755/ardiles_ardiles_nfinity_runactive_sepatu_lari_-_green_yellow_full01_g3hlqtm8.jpg",
+    ],
+    "ortuseight-sierra": [
+        "https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/catalog-image/103/MTA-182255179/brd-19594_ortuseight-sepatu-trail-running-sierra-smoke-green-mustard_full01-64c02320.jpg",
+    ],
 }
 
 

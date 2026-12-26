@@ -7,6 +7,13 @@ export type FootWidth = 'narrow' | 'normal' | 'wide';
 export type ArchSupport = 'neutral' | 'stability';
 export type Cushioning = 'plush' | 'balanced' | 'firm';
 export type PlateType = 'none' | 'nylon' | 'carbon';
+export type SizingFit = 'tts' | 'upsize_half' | 'upsize_full' | 'downsize_half';
+export type RunnerWeightProfile = 'standard' | 'heavy';
+
+export interface SizingAdvice {
+  fit: SizingFit;
+  noteId: string;
+}
 
 export interface ShoeColorway {
   primary: string;
@@ -19,8 +26,13 @@ export interface ShoeColorway {
 export interface ShoeBuyLinks {
   shopeeUrl?: string;
   tiktokUrl?: string;
+  tokopediaUrl?: string;
+  blibliUrl?: string;
+  officialStoreUrl?: string;
   shopeeQuery?: string;
   tiktokQuery?: string;
+  tokopediaQuery?: string;
+  blibliQuery?: string;
 }
 
 export interface RunningShoe {
@@ -46,6 +58,9 @@ export interface RunningShoe {
   upperMaterial: string;
   summaryId: string;
   prosId: string[];
+  consId: string[];
+  sizingAdvice: SizingAdvice;
+  heavyRunnerFriendly: boolean;
   colorway: ShoeColorway;
   image?: string;
   popularityScore: number;
@@ -66,6 +81,7 @@ export interface FinderAnswers {
   terrain?: Terrain | 'any';
   use?: UseCase | 'any';
   budgetMax?: number | null;
+  runnerWeight?: RunnerWeightProfile | 'any';
   footWidth?: FootWidth | 'any';
   archSupport?: ArchSupport | 'any';
   cushioning?: Cushioning | 'any';
@@ -77,6 +93,7 @@ export type FinderStepId =
   | 'terrain'
   | 'use'
   | 'budgetMax'
+  | 'runnerWeight'
   | 'footWidth'
   | 'archSupport'
   | 'cushioning'
@@ -103,7 +120,9 @@ export type MatchBadge =
   | 'Paling Cocok'
   | 'Alternatif Lokal'
   | 'Terbaik di Budget'
-  | 'Teringan';
+  | 'Teringan'
+  | 'Masuk saat Promo'
+  | 'Ramah BB >80kg';
 
 export interface MatchResult {
   shoe: RunningShoe;
@@ -111,6 +130,7 @@ export interface MatchResult {
   badges: MatchBadge[];
   reasons: string[];
   overBudget: boolean;
+  promoInBudget: boolean;
 }
 
 export interface MatchOutput {

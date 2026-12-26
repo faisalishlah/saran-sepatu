@@ -5,6 +5,7 @@ import type {
   FinderAnswers,
   FootWidth,
   PlateType,
+  RunnerWeightProfile,
   Terrain,
   UseCase,
 } from './types';
@@ -12,11 +13,12 @@ import type {
 export function serializeAnswersToHash(answers: FinderAnswers): string {
   const params = new URLSearchParams();
 
-  if (answers.terrain) params.set('terrain', answers.terrain);
-  if (answers.use) params.set('use', answers.use);
   if (answers.budgetMax !== undefined) {
     params.set('budget', answers.budgetMax === null ? 'any' : String(answers.budgetMax));
   }
+  if (answers.use) params.set('use', answers.use);
+  if (answers.terrain) params.set('terrain', answers.terrain);
+  if (answers.runnerWeight) params.set('rw', answers.runnerWeight);
   if (answers.footWidth) params.set('width', answers.footWidth);
   if (answers.archSupport) params.set('arch', answers.archSupport);
   if (answers.cushioning) params.set('cushion', answers.cushioning);
@@ -49,6 +51,11 @@ export function parseAnswersFromHash(hash: string): FinderAnswers {
     answers.budgetMax = null;
   } else if (budget && !Number.isNaN(Number(budget)) && Number(budget) > 0) {
     answers.budgetMax = Number(budget);
+  }
+
+  const rw = params.get('rw');
+  if (rw && ['standard', 'heavy', 'any'].includes(rw)) {
+    answers.runnerWeight = rw as RunnerWeightProfile | 'any';
   }
 
   const width = params.get('width');
@@ -85,6 +92,7 @@ export function answersToCatalogQuery(answers: FinderAnswers): string {
   if (answers.terrain && answers.terrain !== 'any') params.set('terrain', answers.terrain);
   if (answers.use && answers.use !== 'any') params.set('use', answers.use);
   if (answers.budgetMax && answers.budgetMax > 0) params.set('maxPrice', String(answers.budgetMax));
+  if (answers.runnerWeight === 'heavy') params.set('heavy', '1');
   if (answers.footWidth && answers.footWidth !== 'any') params.set('width', answers.footWidth);
   if (answers.archSupport && answers.archSupport !== 'any') params.set('arch', answers.archSupport);
   if (answers.cushioning && answers.cushioning !== 'any') params.set('cushion', answers.cushioning);

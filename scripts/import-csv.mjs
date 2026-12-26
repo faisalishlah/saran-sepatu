@@ -80,6 +80,16 @@ function main() {
       upperMaterial: row.upperMaterial,
       summaryId: row.summaryId,
       prosId: splitList(row.prosId),
+      consId: row.consId
+        ? splitList(row.consId)
+        : ['Periksa ulasan pengguna terbaru untuk ketahanan outsole.', 'Sensasi fit dapat berbeda tergantung bentuk kaki.'],
+      sizingAdvice: {
+        fit: row.sizingFit || 'tts',
+        noteId: row.sizingNote || 'Umumnya sesuai ukuran standar; sisakan ruang ±0,5–1 cm di depan jari.',
+      },
+      heavyRunnerFriendly:
+        row.heavyRunnerFriendly === 'true' ||
+        (row.heavyRunnerFriendly === '' && Number(row.stackHeelMm) >= 36 && row.plate !== 'carbon'),
       colorway: {
         primary: row.colorPrimary || '#0F172A',
         secondary: row.colorSecondary || '#F8FAFC',
@@ -91,8 +101,13 @@ function main() {
       buyLinks: {
         ...(row.shopeeUrl ? { shopeeUrl: row.shopeeUrl } : {}),
         ...(row.tiktokUrl ? { tiktokUrl: row.tiktokUrl } : {}),
+        ...(row.tokopediaUrl ? { tokopediaUrl: row.tokopediaUrl } : {}),
+        ...(row.blibliUrl ? { blibliUrl: row.blibliUrl } : {}),
+        ...(row.officialStoreUrl ? { officialStoreUrl: row.officialStoreUrl } : {}),
         ...(row.shopeeQuery ? { shopeeQuery: row.shopeeQuery } : {}),
         ...(row.tiktokQuery ? { tiktokQuery: row.tiktokQuery } : {}),
+        ...(row.tokopediaQuery ? { tokopediaQuery: row.tokopediaQuery } : {}),
+        ...(row.blibliQuery ? { blibliQuery: row.blibliQuery } : {}),
       },
     };
   });

@@ -10,11 +10,21 @@ import {
   Shuffle,
   ArrowUpRight,
   CheckCircle2,
+  AlertTriangle,
+  Ruler,
+  ShieldCheck,
+  Globe,
 } from 'lucide-react';
 import type { MatchBadge, RunningShoe } from '@/lib/types';
 import { ShoeVisual } from './ShoeVisual';
 import { useCompare } from '@/context/CompareContext';
-import { getShopeeLink, getTikTokShopLink } from '@/lib/affiliate';
+import {
+  MARKETPLACE_SAFETY_TIP,
+  getOfficialStoreLink,
+  getShopeeLink,
+  getTikTokShopLink,
+  getTokopediaLink,
+} from '@/lib/affiliate';
 import { trackEvent } from '@/lib/analytics';
 import {
   ARCH_SUPPORT_LABELS,
@@ -22,6 +32,7 @@ import {
   FOOT_WIDTH_LABELS,
   PLATE_LABELS,
   PRICE_DISCLAIMER_SHORT,
+  SIZING_FIT_LABELS,
   TERRAIN_LABELS,
   USE_CASE_LABELS,
   formatMm,
@@ -65,7 +76,9 @@ export function ShoeDetailModal({
 
   const compared = isInCompare(shoe.slug);
   const shopeeUrl = getShopeeLink(shoe);
+  const tokopediaUrl = getTokopediaLink(shoe);
   const tiktokUrl = getTikTokShopLink(shoe);
+  const officialUrl = getOfficialStoreLink(shoe);
   const priceTier = getPriceTier(shoe.priceIdr);
 
   const specs = [
@@ -74,6 +87,7 @@ export function ShoeDetailModal({
     { label: 'Tujuan Lari', value: shoe.useCases.map((u) => USE_CASE_LABELS[u]).join(', ') },
     { label: 'Lebar Kaki', value: shoe.footWidth.map((w) => FOOT_WIDTH_LABELS[w]).join(', ') },
     { label: 'Stabilitas', value: ARCH_SUPPORT_LABELS[shoe.archSupport] },
+    { label: 'Ramah BB > 80 kg', value: shoe.heavyRunnerFriendly ? 'Ya (Direkomendasikan)' : 'Kurang disarankan' },
     { label: 'Tipe Plat', value: PLATE_LABELS[shoe.plate] },
     { label: 'Midsole / Busa', value: shoe.foamTech },
     { label: 'Material Upper', value: shoe.upperMaterial },
@@ -94,7 +108,7 @@ export function ShoeDetailModal({
       >
         {/* Top bar */}
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#E5E7EB] bg-white/95 px-5 py-3.5 backdrop-blur-md">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             <span
               className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${
                 shoe.brandOrigin === 'local'
@@ -107,6 +121,11 @@ export function ShoeDetailModal({
             <span className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[11px] font-semibold text-[#334155]">
               {priceTier.label}
             </span>
+            {shoe.heavyRunnerFriendly && (
+              <span className="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[11px] font-bold text-sky-800">
+                Ramah BB &gt;80kg
+              </span>
+            )}
             {matchScore !== undefined && (
               <span className="rounded-full bg-[#FF4D1C] px-2.5 py-0.5 text-[11px] font-bold text-white font-mono-nums">
                 {matchScore}% Cocok
@@ -116,7 +135,7 @@ export function ShoeDetailModal({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F1F5F9] text-[#334155] transition-colors hover:bg-[#E2E8F0] hover:text-[#111318]"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F1F5F9] text-[#334155] transition-colors hover:bg-[#E2E8F0] hover:text-[#111318]"
             aria-label="Tutup detail sepatu"
           >
             <X className="h-4 w-4" />
@@ -131,7 +150,13 @@ export function ShoeDetailModal({
                 {matchBadges.map((badge) => (
                   <span
                     key={badge}
-                    className="rounded-full border border-[#10B981]/30 bg-[#10B981]/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#047857]"
+                    className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                      badge === 'Masuk saat Promo'
+                        ? 'border-amber-300 bg-amber-50 text-amber-800'
+                        : badge === 'Ramah BB >80kg'
+                        ? 'border-sky-300 bg-sky-50 text-sky-800'
+                        : 'border-[#10B981]/30 bg-[#10B981]/15 text-[#047857]'
+                    }`}
                   >
                     {badge}
                   </span>
@@ -178,8 +203,34 @@ export function ShoeDetailModal({
             </div>
           )}
 
+          {/* Sizing Advice */}
+          <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-[#E5E7EB] bg-[#F8F9FB] p-3.5">
+            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-[#111318] shadow-xs">
+              <Ruler className="h-4 w-4" />
+            </span>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                  Panduan Ukuran
+                </span>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[10.5px] font-bold ${
+                    shoe.sizingAdvice.fit === 'tts'
+                      ? 'bg-[#ECFDF5] text-[#047857]'
+                      : 'bg-amber-100 text-amber-800'
+                  }`}
+                >
+                  {SIZING_FIT_LABELS[shoe.sizingAdvice.fit]}
+                </span>
+              </div>
+              <p className="mt-1 text-xs leading-relaxed text-[#334155]">
+                {shoe.sizingAdvice.noteId}
+              </p>
+            </div>
+          </div>
+
           {/* 4 highlight spec tiles */}
-          <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             <div className="rounded-xl bg-[#F1F5F9] p-3">
               <div className="text-[11px] font-medium text-[#64748B]">Berat</div>
               <div className="mt-0.5 font-mono-nums text-sm font-bold text-[#111318]">
@@ -206,14 +257,14 @@ export function ShoeDetailModal({
             </div>
           </div>
 
-          {/* Daily price volatility disclaimer */}
+          {/* Daily price volatility disclaimer + Official Store safety tip */}
           <div className="mt-4 rounded-xl border border-[#E5E7EB] bg-[#F8F9FB] px-3 py-2 text-[11px] leading-snug text-[#64748B]">
             <strong className="font-semibold text-[#334155]">{PRICE_DISCLAIMER_SHORT}.</strong>{' '}
-            Harga promo &amp; ukuran berbeda tiap hari — klik tombol di bawah untuk cek harga live.
+            Harga promo &amp; ukuran berbeda tiap hari — cek harga live di marketplace resmi di bawah.
           </div>
 
           {/* Primary Affiliate Buy CTAs */}
-          <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-3">
             <a
               href={shopeeUrl}
               target="_blank"
@@ -226,10 +277,27 @@ export function ShoeDetailModal({
                   priceIdr: shoe.priceIdr,
                 })
               }
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#FF4D1C] px-4 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-92"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#FF4D1C] px-3 py-2.5 text-xs font-bold text-white transition-opacity hover:opacity-92"
             >
-              Cek Harga Live · Shopee
-              <ExternalLink className="h-4 w-4" />
+              Shopee (Mall/Ori)
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+            <a
+              href={tokopediaUrl}
+              target="_blank"
+              rel="noopener noreferrer sponsored"
+              onClick={() =>
+                trackEvent('affiliate_click', {
+                  marketplace: 'tokopedia',
+                  slug: shoe.slug,
+                  brand: shoe.brand,
+                  priceIdr: shoe.priceIdr,
+                })
+              }
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#059669] px-3 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#047857]"
+            >
+              Tokopedia Official
+              <ExternalLink className="h-3.5 w-3.5" />
             </a>
             <a
               href={tiktokUrl}
@@ -243,11 +311,37 @@ export function ShoeDetailModal({
                   priceIdr: shoe.priceIdr,
                 })
               }
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#111318] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#1E222B]"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#111318] px-3 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#1E222B]"
             >
-              Cek Harga Live · TikTok Shop
-              <ExternalLink className="h-4 w-4" />
+              TikTok Shop
+              <ExternalLink className="h-3.5 w-3.5" />
             </a>
+          </div>
+
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-[#64748B]">
+            <span className="inline-flex items-center gap-1">
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#059669]" />
+              {MARKETPLACE_SAFETY_TIP}
+            </span>
+            {officialUrl && (
+              <a
+                href={officialUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() =>
+                  trackEvent('affiliate_click', {
+                    marketplace: 'official_web',
+                    slug: shoe.slug,
+                    brand: shoe.brand,
+                  })
+                }
+                className="inline-flex items-center gap-1 font-semibold text-[#111318] hover:text-[#FF4D1C] hover:underline"
+              >
+                <Globe className="h-3 w-3" />
+                Web Resmi Brand
+                <ExternalLink className="h-2.5 w-2.5" />
+              </a>
+            )}
           </div>
 
           {/* Action buttons */}
@@ -282,19 +376,37 @@ export function ShoeDetailModal({
             </Link>
           </div>
 
-          {/* Pros */}
-          <div className="mt-6">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#64748B]">
-              Kelebihan Utama
-            </h3>
-            <ul className="mt-2.5 space-y-2">
-              {shoe.prosId.map((pro) => (
-                <li key={pro} className="flex items-start gap-2 text-sm text-[#334155]">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#FF4D1C]" />
-                  <span>{pro}</span>
-                </li>
-              ))}
-            </ul>
+          {/* Pros & Cons (Honest Trade-offs!) */}
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="rounded-2xl border border-[#10B981]/25 bg-[#ECFDF5]/45 p-4">
+              <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#047857]">
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                Kelebihan Utama
+              </h3>
+              <ul className="mt-2.5 space-y-2">
+                {shoe.prosId.map((pro) => (
+                  <li key={pro} className="flex items-start gap-2 text-xs leading-relaxed text-[#1E293B]">
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#10B981]" />
+                    <span>{pro}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="rounded-2xl border border-amber-200 bg-amber-50/55 p-4">
+              <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-800">
+                <AlertTriangle className="h-3.5 w-3.5" />
+                Perlu Diperhatikan
+              </h3>
+              <ul className="mt-2.5 space-y-2">
+                {shoe.consId.map((con) => (
+                  <li key={con} className="flex items-start gap-2 text-xs leading-relaxed text-[#1E293B]">
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+                    <span>{con}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
 
           {/* Spec table */}

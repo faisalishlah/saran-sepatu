@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { RUNNING_SHOES } from '@/data/categories/running';
-import { RUNNING_FINDER_STEPS } from '@/data/categories/running/config';
+import { RUNNING_FINDER_STEPS, type QuickPreset } from '@/data/categories/running/config';
 import {
   getOptionAvailability,
   getRecommendedOption,
@@ -94,6 +94,27 @@ export default function FinderPage() {
     setAnswers((prev) => ({ ...prev, budgetMax: value }));
   };
 
+  const handleApplyPreset = (preset: QuickPreset) => {
+    setAnswers(preset.answers);
+    setStepIndex(RUNNING_FINDER_STEPS.length);
+    trackEvent('preset_click', { presetId: preset.id });
+    const finalMatch = matchRunningShoes(RUNNING_SHOES, preset.answers);
+    trackEvent('quiz_complete', {
+      matched: finalMatch.totalMatched,
+      topSlug: finalMatch.results[0]?.shoe.slug,
+      presetId: preset.id,
+    });
+  };
+
+  const handleFinishEarly = () => {
+    setStepIndex(RUNNING_FINDER_STEPS.length);
+    trackEvent('quiz_complete', {
+      matched: matchOutput.totalMatched,
+      topSlug: matchOutput.results[0]?.shoe.slug,
+      fastMode: true,
+    });
+  };
+
   const handleNext = () => {
     if (currentStep?.id === 'budgetMax' && answers.budgetMax === undefined) {
       setAnswers((prev) => ({ ...prev, budgetMax: null }));
@@ -163,6 +184,7 @@ export default function FinderPage() {
         <KineticQuizBar
           stepIndex={stepIndex}
           answers={answers}
+          hasAnyAnswer={hasAnyAnswer}
           activeResult={topResult}
           topResults={matchOutput.results}
           totalMatched={matchOutput.totalMatched}
@@ -172,6 +194,8 @@ export default function FinderPage() {
           onJumpToStep={setStepIndex}
           onSelectChoice={handleSelectChoice}
           onBudgetChange={handleBudgetChange}
+          onApplyPreset={handleApplyPreset}
+          onFinishEarly={handleFinishEarly}
           onNext={handleNext}
           onBack={handleBack}
           onReset={handleReset}

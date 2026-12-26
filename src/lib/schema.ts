@@ -15,8 +15,18 @@ export const ShoeColorwaySchema = z.object({
 export const ShoeBuyLinksSchema = z.object({
   shopeeUrl: z.string().url().optional(),
   tiktokUrl: z.string().url().optional(),
+  tokopediaUrl: z.string().url().optional(),
+  blibliUrl: z.string().url().optional(),
+  officialStoreUrl: z.string().url().optional(),
   shopeeQuery: z.string().min(1).optional(),
   tiktokQuery: z.string().min(1).optional(),
+  tokopediaQuery: z.string().min(1).optional(),
+  blibliQuery: z.string().min(1).optional(),
+});
+
+export const SizingAdviceSchema = z.object({
+  fit: z.enum(['tts', 'upsize_half', 'upsize_full', 'downsize_half']),
+  noteId: z.string().min(5),
 });
 
 export const RunningShoeSchema = z.object({
@@ -47,6 +57,9 @@ export const RunningShoeSchema = z.object({
   upperMaterial: z.string().min(1),
   summaryId: z.string().min(10),
   prosId: z.array(z.string().min(3)).min(2),
+  consId: z.array(z.string().min(3)).min(2),
+  sizingAdvice: SizingAdviceSchema,
+  heavyRunnerFriendly: z.boolean(),
   colorway: ShoeColorwaySchema,
   image: z.string().optional(),
   popularityScore: z.number().min(1).max(100),

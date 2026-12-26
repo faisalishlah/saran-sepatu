@@ -5,13 +5,14 @@ import type {
   FootWidth,
   PlateType,
   RunningShoe,
+  SizingFit,
   Terrain,
   UseCase,
 } from './types';
 
 export const PRICE_DISCLAIMER_SHORT = 'Kisaran pasaran · harga promo berubah tiap hari';
 export const PRICE_DISCLAIMER_FULL =
-  'Kisaran harga berdasarkan pantauan ritel & marketplace Indonesia. Harga bisa berubah setiap hari tergantung promo, voucher, dan ukuran — cek harga live di Shopee atau TikTok Shop.';
+  'Kisaran harga berdasarkan pantauan ritel & marketplace Indonesia. Harga bisa berubah setiap hari tergantung promo, voucher, dan ukuran — cek harga live di Shopee, Tokopedia, atau TikTok Shop.';
 
 type PriceInput = Pick<RunningShoe, 'priceIdr' | 'priceMinIdr' | 'priceMaxIdr'>;
 
@@ -50,7 +51,7 @@ export function getEstimatedPriceRange(shoe: PriceInput): { min: number; max: nu
 
   if (anchor < 600_000) {
     const step = 50_000;
-    min = Math.max(250_000, floorToStep(anchor * 0.85, step));
+    min = Math.max(200_000, floorToStep(anchor * 0.85, step));
     max = Math.max(min + 100_000, ceilToStep(anchor * 1.08, step));
   } else if (anchor < 1_500_000) {
     const step = 50_000;
@@ -158,4 +159,18 @@ export const PLATE_LABELS: Record<PlateType, string> = {
 export const BRAND_ORIGIN_LABELS: Record<BrandOrigin, string> = {
   local: 'Lokal ID',
   global: 'Global',
+};
+
+export const SIZING_FIT_LABELS: Record<SizingFit, string> = {
+  tts: 'Sesuai Ukuran (True to Size)',
+  upsize_half: 'Naik +0,5 Ukuran',
+  upsize_full: 'Naik +1 Ukuran',
+  downsize_half: 'Turun -0,5 Ukuran',
+};
+
+export const SIZING_FIT_SHORT: Record<SizingFit, string> = {
+  tts: 'True to Size',
+  upsize_half: 'Upsize +0,5',
+  upsize_full: 'Upsize +1',
+  downsize_half: 'Downsize -0,5',
 };

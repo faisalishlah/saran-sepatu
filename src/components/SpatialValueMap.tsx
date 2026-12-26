@@ -10,6 +10,10 @@ import {
   Check,
   Shuffle,
   ExternalLink,
+  Share2,
+  Download,
+  CheckCircle2,
+  Loader2,
 } from 'lucide-react';
 import type { FinderAnswers, MatchResult, RunningShoe } from '@/lib/types';
 import {
@@ -21,7 +25,8 @@ import {
   type MapNode,
 } from '@/lib/matching/map-layout';
 import { answersToCatalogQuery } from '@/lib/url-state';
-import { getShopeeLink, getTikTokShopLink } from '@/lib/affiliate';
+import { getShopeeLink, getTikTokShopLink, getTokopediaLink } from '@/lib/affiliate';
+import { copyFinderResultLink, shareOrDownloadTop3Card } from '@/lib/share-card';
 import { trackEvent } from '@/lib/analytics';
 import { useCompare } from '@/context/CompareContext';
 import {
@@ -51,6 +56,14 @@ interface SpatialValueMapProps {
 
 const LIST_PAGE_SIZE = 24;
 
+function getBadgeStyle(badge: string): string {
+  if (badge === 'Masuk saat Promo') return 'border-amber-300 bg-amber-50 text-amber-800';
+  if (badge === 'Ramah BB >80kg') return 'border-sky-300 bg-sky-50 text-sky-800';
+  if (badge === 'Alternatif Lokal') return 'border-[#10B981]/30 bg-[#ECFDF5] text-[#047857]';
+  if (badge === 'Paling Cocok') return 'border-[#FF4D1C]/30 bg-[#FFF1ED] text-[#FF4D1C]';
+  return 'border-[#E5E7EB] bg-[#F1F5F9] text-[#334155]';
+}
+
 export function SpatialValueMap({
   allShoes,
   results,
@@ -66,6 +79,45 @@ export function SpatialValueMap({
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'map' | 'list'>('map');
   const [listVisibleCount, setListVisibleCount] = useState(LIST_PAGE_SIZE);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [generatingCard, setGeneratingCard] = useState(false);
+
+  // Mobile-first default: start on Peringkat list view for < 640px viewports
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches) {
+      setViewMode('list');
+    }
+  }, []);
+
+  const switchViewMode = (mode: 'map' | 'list') => {
+    if (mode !== viewMode) {
+      setHoveredId(null);
+      setViewMode(mode);
+      trackEvent('view_mode_switch', { mode });
+    }
+  };
+
+  const handleCopyShareLink = async () => {
+    const ok = await copyFinderResultLink(answers);
+    if (ok) {
+      setCopiedLink(true);
+      trackEvent('share_link', { source: 'ranking_header' });
+      setTimeout(() => setCopiedLink(false), 2000);
+    }
+  };
+
+  const handleDownloadShareCard = async () => {
+    if (results.length === 0 || generatingCard) return;
+    setGeneratingCard(true);
+    try {
+      const outcome = await shareOrDownloadTop3Card(results, answers);
+      trackEvent('share_card_download', { source: 'ranking_header', outcome });
+    } catch {
+      // Ignore canvas error gracefully
+    } finally {
+      setGeneratingCard(false);
+    }
+  };
 
   // Measure the 2D playground for GPU-composited translate3d positioning
   const stageRef = useRef<HTMLDivElement>(null);
@@ -178,7 +230,7 @@ export function SpatialValueMap({
 
   return (
     <div className="relative flex h-full w-full flex-col overflow-hidden bg-[#F8F9FB]">
-      {/* Compact Top Map Toolbar with 5 Interactive Modes + Desktop/Mobile Peta|Daftar */}
+      {/* Compact Top Map Toolbar with 5 Interactive Modes + Desktop/Mobile Peta|Peringkat */}
       <div className="relative z-30 flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB]/80 bg-[#F8F9FB]/95 px-3 py-2 backdrop-blur-sm sm:px-6">
         <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto subtle-scroll">
           {/* 5-Mode Selector */}
@@ -197,8 +249,7 @@ export function SpatialValueMap({
                   aria-selected={active}
                   onClick={() => {
                     onChangeMapMode(m.id);
-                    setViewMode('map');
-                    setHoveredId(null);
+                    switchViewMode('map');
                   }}
                   title={m.description}
                   className={`whitespace-nowrap rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
@@ -216,11 +267,11 @@ export function SpatialValueMap({
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          {/* Desktop & Mobile Peta / Daftar View Switcher */}
+          {/* Desktop & Mobile Peta / Peringkat View Switcher */}
           <div className="inline-flex shrink-0 items-center rounded-xl border border-[#E5E7EB] bg-white p-0.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
             <button
               type="button"
-              onClick={() => setViewMode('map')}
+              onClick={() => switchViewMode('map')}
               className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold transition-colors ${
                 viewMode === 'map'
                   ? 'bg-[#FF4D1C] text-white'
@@ -229,28 +280,25 @@ export function SpatialValueMap({
               aria-label="Mode peta koordinat"
             >
               <MapIcon className="h-3 w-3" />
-              <span className="hidden sm:inline">Peta</span>
+              <span>Peta</span>
             </button>
             <button
               type="button"
-              onClick={() => {
-                setHoveredId(null);
-                setViewMode('list');
-              }}
+              onClick={() => switchViewMode('list')}
               className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold transition-colors ${
                 viewMode === 'list'
                   ? 'bg-[#FF4D1C] text-white'
                   : 'text-[#64748B] hover:text-[#111318]'
               }`}
-              aria-label="Mode daftar peringkat"
+              aria-label="Mode peringkat rekomendasi"
             >
               <List className="h-3 w-3" />
-              <span className="hidden sm:inline">Daftar</span>
+              <span>Peringkat</span>
             </button>
           </div>
 
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold font-mono-nums ${
+            className={`hidden items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold font-mono-nums sm:inline-flex ${
               overBudgetFallback
                 ? 'border-amber-300 bg-amber-50 text-amber-800'
                 : 'border-[#10B981]/30 bg-[#ECFDF5] text-[#047857]'
@@ -266,7 +314,7 @@ export function SpatialValueMap({
 
           <Link
             href={catalogHref}
-            className="hidden items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-[#334155] transition-colors hover:bg-[#E2E8F0]/70 hover:text-[#111318] sm:inline-flex"
+            className="hidden items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-[#334155] transition-colors hover:bg-[#E2E8F0]/70 hover:text-[#111318] md:inline-flex"
           >
             Katalog
             <ArrowRight className="h-3 w-3" />
@@ -274,30 +322,54 @@ export function SpatialValueMap({
         </div>
       </div>
 
-      {/* RANKED LIST / GRID VIEW (Desktop & Mobile!) */}
+      {/* RANKED VIEW (Peringkat — Mobile Default & Desktop Option!) */}
       {viewMode === 'list' ? (
         <div className="flex-1 overflow-y-auto px-3 py-4 sm:px-6 subtle-scroll animate-step-in">
           <div className="mx-auto max-w-6xl">
-            <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="font-display text-base font-extrabold text-[#111318]">
                   Peringkat {results.length} Sepatu Lari Cocok
                 </h2>
                 <p className="text-[11px] text-[#64748B]">{PRICE_DISCLAIMER_SHORT}</p>
               </div>
-              <button
-                type="button"
-                onClick={() => setViewMode('map')}
-                className="text-xs font-semibold text-[#FF4D1C] hover:underline"
-              >
-                Kembali ke Peta →
-              </button>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {results.length > 0 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={handleCopyShareLink}
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#111318] hover:bg-[#F1F5F9]"
+                    >
+                      {copiedLink ? <Check className="h-3 w-3 text-[#047857]" /> : <Share2 className="h-3 w-3" />}
+                      {copiedLink ? 'Tersalin' : 'Salin Link'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleDownloadShareCard}
+                      disabled={generatingCard}
+                      className="inline-flex items-center gap-1 rounded-lg bg-[#111318] px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-[#FF4D1C] disabled:opacity-60"
+                    >
+                      {generatingCard ? <Loader2 className="h-3 w-3 animate-spin" /> : <Download className="h-3 w-3" />}
+                      Kartu Top 3
+                    </button>
+                  </>
+                )}
+                <button
+                  type="button"
+                  onClick={() => switchViewMode('map')}
+                  className="ml-1 text-xs font-semibold text-[#FF4D1C] hover:underline"
+                >
+                  Lihat Peta →
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {visibleListResults.map((item, idx) => {
                 const compared = isInCompare(item.shoe.slug);
                 const tier = getPriceTier(item.shoe.priceIdr);
+                const showReasons = hasAnyAnswer && (idx < 6 || item.promoInBudget) && item.reasons.length > 0;
                 return (
                   <article
                     key={item.shoe.id}
@@ -353,6 +425,32 @@ export function SpatialValueMap({
                         <span className="text-[10px] text-[#64748B]">{tier.label}</span>
                       </div>
 
+                      {/* Smart Badges (Promo, Heavy Runner, Local Alt, etc.) */}
+                      {hasAnyAnswer && item.badges.length > 0 && (
+                        <div className="mt-2 flex flex-wrap gap-1">
+                          {item.badges.slice(0, 3).map((b) => (
+                            <span
+                              key={b}
+                              className={`rounded-full border px-1.5 py-0.5 text-[9.5px] font-bold ${getBadgeStyle(b)}`}
+                            >
+                              {b}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* Direct Match Reasons on Card */}
+                      {showReasons && (
+                        <ul className="mt-2 space-y-1 rounded-xl bg-[#F8F9FB] px-2.5 py-2 text-[10.5px] text-[#334155]">
+                          {item.reasons.slice(0, 2).map((reason) => (
+                            <li key={reason} className="flex items-start gap-1.5">
+                              <CheckCircle2 className="mt-0.5 h-3 w-3 shrink-0 text-[#10B981]" />
+                              <span className="leading-snug">{reason}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+
                       <div className="mt-2 flex flex-wrap gap-1 text-[10px] font-medium text-[#334155]">
                         <span className="rounded bg-[#F1F5F9] px-1.5 py-0.5 font-mono-nums">
                           {formatWeight(item.shoe.weightGrams)}
@@ -370,7 +468,7 @@ export function SpatialValueMap({
                         </span>
                       </div>
 
-                      <div className="mt-auto flex items-center gap-1.5 pt-3">
+                      <div className="mt-auto flex items-center gap-1 pt-3">
                         <a
                           href={getShopeeLink(item.shoe)}
                           target="_blank"
@@ -382,10 +480,26 @@ export function SpatialValueMap({
                               source: 'map_list_view',
                             })
                           }
-                          className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-[#FF4D1C] px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-[#E53E10]"
+                          className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-[#FF4D1C] px-2 py-1.5 text-[10.5px] font-semibold text-white hover:bg-[#E53E10]"
                         >
-                          Cek Shopee
-                          <ExternalLink className="h-3 w-3" />
+                          Shopee
+                          <ExternalLink className="h-2.5 w-2.5" />
+                        </a>
+                        <a
+                          href={getTokopediaLink(item.shoe)}
+                          target="_blank"
+                          rel="noopener noreferrer sponsored"
+                          onClick={() =>
+                            trackEvent('affiliate_click', {
+                              marketplace: 'tokopedia',
+                              slug: item.shoe.slug,
+                              source: 'map_list_view',
+                            })
+                          }
+                          className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-[#059669] px-2 py-1.5 text-[10.5px] font-semibold text-white hover:bg-[#047857]"
+                        >
+                          Tokped
+                          <ExternalLink className="h-2.5 w-2.5" />
                         </a>
                         <a
                           href={getTikTokShopLink(item.shoe)}
@@ -398,10 +512,10 @@ export function SpatialValueMap({
                               source: 'map_list_view',
                             })
                           }
-                          className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-[#111318] px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-[#1E222B]"
+                          className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-[#111318] px-2 py-1.5 text-[10.5px] font-semibold text-white hover:bg-[#1E222B]"
                         >
-                          Cek TikTok
-                          <ExternalLink className="h-3 w-3" />
+                          TikTok
+                          <ExternalLink className="h-2.5 w-2.5" />
                         </a>
                         <button
                           type="button"
@@ -693,16 +807,13 @@ export function SpatialValueMap({
                     <div className="h-9 w-16 sm:h-11 sm:w-[82px]">
                       <ShoeVisual shoe={shoe} showShadow={false} className="h-full w-full" />
                     </div>
-                    <div className="mt-0.5 flex items-center gap-1 whitespace-nowrap rounded-md border border-[#E5E7EB]/90 bg-white/92 px-1.5 py-0.5 shadow-[0_1px_4px_rgba(15,23,42,0.06)] backdrop-blur-xs">
+                    <div className="mt-0.5 hidden items-center gap-1 whitespace-nowrap rounded-md border border-[#E5E7EB]/90 bg-white/92 px-1.5 py-0.5 shadow-[0_1px_4px_rgba(15,23,42,0.06)] backdrop-blur-xs sm:flex">
                       {shoe.brandOrigin === 'local' && (
                         <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" />
                       )}
-                      <span className="hidden text-[9px] font-bold text-[#111318] sm:inline">
+                      <span className="text-[9px] font-bold text-[#111318]">
                         {hasAnyAnswer ? `${score}% · ` : ''}
                         {shoe.name.split(' ').slice(0, 2).join(' ')}
-                      </span>
-                      <span className="font-mono-nums text-[8px] font-bold text-[#64748B] sm:hidden">
-                        {formatPriceApprox(shoe).replace('Rp ', '')}
                       </span>
                     </div>
                   </button>

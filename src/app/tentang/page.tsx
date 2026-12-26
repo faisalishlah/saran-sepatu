@@ -38,10 +38,10 @@ export default function AboutPage() {
             </h2>
           </div>
           <p className="mt-3 text-sm leading-relaxed text-[#334155]">
-            Spesifikasi teknis (berat, heel-to-toe drop, stack height, tipe plat, dan karakter busa) dikurasi dari publikasi resmi brand serta pengujian komunitas lari. Mesin pencocokan kami menggabungkan <strong>filter wajib</strong> (medan lari dan anggaran) dengan <strong>skor tertimbang</strong> pada tujuan lari, stabilitas, lebar kaki, bantalan, tipe plat, dan asal brand.
+            Spesifikasi teknis (berat, heel-to-toe drop, stack height, tipe plat, karakter busa, <strong>panduan ukuran</strong>, serta catatan <strong>kekurangan jujur</strong>) dikurasi dari publikasi resmi brand dan pengujian komunitas lari. Mesin pencocokan kami menggabungkan <strong>filter wajib</strong> (medan lari dan anggaran) dengan <strong>skor tertimbang</strong> pada tujuan lari, kebutuhan proteksi sendi (<strong>BB &gt; 80 kg</strong>), stabilitas, lebar kaki, bantalan, tipe plat, dan asal brand.
           </p>
           <p className="mt-2 text-sm leading-relaxed text-[#334155]">
-            Karena harga sepatu di marketplace berubah setiap hari mengikuti promo, flash sale, voucher, dan ketersediaan ukuran, SaranSepatu menampilkan <strong>Kisaran Harga Pasaran</strong> (bukan satu angka kaku) beserta kelas harga. Gunakan tombol <strong>Cek Harga Live</strong> menuju Shopee atau TikTok Shop untuk memastikan harga terbaik hari ini.
+            Karena harga sepatu di marketplace berubah setiap hari mengikuti promo, flash sale, dan voucher, SaranSepatu menampilkan <strong>Kisaran Harga Pasaran</strong>. Sepatu yang harga normalnya sedikit di atas budget namun bisa turun masuk anggaran saat promo tetap ditampilkan dengan label <strong>&ldquo;Masuk saat Promo&rdquo;</strong>. Kamu juga bisa menyusun kombinasi 2 sepatu sekaligus di fitur <Link href="/rotasi" className="font-semibold text-[#FF4D1C] hover:underline">Rotasi Sepatu</Link>.
           </p>
         </section>
 
@@ -51,14 +51,14 @@ export default function AboutPage() {
               <HeartHandshake className="h-4 w-4" />
             </span>
             <h2 className="font-display text-lg font-bold text-[#111318]">
-              Transparansi Afiliasi (Shopee &amp; TikTok Shop)
+              Keamanan Official Store &amp; Transparansi Afiliasi
             </h2>
           </div>
           <p className="mt-3 text-sm leading-relaxed text-[#334155]">
-            Beberapa tautan pembelian menuju <strong>Shopee</strong> dan <strong>TikTok Shop</strong> di situs ini dapat menggunakan tautan afiliasi. Jika kamu membeli melalui tautan tersebut, SaranSepatu dapat memperoleh komisi kecil tanpa biaya tambahan apa pun bagi kamu.
+            Untuk membantu menghindari produk tiruan (KW), tautan pencarian menuju <strong>Shopee</strong>, <strong>Tokopedia</strong>, dan <strong>TikTok Shop</strong> kami arahkan dengan filter <strong>Mall / Official Store</strong> bila tersedia, serta tautan langsung ke web resmi brand pada puluhan model populer.
           </p>
           <p className="mt-2 text-sm leading-relaxed text-[#334155]">
-            Urutan rekomendasi dan skor kecocokan dihitung murni oleh algoritma spesifikasi — brand atau toko tidak bisa membayar untuk menaikkan peringkat.
+            Beberapa tautan pembelian di situs ini dapat menggunakan tautan afiliasi (tanpa biaya tambahan bagi kamu). Urutan rekomendasi dan skor kecocokan dihitung murni oleh algoritma spesifikasi — brand atau toko tidak bisa membayar untuk menaikkan peringkat.
           </p>
         </section>
 

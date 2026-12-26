@@ -18,6 +18,7 @@ export function TopNav() {
   const navItems = [
     { href: '/', label: 'Finder', matchPath: '/' },
     { href: '/katalog', label: 'Katalog', matchPath: '/katalog' },
+    { href: '/rotasi', label: 'Rotasi', matchPath: '/rotasi' },
     { href: '/mirip', label: 'Cari Mirip', matchPath: '/mirip' },
     {
       href: compareSlugs.length > 0 ? `/bandingkan?ids=${compareSlugs.join(',')}` : '/bandingkan',

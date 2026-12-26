@@ -12,12 +12,12 @@ export function CompareTray() {
   const pathname = usePathname();
   const { compareShoes, removeCompare, clearCompare } = useCompare();
 
-  // Hide on compare page itself or finder root (unless user explicitly adds items on catalog/similar)
-  if (compareShoes.length === 0 || pathname.startsWith('/bandingkan')) {
+  // Hide on compare page itself or finder root so the bottom Finder console is never overlapped
+  if (compareShoes.length === 0 || pathname === '/' || pathname.startsWith('/bandingkan')) {
     return null;
   }
 
-  const compareHref = `/bandingkan?ids=${compareShoes.map((s) => s.slug).join(',')}`;
+  const compareHref = `/bandingkan/?ids=${compareShoes.map((s) => s.slug).join(',')}`;
 
   return (
     <div

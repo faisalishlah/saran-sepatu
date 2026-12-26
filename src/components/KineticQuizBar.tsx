@@ -27,24 +27,35 @@ import {
   MapPin,
   Globe2,
   Sparkles,
+  Share2,
+  Download,
+  Check,
+  Repeat2,
+  Loader2,
+  Shield,
 } from 'lucide-react';
 import {
   BUDGET_MAX,
   BUDGET_MIN,
   BUDGET_PRESETS,
   BUDGET_STEP,
+  CORE_STEPS_COUNT,
+  QUICK_PRESETS,
   RUNNING_FINDER_STEPS,
+  type QuickPreset,
 } from '@/data/categories/running/config';
 import type { FinderAnswers, FinderStepId, MatchResult } from '@/lib/types';
 import { formatIdrShort } from '@/lib/format';
 import { answersToCatalogQuery } from '@/lib/url-state';
-import { getShopeeLink, getTikTokShopLink } from '@/lib/affiliate';
+import { getShopeeLink, getTikTokShopLink, getTokopediaLink } from '@/lib/affiliate';
+import { copyFinderResultLink, shareOrDownloadTop3Card } from '@/lib/share-card';
 import { trackEvent } from '@/lib/analytics';
 import { useCompare } from '@/context/CompareContext';
 
 interface KineticQuizBarProps {
   stepIndex: number;
   answers: FinderAnswers;
+  hasAnyAnswer: boolean;
   activeResult: MatchResult | null;
   topResults: MatchResult[];
   totalMatched: number;
@@ -54,15 +65,18 @@ interface KineticQuizBarProps {
   onJumpToStep: (idx: number) => void;
   onSelectChoice: (stepId: FinderStepId, value: string) => void;
   onBudgetChange: (value: number | null) => void;
+  onApplyPreset: (preset: QuickPreset) => void;
+  onFinishEarly: () => void;
   onNext: () => void;
   onBack: () => void;
   onReset: () => void;
 }
 
 const SHORT_LABELS: Record<FinderStepId, string> = {
-  terrain: 'Medan',
-  use: 'Tujuan',
   budgetMax: 'Budget',
+  use: 'Tujuan',
+  terrain: 'Medan',
+  runnerWeight: 'Postur',
   footWidth: 'Lebar',
   archSupport: 'Stabilitas',
   cushioning: 'Bantalan',
@@ -89,6 +103,8 @@ function OptionIcon({ icon }: { icon: string }) {
       return <Trophy className={cls} />;
     case 'allrounder':
       return <Compass className={cls} />;
+    case 'heavy':
+      return <Shield className={cls} />;
     case 'narrow':
     case 'normal':
     case 'wide':
@@ -117,6 +133,7 @@ function OptionIcon({ icon }: { icon: string }) {
 export function KineticQuizBar({
   stepIndex,
   answers,
+  hasAnyAnswer,
   activeResult,
   topResults,
   totalMatched,
@@ -126,6 +143,8 @@ export function KineticQuizBar({
   onJumpToStep,
   onSelectChoice,
   onBudgetChange,
+  onApplyPreset,
+  onFinishEarly,
   onNext,
   onBack,
   onReset,
@@ -133,6 +152,8 @@ export function KineticQuizBar({
   const router = useRouter();
   const { setCompareList } = useCompare();
   const [showInfo, setShowInfo] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [generatingCard, setGeneratingCard] = useState(false);
 
   const isComplete = stepIndex >= RUNNING_FINDER_STEPS.length;
   const currentStep = isComplete ? null : RUNNING_FINDER_STEPS[stepIndex];
@@ -148,10 +169,35 @@ export function KineticQuizBar({
     const slugs = topResults.slice(0, 3).map((r) => r.shoe.slug);
     setCompareList(slugs);
     trackEvent('compare_open', { count: slugs.length, source: 'kinetic_bar_top3' });
-    router.push(`/bandingkan?ids=${slugs.join(',')}`);
+    router.push(`/bandingkan/?ids=${slugs.join(',')}`);
+  };
+
+  const handleCopyShareLink = async () => {
+    const ok = await copyFinderResultLink(answers);
+    if (ok) {
+      setCopiedLink(true);
+      trackEvent('share_link', { source: 'kinetic_complete' });
+      setTimeout(() => setCopiedLink(false), 2000);
+    }
+  };
+
+  const handleDownloadShareCard = async () => {
+    if (topResults.length === 0 || generatingCard) return;
+    setGeneratingCard(true);
+    try {
+      const outcome = await shareOrDownloadTop3Card(topResults, answers);
+      trackEvent('share_card_download', { source: 'kinetic_complete', outcome });
+    } catch {
+      // Silently ignore canvas failures on restricted environments
+    } finally {
+      setGeneratingCard(false);
+    }
   };
 
   const catalogHref = `/katalog${answersToCatalogQuery(answers)}`;
+  const rotationHref = activeBudget && activeBudget > 0
+    ? `/rotasi/?budget=${Math.min(6_000_000, Math.max(700_000, activeBudget * 2))}`
+    : '/rotasi';
 
   return (
     <section
@@ -160,38 +206,58 @@ export function KineticQuizBar({
     >
       <div className="rounded-2xl border border-black/10 bg-[#111318]/96 p-3.5 shadow-[0_18px_48px_rgba(15,23,42,0.22)] backdrop-blur-xl sm:rounded-3xl sm:p-4">
         {/* Top Interactive Step Breadcrumb Strip */}
-        <div className="mb-3 flex items-center justify-between gap-2 border-b border-white/[0.08] pb-2.5">
+        <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-white/[0.08] pb-2">
           <div className="flex min-w-0 items-center gap-1 overflow-x-auto subtle-scroll">
             {RUNNING_FINDER_STEPS.map((step, idx) => {
               const active = idx === stepIndex;
               const answered = isStepAnswered(step.id);
+              const showCoreDivider = idx === CORE_STEPS_COUNT;
               return (
-                <button
-                  key={step.id}
-                  type="button"
-                  onClick={() => {
-                    setShowInfo(false);
-                    onJumpToStep(idx);
-                  }}
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-medium transition-colors ${
-                    active
-                      ? 'bg-[#FF4D1C] font-semibold text-white'
-                      : answered
-                      ? 'bg-white/[0.07] text-[#F8FAFC] hover:bg-white/[0.12]'
-                      : 'text-[#64748B] hover:bg-white/[0.05] hover:text-[#CBD5E1]'
-                  }`}
-                >
-                  <span className="font-mono text-[10px]">0{idx + 1}</span>
-                  <span className="hidden sm:inline">{SHORT_LABELS[step.id]}</span>
-                  {answered && !active && (
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
+                <React.Fragment key={step.id}>
+                  {showCoreDivider && (
+                    <span
+                      className="mx-1 hidden h-4 w-px shrink-0 bg-white/15 sm:inline-block"
+                      title="Detail lanjutan (opsional)"
+                    />
                   )}
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowInfo(false);
+                      onJumpToStep(idx);
+                    }}
+                    className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-1.5 py-1 text-[11px] font-medium transition-colors sm:px-2 ${
+                      active
+                        ? 'bg-[#FF4D1C] font-semibold text-white'
+                        : answered
+                        ? 'bg-white/[0.07] text-[#F8FAFC] hover:bg-white/[0.12]'
+                        : idx >= CORE_STEPS_COUNT
+                        ? 'text-[#475569] hover:bg-white/[0.05] hover:text-[#CBD5E1]'
+                        : 'text-[#64748B] hover:bg-white/[0.05] hover:text-[#CBD5E1]'
+                    }`}
+                  >
+                    <span className="font-mono text-[10px]">0{idx + 1}</span>
+                    <span className="hidden md:inline">{SHORT_LABELS[step.id]}</span>
+                    {answered && !active && (
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
+                    )}
+                  </button>
+                </React.Fragment>
               );
             })}
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
+            {stepIndex >= 2 && !isComplete && (
+              <button
+                type="button"
+                onClick={onFinishEarly}
+                className="inline-flex h-7 items-center gap-1 rounded-lg bg-[#10B981]/20 px-2.5 text-[11px] font-bold text-[#34D399] transition-colors hover:bg-[#10B981]/30"
+              >
+                <span>Lihat Hasil</span>
+                <ArrowRight className="h-3 w-3" />
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -219,78 +285,153 @@ export function KineticQuizBar({
           </div>
         </div>
 
+        {/* One-Click Quick Presets Strip (shown on Step 01 when fresh) */}
+        {stepIndex === 0 && !hasAnyAnswer && (
+          <div className="mb-2.5 flex items-center gap-1.5 overflow-x-auto pb-0.5 subtle-scroll">
+            <span className="shrink-0 font-mono text-[9.5px] font-bold uppercase tracking-wider text-[#64748B]">
+              Pintasan:
+            </span>
+            {QUICK_PRESETS.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => onApplyPreset(preset)}
+                className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/12 bg-white/[0.06] px-2.5 py-1 text-[10.5px] font-semibold text-[#E2E8F0] transition-colors hover:border-[#FF4D1C]/60 hover:bg-[#FF4D1C]/15 hover:text-white"
+              >
+                <span>{preset.label}</span>
+                {preset.badge && (
+                  <span className="rounded bg-[#FF4D1C] px-1 py-0.2 text-[8px] font-bold uppercase text-white">
+                    {preset.badge}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+        )}
+
         <div key={isComplete ? 'done' : currentStep?.id} className="animate-step-in">
           {/* Completed Summary Console */}
           {isComplete && activeResult ? (
-            <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#10B981]">
-                    {overBudgetFallback ? 'Alternatif Terdekat' : 'Rekomendasi Siap'}
-                  </span>
-                  <span className="font-mono-nums text-[11px] text-[#94A3B8]">
-                    {totalMatched} model cocok
-                  </span>
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-col justify-between gap-2.5 md:flex-row md:items-center">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#10B981]">
+                      {overBudgetFallback ? 'Alternatif Terdekat' : 'Rekomendasi Siap'}
+                    </span>
+                    <span className="font-mono-nums text-[11px] text-[#94A3B8]">
+                      {totalMatched} model cocok
+                    </span>
+                    {activeResult.promoInBudget && (
+                      <span className="rounded-full bg-amber-500/20 px-2 py-0.5 font-mono text-[9px] font-bold uppercase text-amber-300">
+                        Masuk saat Promo
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-0.5 truncate font-display text-base font-bold text-[#F8FAFC] sm:text-lg">
+                    {activeResult.shoe.brand} {activeResult.shoe.name}
+                    <span className="ml-2 font-mono-nums text-xs font-semibold text-[#FF4D1C]">
+                      {activeResult.score}% cocok
+                    </span>
+                  </div>
+                  {activeResult.reasons[0] && (
+                    <p className="truncate text-xs text-[#94A3B8]">
+                      {activeResult.reasons.slice(0, 2).join(' · ')}
+                    </p>
+                  )}
                 </div>
-                <div className="mt-0.5 truncate font-display text-base font-bold text-[#F8FAFC] sm:text-lg">
-                  {activeResult.shoe.brand} {activeResult.shoe.name}
-                  <span className="ml-2 font-mono-nums text-xs font-semibold text-[#FF4D1C]">
-                    {activeResult.score}% cocok
-                  </span>
+
+                <div className="grid shrink-0 grid-cols-3 gap-1.5 sm:flex sm:flex-wrap sm:items-center">
+                  <a
+                    href={getShopeeLink(activeResult.shoe)}
+                    target="_blank"
+                    rel="noopener noreferrer sponsored"
+                    onClick={() =>
+                      trackEvent('affiliate_click', {
+                        marketplace: 'shopee',
+                        slug: activeResult.shoe.slug,
+                        source: 'kinetic_complete',
+                      })
+                    }
+                    className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#FF4D1C] px-3 py-2 text-[11px] font-bold text-white transition-colors hover:bg-[#E53E10] sm:px-3.5 sm:text-xs"
+                  >
+                    Shopee
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                  <a
+                    href={getTokopediaLink(activeResult.shoe)}
+                    target="_blank"
+                    rel="noopener noreferrer sponsored"
+                    onClick={() =>
+                      trackEvent('affiliate_click', {
+                        marketplace: 'tokopedia',
+                        slug: activeResult.shoe.slug,
+                        source: 'kinetic_complete',
+                      })
+                    }
+                    className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#10B981] px-3 py-2 text-[11px] font-bold text-white transition-colors hover:bg-[#059669] sm:px-3.5 sm:text-xs"
+                  >
+                    Tokped
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                  <a
+                    href={getTikTokShopLink(activeResult.shoe)}
+                    target="_blank"
+                    rel="noopener noreferrer sponsored"
+                    onClick={() =>
+                      trackEvent('affiliate_click', {
+                        marketplace: 'tiktok',
+                        slug: activeResult.shoe.slug,
+                        source: 'kinetic_complete',
+                      })
+                    }
+                    className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#F8FAFC] px-3 py-2 text-[11px] font-bold text-[#090A0D] transition-opacity hover:opacity-90 sm:px-3.5 sm:text-xs"
+                  >
+                    TikTok
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
                 </div>
-                {activeResult.reasons[0] && (
-                  <p className="truncate text-xs text-[#94A3B8]">
-                    {activeResult.reasons.slice(0, 2).join(' · ')}
-                  </p>
-                )}
               </div>
 
-              <div className="grid shrink-0 grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-                <a
-                  href={getShopeeLink(activeResult.shoe)}
-                  target="_blank"
-                  rel="noopener noreferrer sponsored"
-                  onClick={() =>
-                    trackEvent('affiliate_click', {
-                      marketplace: 'shopee',
-                      slug: activeResult.shoe.slug,
-                      source: 'kinetic_complete',
-                    })
-                  }
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#FF4D1C] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#E53E10]"
+              {/* Secondary Utility Row: Share Link, Top-3 Card PNG, Compare, Rotasi, Katalog */}
+              <div className="flex flex-wrap items-center gap-1.5 border-t border-white/[0.08] pt-2.5">
+                <button
+                  type="button"
+                  onClick={handleCopyShareLink}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-[#181B22] px-2.5 py-1.5 text-[11px] font-semibold text-[#F8FAFC] transition-colors hover:bg-white/10"
                 >
-                  Cek Shopee
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </a>
-                <a
-                  href={getTikTokShopLink(activeResult.shoe)}
-                  target="_blank"
-                  rel="noopener noreferrer sponsored"
-                  onClick={() =>
-                    trackEvent('affiliate_click', {
-                      marketplace: 'tiktok',
-                      slug: activeResult.shoe.slug,
-                      source: 'kinetic_complete',
-                    })
-                  }
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#F8FAFC] px-4 py-2.5 text-xs font-bold text-[#090A0D] transition-opacity hover:opacity-90"
+                  {copiedLink ? <Check className="h-3 w-3 text-[#34D399]" /> : <Share2 className="h-3 w-3" />}
+                  {copiedLink ? 'Link Disalin' : 'Salin Link'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownloadShareCard}
+                  disabled={generatingCard}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#FF4D1C]/40 bg-[#FF4D1C]/15 px-2.5 py-1.5 text-[11px] font-semibold text-[#FFD2C6] transition-colors hover:bg-[#FF4D1C]/25 disabled:opacity-60"
                 >
-                  Cek TikTok
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </a>
+                  {generatingCard ? <Loader2 className="h-3 w-3 animate-spin" /> : <Download className="h-3 w-3" />}
+                  Kartu Top 3
+                </button>
                 <button
                   type="button"
                   onClick={handleCompareTop3}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/12 bg-[#181B22] px-3 py-2.5 text-xs font-semibold text-[#F8FAFC] transition-colors hover:bg-white/10"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-[#181B22] px-2.5 py-1.5 text-[11px] font-semibold text-[#CBD5E1] transition-colors hover:bg-white/10 hover:text-white"
                 >
-                  <Scale className="h-3.5 w-3.5" />
+                  <Scale className="h-3 w-3" />
                   Adu Top 3
                 </button>
                 <Link
-                  href={catalogHref}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/12 bg-[#181B22] px-3 py-2.5 text-xs font-semibold text-[#CBD5E1] transition-colors hover:bg-white/10 hover:text-white"
+                  href={rotationHref}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-[#181B22] px-2.5 py-1.5 text-[11px] font-semibold text-[#CBD5E1] transition-colors hover:bg-white/10 hover:text-white"
                 >
-                  <Grid2X2 className="h-3.5 w-3.5" />
+                  <Repeat2 className="h-3 w-3" />
+                  Rotasi 2 Sepatu
+                </Link>
+                <Link
+                  href={catalogHref}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-[#181B22] px-2.5 py-1.5 text-[11px] font-semibold text-[#CBD5E1] transition-colors hover:bg-white/10 hover:text-white"
+                >
+                  <Grid2X2 className="h-3 w-3" />
                   Katalog
                 </Link>
               </div>
@@ -353,8 +494,8 @@ export function KineticQuizBar({
                       })}
                     </div>
                   </div>
-                  <p className="mt-2 text-[10px] text-[#94A3B8]">
-                    Filter memakai kisaran harga normal · harga promo bisa lebih hemat
+                  <p className="mt-1.5 text-[10px] text-[#94A3B8]">
+                    Sepatu yang bisa masuk budget saat promo ikut ditampilkan berlabel &ldquo;Masuk saat Promo&rdquo;
                   </p>
                 </div>
 
@@ -376,6 +517,11 @@ export function KineticQuizBar({
                     <span className="text-sm font-bold text-[#F8FAFC] sm:text-base">
                       {currentStep.question}
                     </span>
+                    {stepIndex >= CORE_STEPS_COUNT && (
+                      <span className="hidden rounded bg-white/10 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-[#CBD5E1] sm:inline">
+                        Opsional
+                      </span>
+                    )}
                     {currentStep.infoText && (
                       <button
                         type="button"

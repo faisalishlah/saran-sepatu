@@ -3,7 +3,12 @@ export type AnalyticsEventName =
   | 'quiz_complete'
   | 'similar_search'
   | 'compare_open'
-  | 'affiliate_click';
+  | 'affiliate_click'
+  | 'preset_click'
+  | 'share_link'
+  | 'share_card_download'
+  | 'rotation_build'
+  | 'view_mode_switch';
 
 export type AnalyticsPayload = Record<string, string | number | boolean | null | undefined>;
 

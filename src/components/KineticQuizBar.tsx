@@ -53,6 +53,7 @@ import { getShopeeLink, getTikTokShopLink, getTokopediaLink } from '@/lib/affili
 import { copyFinderResultLink, shareOrDownloadTop3Card } from '@/lib/share-card';
 import { trackEvent } from '@/lib/analytics';
 import { useCompare } from '@/context/CompareContext';
+import { ShoeVisual } from './ShoeVisual';
 
 interface KineticQuizBarProps {
   stepIndex: number;
@@ -214,17 +215,23 @@ export function KineticQuizBar({
     >
       {/* Mobile Collapsed Compact Pill Dock (~52px) */}
       {mobileCollapsed && (
-        <div className="flex items-center justify-between gap-2 rounded-2xl border border-black/10 bg-[#111318]/96 px-3 py-2 shadow-[0_12px_32px_rgba(15,23,42,0.22)] backdrop-blur-xl sm:hidden">
+        <div className="flex items-center justify-between gap-2 rounded-2xl border border-black/10 bg-[#111318]/96 px-3 py-2 shadow-[0_14px_36px_rgba(15,23,42,0.26)] ring-1 ring-white/[0.08] backdrop-blur-xl sm:hidden">
           <button
             type="button"
             onClick={onToggleMobileCollapse}
             className="flex min-w-0 flex-1 items-center gap-2 text-left"
           >
-            <span
-              className={`h-2 w-2 shrink-0 rounded-full ${
-                overBudgetFallback ? 'bg-amber-400' : 'bg-[#10B981]'
-              }`}
-            />
+            {hasAnyAnswer && activeResult ? (
+              <div className="flex h-8 w-12 shrink-0 items-center justify-center rounded-lg bg-white/95 px-1">
+                <ShoeVisual shoe={activeResult.shoe} showShadow={false} className="h-6 w-full" />
+              </div>
+            ) : (
+              <span
+                className={`h-2 w-2 shrink-0 rounded-full ${
+                  overBudgetFallback ? 'bg-amber-400' : 'bg-[#10B981]'
+                }`}
+              />
+            )}
             <span className="truncate text-xs font-bold text-[#F8FAFC]">
               {hasAnyAnswer
                 ? `${totalMatched} cocok · #1 ${activeResult?.shoe.name ?? ''}`
@@ -261,10 +268,21 @@ export function KineticQuizBar({
       )}
 
       <div
-        className={`rounded-2xl border border-black/10 bg-[#111318]/96 p-3 shadow-[0_18px_48px_rgba(15,23,42,0.22)] backdrop-blur-xl sm:rounded-3xl sm:p-4 ${
+        className={`relative overflow-hidden rounded-2xl border border-black/10 bg-[#111318]/96 p-3 shadow-[0_20px_56px_rgba(15,23,42,0.28)] ring-1 ring-white/[0.08] backdrop-blur-xl sm:rounded-3xl sm:p-4 ${
           mobileCollapsed ? 'hidden sm:block' : 'block'
         }`}
       >
+        {/* Whisper-thin desktop top progress hairline (day one Run accent) */}
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 hidden h-[2.5px] bg-white/[0.06] sm:block"
+          aria-hidden="true"
+        >
+          <div
+            className="h-full bg-[#FF4D1C] transition-all duration-300"
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
+
         {/* Mobile-Only Clean Step Header + Thin Progress Bar + Collapse Chevron */}
         <div className="mb-2.5 sm:hidden">
           <div className="flex items-center justify-between gap-2 pb-2">

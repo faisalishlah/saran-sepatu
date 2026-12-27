@@ -59,6 +59,9 @@ export function TopNav() {
             <span className="font-display text-[16px] font-extrabold tracking-tight text-[#111318]">
               SaranSepatu
             </span>
+            <span className="hidden items-center rounded-md border border-[#E5E7EB] bg-[#F8F9FB] px-1.5 py-0.5 font-mono text-[9.5px] font-bold tracking-[0.1em] text-[#64748B] xl:inline-flex">
+              RUN LAB
+            </span>
           </Link>
 
           {showCategorySwitcher && (

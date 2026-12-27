@@ -30,9 +30,13 @@ import { copyFinderResultLink, shareOrDownloadTop3Card } from '@/lib/share-card'
 import { trackEvent } from '@/lib/analytics';
 import { useCompare } from '@/context/CompareContext';
 import {
+  ARCH_SUPPORT_LABELS,
   CUSHIONING_LABELS,
+  FOOT_WIDTH_LABELS,
   PLATE_LABELS,
   PRICE_DISCLAIMER_SHORT,
+  TERRAIN_LABELS,
+  USE_CASE_LABELS,
   formatIdrShort,
   formatMm,
   formatPriceApprox,
@@ -404,6 +408,38 @@ export function SpatialValueMap({
               </div>
             </div>
 
+            {/* Active Finder criteria chips (Vitra smart-filter clarity when pill dock is collapsed) */}
+            {hasAnyAnswer && (() => {
+              const activeChips: string[] = [];
+              if (answers.budgetMax) activeChips.push(`≤ ~${formatIdrShort(answers.budgetMax)}`);
+              if (answers.use && answers.use !== 'any') activeChips.push(USE_CASE_LABELS[answers.use]);
+              if (answers.terrain && answers.terrain !== 'any') activeChips.push(TERRAIN_LABELS[answers.terrain]);
+              if (answers.runnerWeight === 'heavy') activeChips.push('BB > 80 kg');
+              if (answers.footWidth && answers.footWidth !== 'any') activeChips.push(FOOT_WIDTH_LABELS[answers.footWidth]);
+              if (answers.archSupport && answers.archSupport !== 'any') activeChips.push(ARCH_SUPPORT_LABELS[answers.archSupport]);
+              if (answers.cushioning && answers.cushioning !== 'any') activeChips.push(CUSHIONING_LABELS[answers.cushioning].split(' ')[0]);
+              if (answers.plate && answers.plate !== 'any') activeChips.push(PLATE_LABELS[answers.plate]);
+              if (answers.brandOrigin && answers.brandOrigin !== 'any') {
+                activeChips.push(answers.brandOrigin === 'local' ? 'Brand Lokal ID' : 'Brand Global');
+              }
+              if (activeChips.length === 0) return null;
+              return (
+                <div className="mb-3 flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar sm:flex-wrap">
+                  <span className="shrink-0 font-mono text-[9.5px] font-bold uppercase tracking-wider text-[#94A3B8]">
+                    Filter:
+                  </span>
+                  {activeChips.map((chip) => (
+                    <span
+                      key={chip}
+                      className="inline-flex shrink-0 items-center rounded-full border border-[#E5E7EB] bg-white px-2.5 py-0.5 text-[10.5px] font-semibold text-[#334155]"
+                    >
+                      {chip}
+                    </span>
+                  ))}
+                </div>
+              );
+            })()}
+
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
               {visibleListResults.map((item, idx) => {
                 const compared = isInCompare(item.shoe.slug);
@@ -423,7 +459,7 @@ export function SpatialValueMap({
                         className="relative flex h-24 w-[104px] shrink-0 items-center justify-center bg-[#F8F9FB] p-2 focus:outline-none sm:h-32 sm:w-full sm:p-3"
                       >
                         <span
-                          className={`absolute left-1.5 top-1.5 rounded-full px-1.5 py-0.5 font-mono-nums text-[9px] font-bold sm:left-2.5 sm:top-2.5 sm:px-2 sm:text-[10px] ${
+                          className={`sticker-tilt absolute left-1.5 top-1.5 rounded-full px-1.5 py-0.5 font-mono-nums text-[9px] font-bold sm:left-2.5 sm:top-2.5 sm:px-2 sm:text-[10px] ${
                             idx === 0
                               ? 'bg-[#FF4D1C] text-white'
                               : 'border border-[#E5E7EB] bg-white text-[#111318]'
@@ -433,7 +469,7 @@ export function SpatialValueMap({
                           {hasAnyAnswer ? ` · ${item.score}%` : ''}
                         </span>
                         <span
-                          className={`absolute bottom-1.5 left-1.5 rounded-full px-1.5 py-0.5 font-mono text-[8px] font-bold uppercase sm:bottom-auto sm:left-auto sm:right-2.5 sm:top-2.5 sm:px-2 sm:text-[9px] ${
+                          className={`sticker-tilt absolute bottom-1.5 left-1.5 rounded-full px-1.5 py-0.5 font-mono text-[8px] font-bold uppercase sm:bottom-auto sm:left-auto sm:right-2.5 sm:top-2.5 sm:px-2 sm:text-[9px] ${
                             item.shoe.brandOrigin === 'local'
                               ? 'border border-[#10B981]/30 bg-[#ECFDF5] text-[#047857]'
                               : 'bg-white text-[#64748B]'
@@ -577,7 +613,7 @@ export function SpatialValueMap({
                         {compared ? <Check className="h-3.5 w-3.5 sm:h-3 sm:w-3" /> : <Scale className="h-3.5 w-3.5 sm:h-3 sm:w-3" />}
                       </button>
                       <Link
-                        href={`/mirip?shoe=${item.shoe.slug}`}
+                        href={`/mirip/?shoe=${item.shoe.slug}`}
                         className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#64748B] hover:text-[#FF4D1C] sm:h-7 sm:w-7"
                         aria-label={`Cari mirip ${item.shoe.name}`}
                       >
@@ -612,7 +648,7 @@ export function SpatialValueMap({
         </div>
       ) : (
         /* 2D SPATIAL COORDINATE PLAYGROUND */
-        <div className="relative min-h-0 flex-1 select-none overflow-hidden pb-9 pl-9 pr-2 pt-2 sm:px-6 sm:pb-11">
+        <div className="relative min-h-0 flex-1 select-none overflow-hidden pb-9 pl-9 pr-2 pt-2 sm:px-6 sm:pb-11 lab-grid-bg">
           <div ref={stageRef} className="relative h-full w-full">
             {/* Y-Axis Edge Labels */}
             <div className="pointer-events-none absolute left-0 top-3 z-20 hidden -rotate-180 items-center gap-1 font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-[#64748B] [writing-mode:vertical-rl] sm:flex">
@@ -655,6 +691,16 @@ export function SpatialValueMap({
             {/* X-Axis Title */}
             <div className="pointer-events-none absolute -bottom-9 left-1/2 hidden -translate-x-1/2 whitespace-nowrap font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-[#94A3B8] sm:block">
               {modeConfig.xAxisTitle}
+            </div>
+
+            {/* Unobtrusive editorial status pill (Vitra + day one Run) */}
+            <div className="pointer-events-none absolute bottom-1 left-6 z-20 hidden items-center gap-1.5 rounded-full border border-[#E5E7EB]/85 bg-white/90 px-2.5 py-0.5 text-[9.5px] font-medium text-[#334155] backdrop-blur-xs lg:inline-flex">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#10B981] animate-pulse" />
+              <span>
+                {!hasAnyAnswer
+                  ? 'Run Lab ID · 63 Lokal & 62 Global · Pilih filter di bawah'
+                  : `${totalMatched} sepatu cocok · Klik titik mana saja untuk spek & harga`}
+              </span>
             </div>
 
             {/* Unobtrusive Kisaran Harga footnote */}
@@ -869,7 +915,7 @@ export function SpatialValueMap({
               // TOP 3 HERO MATCHES (#1, #2, #3)
               const isFirst = rank === 0;
               const ringClass = isFirst
-                ? 'ring-[2.5px] ring-[#FF4D1C] shadow-[0_10px_30px_rgba(255,77,28,0.28)]'
+                ? 'ring-[2.5px] ring-[#FF4D1C] shadow-[0_12px_34px_rgba(255,77,28,0.34)]'
                 : 'ring-2 ring-[#FF4D1C]/70 shadow-[0_8px_24px_rgba(255,77,28,0.18)]';
 
               return (

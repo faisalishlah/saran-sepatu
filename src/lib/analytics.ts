@@ -8,7 +8,8 @@ export type AnalyticsEventName =
   | 'share_link'
   | 'share_card_download'
   | 'rotation_build'
-  | 'view_mode_switch';
+  | 'view_mode_switch'
+  | 'catalog_view_mode';
 
 export type AnalyticsPayload = Record<string, string | number | boolean | null | undefined>;
 

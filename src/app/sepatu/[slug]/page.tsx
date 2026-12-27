@@ -22,6 +22,8 @@ import {
 } from '@/lib/format';
 import { ShoeVisual } from '@/components/ShoeVisual';
 import { ShoePageActions } from '@/components/ShoePageActions';
+import { ShoeSpecMeters } from '@/components/ShoeSpecMeters';
+import { ShoeDetailTabs } from '@/components/ShoeDetailTabs';
 
 export function generateStaticParams() {
   return RUNNING_SHOES.map((shoe) => ({ slug: shoe.slug }));
@@ -100,7 +102,7 @@ export default async function ShoeDetailPage({
   ];
 
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-24 pt-6 sm:px-6">
+    <main className="mx-auto max-w-6xl px-4 pb-36 pt-6 sm:px-6 md:pb-24">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
@@ -116,8 +118,33 @@ export default async function ShoeDetailPage({
 
       {/* Hero Split */}
       <div className="mt-5 grid grid-cols-1 gap-8 lg:grid-cols-12">
-        <div className="flex items-center justify-center rounded-3xl border border-[#E5E7EB] bg-white p-8 lg:col-span-7">
-          <ShoeVisual shoe={shoe} priority className="h-56 w-full max-w-md sm:h-72" />
+        <div className="relative flex items-center justify-center rounded-3xl border border-[#E5E7EB] bg-[#F8F9FB] px-6 pb-12 pt-12 lab-grid-bg sm:p-10 lg:col-span-7">
+          <div className="absolute left-3.5 top-3.5 inline-flex max-w-[calc(100%-1.75rem)] items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white/92 px-2.5 py-1 font-mono-nums text-[10px] font-bold uppercase tracking-wider text-[#334155] backdrop-blur-xs">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#FF4D1C]" />
+            <span className="truncate">
+              {shoe.weightGrams}g · DROP {shoe.dropMm}mm · STACK {shoe.stackHeelMm}mm
+            </span>
+          </div>
+          <ShoeVisual shoe={shoe} priority className="h-52 w-full max-w-md sm:h-72" />
+          <div className="absolute bottom-3.5 right-3.5 inline-flex max-w-[calc(100%-1.75rem)] items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white/92 px-3 py-1 backdrop-blur-xs">
+            <span className="flex shrink-0 items-center gap-1" aria-hidden="true">
+              <span
+                className="h-2.5 w-2.5 rounded-full border border-black/15"
+                style={{ backgroundColor: shoe.colorway.primary }}
+              />
+              <span
+                className="h-2.5 w-2.5 rounded-full border border-black/15"
+                style={{ backgroundColor: shoe.colorway.accent }}
+              />
+              <span
+                className="h-2.5 w-2.5 rounded-full border border-black/15"
+                style={{ backgroundColor: shoe.colorway.outsole }}
+              />
+            </span>
+            <span className="truncate text-[10.5px] font-semibold text-[#334155]">
+              {shoe.colorway.label}
+            </span>
+          </div>
         </div>
 
         <div className="flex flex-col justify-center lg:col-span-5">
@@ -209,52 +236,58 @@ export default async function ShoeDetailPage({
         </div>
       </div>
 
-      {/* Specs, Pros & Cons */}
-      <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="space-y-5 lg:col-span-5">
-          <section className="rounded-3xl border border-[#10B981]/25 bg-[#ECFDF5]/40 p-6">
-            <h2 className="flex items-center gap-2 font-display text-lg font-bold text-[#047857]">
-              <CheckCircle2 className="h-5 w-5" />
-              Kelebihan Utama
-            </h2>
-            <ul className="mt-4 space-y-3">
-              {shoe.prosId.map((pro) => (
-                <li key={pro} className="flex items-start gap-2.5 text-sm text-[#1E293B]">
-                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#10B981]" />
-                  <span>{pro}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
+      {/* Specs, Telemetry, Pros & Cons with mobile-only sticky Ringkasan | Spek Teknis tabs */}
+      <ShoeDetailTabs
+        overview={
+          <div className="space-y-5">
+            <section className="rounded-3xl border border-[#10B981]/25 bg-[#ECFDF5]/40 p-6">
+              <h2 className="flex items-center gap-2 font-display text-lg font-bold text-[#047857]">
+                <CheckCircle2 className="h-5 w-5" />
+                Kelebihan Utama
+              </h2>
+              <ul className="mt-4 space-y-3">
+                {shoe.prosId.map((pro) => (
+                  <li key={pro} className="flex items-start gap-2.5 text-sm text-[#1E293B]">
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#10B981]" />
+                    <span>{pro}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
 
-          <section className="rounded-3xl border border-amber-200 bg-amber-50/55 p-6">
-            <h2 className="flex items-center gap-2 font-display text-lg font-bold text-amber-800">
-              <AlertTriangle className="h-5 w-5" />
-              Perlu Diperhatikan
-            </h2>
-            <ul className="mt-4 space-y-3">
-              {shoe.consId.map((con) => (
-                <li key={con} className="flex items-start gap-2.5 text-sm text-[#1E293B]">
-                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
-                  <span>{con}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </div>
-
-        <section className="rounded-3xl border border-[#E5E7EB] bg-white p-6 lg:col-span-7">
-          <h2 className="font-display text-lg font-bold text-[#111318]">Spesifikasi Lengkap</h2>
-          <dl className="mt-4 divide-y divide-[#F1F5F9]">
-            {specs.map((row) => (
-              <div key={row.label} className="flex items-center justify-between gap-4 py-2.5 text-sm">
-                <dt className="text-[#64748B]">{row.label}</dt>
-                <dd className="text-right font-semibold text-[#111318]">{row.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      </div>
+            <section className="rounded-3xl border border-amber-200 bg-amber-50/55 p-6">
+              <h2 className="flex items-center gap-2 font-display text-lg font-bold text-amber-800">
+                <AlertTriangle className="h-5 w-5" />
+                Perlu Diperhatikan
+              </h2>
+              <ul className="mt-4 space-y-3">
+                {shoe.consId.map((con) => (
+                  <li key={con} className="flex items-start gap-2.5 text-sm text-[#1E293B]">
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+                    <span>{con}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+        }
+        specs={
+          <div className="space-y-5">
+            <ShoeSpecMeters shoe={shoe} />
+            <section className="rounded-3xl border border-[#E5E7EB] bg-white p-6">
+              <h2 className="font-display text-lg font-bold text-[#111318]">Spesifikasi Lengkap</h2>
+              <dl className="mt-4 divide-y divide-[#F1F5F9]">
+                {specs.map((row) => (
+                  <div key={row.label} className="flex items-center justify-between gap-4 py-2.5 text-sm">
+                    <dt className="text-[#64748B]">{row.label}</dt>
+                    <dd className="text-right font-semibold text-[#111318]">{row.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          </div>
+        }
+      />
 
       {/* Local Alternative Spotlight (for Global shoes) */}
       {localAlt.length > 0 && (
@@ -269,7 +302,7 @@ export default async function ShoeDetailPage({
               </h2>
             </div>
             <Link
-              href={`/mirip?shoe=${shoe.slug}`}
+              href={`/mirip/?shoe=${shoe.slug}`}
               className="text-xs font-semibold text-[#FF4D1C] hover:underline"
             >
               Lihat semua alternatif →
@@ -318,7 +351,7 @@ export default async function ShoeDetailPage({
         <div className="flex items-end justify-between gap-2">
           <h2 className="font-display text-xl font-bold text-[#111318]">Sepatu Mirip Lainnya</h2>
           <Link
-            href={`/mirip?shoe=${shoe.slug}`}
+            href={`/mirip/?shoe=${shoe.slug}`}
             className="text-xs font-semibold text-[#FF4D1C] hover:underline"
           >
             Buka Cari Mirip →

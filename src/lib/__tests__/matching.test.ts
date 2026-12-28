@@ -46,6 +46,11 @@ import {
 } from '@/lib/format';
 import { buildWhatsAppShareUrl } from '@/lib/share-card';
 import { RUNNING_GUIDES, getGuideCuratedShoes } from '@/data/guides';
+import {
+  evaluateTargetPrice,
+  generateSimulatedPriceHistory,
+  getShoePriceHistory,
+} from '@/lib/price-history';
 
 describe('Dataset integrity', () => {
   it('validates 120+ running shoes with consId, sizingAdvice, heavyRunnerFriendly, and explicit price ranges', () => {
@@ -508,3 +513,67 @@ describe('Map camera zoom, pan, and pinch math', () => {
     expect(p.y).toBeCloseTo(450, 6);
   });
 });
+
+describe('Price history simulator & analyzer', () => {
+  it('generates deterministic histories across repeated calls', () => {
+    const shoe = getShoeBySlug('ortuseight-hyperblast-2-1')!;
+    const first = generateSimulatedPriceHistory(shoe, 180);
+    const second = generateSimulatedPriceHistory(shoe, 180);
+    expect(first).toEqual(second);
+    expect(first.length).toBe(180);
+    expect(first[first.length - 1].date).toBe('2026-12-28');
+  });
+
+  it('respects window sizes, price clamping, and invariant ordering across all 125 shoes', () => {
+    const windows = [
+      { key: '30d' as const, days: 30 },
+      { key: '90d' as const, days: 90 },
+      { key: '180d' as const, days: 180 },
+    ];
+
+    for (const shoe of RUNNING_SHOES) {
+      const { min, max } = getEstimatedPriceRange(shoe);
+      for (const win of windows) {
+        const analysis = getShoePriceHistory(shoe, win.key);
+        expect(analysis.points.length).toBe(win.days);
+        expect(analysis.lowestPrice).toBeGreaterThanOrEqual(min);
+        expect(analysis.highestPrice).toBeLessThanOrEqual(max);
+        expect(analysis.lowestPrice).toBeLessThanOrEqual(analysis.averagePrice);
+        expect(analysis.averagePrice).toBeLessThanOrEqual(analysis.highestPrice);
+        expect(analysis.points.every((p) => p.priceIdr >= min && p.priceIdr <= max)).toBe(true);
+      }
+    }
+  });
+
+  it('produces all 3 verdict types across catalog and includes key Indonesian promo events in 90d', () => {
+    const verdicts = new Set(RUNNING_SHOES.map((shoe) => getShoePriceHistory(shoe, '90d').verdict));
+    expect(verdicts.has('great_deal')).toBe(true);
+    expect(verdicts.has('fair_price')).toBe(true);
+    expect(verdicts.has('wait_promo')).toBe(true);
+
+    const sample90 = getShoePriceHistory(getShoeBySlug('ortuseight-hyperblast-2-1')!, '90d');
+    const events = new Set(sample90.points.map((p) => p.event).filter(Boolean));
+    expect(events.has('Harbolnas 12.12')).toBe(true);
+    expect(events.has('Promo 11.11')).toBe(true);
+  });
+
+  it('flips verdict to great_deal on simulated drop and flags aggressive below-low targets', () => {
+    const shoe = getShoeBySlug('asics-novablast-5')!;
+    const base = getShoePriceHistory(shoe, '90d');
+
+    const droppedTarget = Math.max(100_000, base.lowestPrice - 50_000);
+    const simulated = getShoePriceHistory(shoe, '90d', droppedTarget);
+    expect(simulated.verdict).toBe('great_deal');
+    expect(simulated.currentPrice).toBe(droppedTarget);
+
+    const reachedEval = evaluateTargetPrice(simulated, droppedTarget);
+    expect(reachedEval.status).toBe('reached');
+    expect(reachedEval.alreadyReached).toBe(true);
+
+    const aggressiveEval = evaluateTargetPrice(base, Math.max(50_000, base.lowestPrice - 100_000));
+    expect(aggressiveEval.status).toBe('aggressive');
+    expect(aggressiveEval.historicalHits).toBe(0);
+    expect(aggressiveEval.lastHitDateLabel).toBeNull();
+  });
+});
+

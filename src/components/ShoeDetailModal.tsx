@@ -18,6 +18,7 @@ import {
 import type { MatchBadge, RunningShoe } from '@/lib/types';
 import { ShoeVisual } from './ShoeVisual';
 import { ShoeSpecMeters } from './ShoeSpecMeters';
+import { PriceHistoryCard } from './PriceHistoryCard';
 import { useCompare } from '@/context/CompareContext';
 import {
   getOfficialStoreLink,
@@ -248,21 +249,9 @@ export function ShoeDetailModal({
               </div>
             )}
 
-            {/* Sizing Advice */}
-            <div className="mt-4 flex items-start gap-2.5 rounded-[20px] bg-[#F5F5F7] p-3.5">
-              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-[#1D1D1F] shadow-xs">
-                <Ruler className="h-3.5 w-3.5" />
-              </span>
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[11px] font-semibold text-[#1D1D1F]">
-                    {SIZING_FIT_LABELS[shoe.sizingAdvice.fit]}
-                  </span>
-                </div>
-                <p className="mt-0.5 text-xs leading-relaxed text-[#6E6E73]">
-                  {shoe.sizingAdvice.noteId}
-                </p>
-              </div>
+            {/* Price History Simulation */}
+            <div className="mt-4">
+              <PriceHistoryCard shoe={shoe} variant="compact" />
             </div>
 
             {/* Primary Affiliate Buy CTAs */}
@@ -375,6 +364,23 @@ export function ShoeDetailModal({
                 Detail
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
+            </div>
+
+            {/* Sizing Advice */}
+            <div className="mt-4 flex items-start gap-2.5 rounded-[20px] bg-[#F5F5F7] p-3.5">
+              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-[#1D1D1F] shadow-xs">
+                <Ruler className="h-3.5 w-3.5" />
+              </span>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[11px] font-semibold text-[#1D1D1F]">
+                    {SIZING_FIT_LABELS[shoe.sizingAdvice.fit]}
+                  </span>
+                </div>
+                <p className="mt-0.5 text-xs leading-relaxed text-[#6E6E73]">
+                  {shoe.sizingAdvice.noteId}
+                </p>
+              </div>
             </div>
 
             {/* Pros & Cons */}

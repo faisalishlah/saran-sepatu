@@ -10,7 +10,9 @@ export type AnalyticsEventName =
   | 'rotation_build'
   | 'view_mode_switch'
   | 'catalog_view_mode'
-  | 'share_whatsapp';
+  | 'share_whatsapp'
+  | 'price_history_window'
+  | 'price_target_simulate';
 
 export type AnalyticsPayload = Record<string, string | number | boolean | null | undefined>;
 

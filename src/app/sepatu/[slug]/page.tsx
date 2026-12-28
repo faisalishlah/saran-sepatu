@@ -25,6 +25,7 @@ import { ShoeVisual } from '@/components/ShoeVisual';
 import { ShoePageActions } from '@/components/ShoePageActions';
 import { ShoeSpecMeters } from '@/components/ShoeSpecMeters';
 import { ShoeDetailTabs } from '@/components/ShoeDetailTabs';
+import { PriceHistoryCard } from '@/components/PriceHistoryCard';
 
 export function generateStaticParams() {
   return RUNNING_SHOES.map((shoe) => ({ slug: shoe.slug }));
@@ -220,6 +221,11 @@ export default async function ShoeDetailPage({
           </div>
         </div>
       </div>
+
+      {/* Price History Simulation */}
+      <section className="mt-8">
+        <PriceHistoryCard shoe={shoe} variant="full" />
+      </section>
 
       {/* Specs, Telemetry, Pros & Cons */}
       <ShoeDetailTabs

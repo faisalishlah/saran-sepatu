@@ -7,6 +7,10 @@ import { TopNav } from '@/components/TopNav';
 import { MobileBottomNav } from '@/components/MobileBottomNav';
 import { GlobalSearchModal } from '@/components/GlobalSearchModal';
 import { CompareTray } from '@/components/CompareTray';
+import { RUNNING_SHOES, getAllBrands } from '@/data/categories/running';
+
+const TOTAL_SHOES = RUNNING_SHOES.length;
+const TOTAL_BRANDS = getAllBrands().length;
 
 const inter = Inter({
   subsets: ['latin'],
@@ -28,8 +32,7 @@ export const metadata: Metadata = {
     default: 'SaranSepatu — Peta Interaktif Pencari Sepatu Lari Indonesia',
     template: '%s · SaranSepatu',
   },
-  description:
-    'Temukan sepatu lari terbaik lewat peta koordinat Harga × Berat & Bantalan dari 120+ model brand lokal Indonesia (Ortuseight, 910, Mills, Kanky, Ardiles, Specs, League, Eagle, Spotec) dan global. Lengkap dengan panduan ukuran, kekurangan jujur, dan builder rotasi 2 sepatu.',
+  description: `Temukan sepatu lari terbaik lewat peta koordinat Harga × Berat & Bantalan dari ${TOTAL_SHOES} model di ${TOTAL_BRANDS} brand lokal Indonesia (Ortuseight, 910, Mills, Kanky, Ardiles, Specs, League, Eagle, Spotec, Unerd) dan global. Lengkap untuk budget Rp 300rb–Rp 500rb, kaki lebar, berdiri lama, panduan ukuran, dan tautan Official Store.`,
   keywords: [
     'sepatu lari',
     'rekomendasi sepatu lari',
@@ -52,15 +55,13 @@ export const metadata: Metadata = {
     locale: 'id_ID',
     siteName: 'SaranSepatu',
     title: 'SaranSepatu — Peta Interaktif Pencari Sepatu Lari Indonesia',
-    description:
-      'Spatial Value Map, panduan ukuran & kekurangan jujur, builder rotasi 2 sepatu, dan fitur Cari Sepatu Mirip untuk pelari Indonesia.',
+    description: `Bandingkan ${TOTAL_SHOES} sepatu lari dari ${TOTAL_BRANDS} brand lokal & global lewat peta interaktif, filter budget Rp 300rb–Rp 500rb, kaki lebar, berdiri lama, warna gelap, dan tautan Official Store.`,
     url: 'https://saransepatu.id',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'SaranSepatu — Peta Sepatu Lari Indonesia',
-    description:
-      'Temukan sepatu lari lokal & global dari 120+ model sesuai bentuk kaki, berat badan, tujuan lari, dan budget Rupiah.',
+    description: `Temukan sepatu lari lokal & global dari ${TOTAL_SHOES} model (${TOTAL_BRANDS} brand) sesuai bentuk kaki, budget Rp 300rb–Rp 500rb, aktivitas harian, dan pace santai.`,
   },
   alternates: {
     canonical: 'https://saransepatu.id',
@@ -88,8 +89,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         name: 'SaranSepatu',
         url: 'https://saransepatu.id',
         inLanguage: 'id-ID',
-        description:
-          'Platform rekomendasi, katalog spesifikasi, builder rotasi 2 sepatu, dan perbandingan sepatu lari untuk pasar Indonesia.',
+        description: `Platform rekomendasi, katalog spesifikasi ${TOTAL_SHOES} sepatu lari dari ${TOTAL_BRANDS} brand, builder rotasi 2 sepatu, dan perbandingan sepatu lari untuk pasar Indonesia.`,
       },
       {
         '@type': 'Organization',

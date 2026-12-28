@@ -27,6 +27,7 @@ import { ShoeSpecMeters } from '@/components/ShoeSpecMeters';
 import { ShoeDetailTabs } from '@/components/ShoeDetailTabs';
 import { PriceHistoryCard } from '@/components/PriceHistoryCard';
 import { PRICE_HISTORY_ENABLED } from '@/lib/price-history';
+import { getBeginnerPaceSummary } from '@/lib/shoe-insights';
 
 export function generateStaticParams() {
   return RUNNING_SHOES.map((shoe) => ({ slug: shoe.slug }));
@@ -182,6 +183,22 @@ export default async function ShoeDetailPage({
           </div>
 
           <p className="mt-4 text-sm leading-relaxed text-[#424245]">{shoe.summaryId}</p>
+          {(() => {
+            const paceSummary = getBeginnerPaceSummary(shoe);
+            return (
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                <span className="rounded-full bg-[#F5F5F7] px-2.5 py-1 text-[11px] font-semibold text-[#1D1D1F]">
+                  {paceSummary.paceLabel}
+                </span>
+                <span className="rounded-full bg-[#F5F5F7] px-2.5 py-1 text-[11px] font-medium text-[#424245]">
+                  {paceSummary.distanceLabel}
+                </span>
+                <span className="rounded-full bg-[#F5F5F7] px-2.5 py-1 text-[11px] font-medium text-[#424245]">
+                  {paceSummary.activityLabel}
+                </span>
+              </div>
+            );
+          })()}
 
           {/* Sizing Advice */}
           <div className="mt-4 flex items-start gap-2.5 rounded-[20px] bg-[#F5F5F7] p-3.5">

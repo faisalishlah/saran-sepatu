@@ -51,11 +51,16 @@ import {
   generateSimulatedPriceHistory,
   getShoePriceHistory,
 } from '@/lib/price-history';
+import {
+  getBeginnerPaceSummary,
+  isDarkColorway,
+  isStandingGymFriendly,
+} from '@/lib/shoe-insights';
 
 describe('Dataset integrity', () => {
-  it('validates 120+ running shoes with consId, sizingAdvice, heavyRunnerFriendly, and explicit price ranges', () => {
+  it('validates 150+ running shoes with consId, sizingAdvice, heavyRunnerFriendly, and explicit price ranges', () => {
     const parsed = RunningShoesArraySchema.parse(RUNNING_SHOES);
-    expect(parsed.length).toBeGreaterThanOrEqual(120);
+    expect(parsed.length).toBeGreaterThanOrEqual(150);
 
     const localCount = parsed.filter((s) => s.brandOrigin === 'local').length;
     const globalCount = parsed.filter((s) => s.brandOrigin === 'global').length;
@@ -576,4 +581,90 @@ describe('Price history simulator & analyzer', () => {
     expect(aggressiveEval.lastHitDateLabel).toBeNull();
   });
 });
+
+describe('Threads-inspired filters & beginner pace insights', () => {
+  it('detects dark colorways and standing/gym friendly shoes accurately', () => {
+    const skechers = getShoeBySlug('skechers-max-cushioning-elite-2-0')!;
+    const kanky = getShoeBySlug('kanky-story-nobeta')!;
+    const fuuto = getShoeBySlug('910-nineten-fuuto-revenge')!;
+    const sombra = getShoeBySlug('unerd-sombra')!;
+    const anta = getShoeBySlug('anta-zone-2-90')!;
+
+    expect(skechers).toBeDefined();
+    expect(kanky).toBeDefined();
+    expect(fuuto).toBeDefined();
+    expect(sombra).toBeDefined();
+    expect(anta).toBeDefined();
+
+    expect(isDarkColorway(skechers)).toBe(true);
+    expect(isDarkColorway(kanky)).toBe(true);
+    expect(isDarkColorway(sombra)).toBe(true);
+
+    expect(isStandingGymFriendly(skechers)).toBe(true);
+    expect(isStandingGymFriendly(kanky)).toBe(true);
+    expect(isStandingGymFriendly(fuuto)).toBe(true);
+    expect(isStandingGymFriendly(sombra)).toBe(true);
+
+    const lightShoe = RUNNING_SHOES.find((s) =>
+      /^white/i.test(s.colorway.label)
+    );
+    if (lightShoe) {
+      expect(isDarkColorway(lightShoe)).toBe(false);
+    }
+  });
+
+  it('produces beginner-friendly pace, distance, and activity summaries for all shoes', () => {
+    for (const shoe of RUNNING_SHOES) {
+      const summary = getBeginnerPaceSummary(shoe);
+      expect(summary.paceLabel.length).toBeGreaterThan(5);
+      expect(summary.distanceLabel.length).toBeGreaterThan(3);
+      expect(summary.activityLabel.length).toBeGreaterThan(5);
+      expect(summary.shortLine).toBe(`${summary.paceLabel} · ${summary.activityLabel}`);
+    }
+  });
+
+  it('filters and explains darkColorOnly and standingGymOnly in matchRunningShoes', () => {
+    const darkRes = matchRunningShoes(RUNNING_SHOES, {
+      terrain: 'road',
+      darkColorOnly: true,
+    });
+    expect(darkRes.results.length).toBeGreaterThan(0);
+    expect(darkRes.results.every((r) => isDarkColorway(r.shoe))).toBe(true);
+    expect(
+      darkRes.results[0].reasons.some((r) => r.toLowerCase().includes('warna gelap'))
+    ).toBe(true);
+
+    const standingRes = matchRunningShoes(RUNNING_SHOES, {
+      terrain: 'road',
+      plate: 'none',
+      standingGymOnly: true,
+      budgetMax: 1_500_000,
+    });
+    expect(standingRes.results.length).toBeGreaterThan(0);
+    expect(standingRes.results.every((r) => isStandingGymFriendly(r.shoe))).toBe(true);
+    expect(
+      standingRes.results[0].reasons.some((r) => r.toLowerCase().includes('berdiri lama'))
+    ).toBe(true);
+  });
+
+  it('round-trips darkColorOnly and standingGymOnly through URL hash and catalog query', () => {
+    const answers = {
+      terrain: 'road' as const,
+      darkColorOnly: true,
+      standingGymOnly: true,
+    };
+    const hash = serializeAnswersToHash(answers);
+    expect(hash).toContain('dark=1');
+    expect(hash).toContain('dailywear=1');
+
+    const parsed = parseAnswersFromHash(hash);
+    expect(parsed.darkColorOnly).toBe(true);
+    expect(parsed.standingGymOnly).toBe(true);
+
+    const catalogQuery = answersToCatalogQuery(answers);
+    expect(catalogQuery).toContain('dark=1');
+    expect(catalogQuery).toContain('dailywear=1');
+  });
+});
+
 

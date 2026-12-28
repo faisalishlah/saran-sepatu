@@ -67,6 +67,8 @@ function buildFilterPills(answers: FinderAnswers): string[] {
   if (answers.archSupport === 'stability') pills.push('Flat Foot / Stabil');
   if (answers.plate === 'carbon') pills.push('Plat Karbon');
   if (answers.brandOrigin === 'local') pills.push('Brand Lokal ID');
+  if (answers.standingGymOnly) pills.push('Berdiri Lama / Gym');
+  if (answers.darkColorOnly) pills.push('Warna Gelap');
   return pills.slice(0, 4);
 }
 

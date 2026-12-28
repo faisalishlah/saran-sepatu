@@ -87,6 +87,8 @@ export interface FinderAnswers {
   cushioning?: Cushioning | 'any';
   plate?: PlateType | 'any';
   brandOrigin?: BrandOrigin | 'any';
+  darkColorOnly?: boolean;
+  standingGymOnly?: boolean;
 }
 
 export type FinderStepId =

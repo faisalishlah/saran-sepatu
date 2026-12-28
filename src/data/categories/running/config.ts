@@ -7,6 +7,7 @@ export const CORE_STEPS_COUNT = 3;
 
 export const BUDGET_PRESETS: Array<{ label: string; value: number | null }> = [
   { label: '≤ Rp 350rb', value: 350_000 },
+  { label: '≤ Rp 400rb', value: 400_000 },
   { label: '≤ Rp 500rb', value: 500_000 },
   { label: '≤ Rp 1 jt', value: 1_000_000 },
   { label: '≤ Rp 2 jt', value: 2_000_000 },
@@ -23,6 +24,11 @@ export interface QuickPreset {
 
 export const QUICK_PRESETS: QuickPreset[] = [
   {
+    id: 'pemula-400k',
+    label: 'Pemula ≤ 400rb',
+    answers: { budgetMax: 400_000, use: 'daily', terrain: 'road', plate: 'none' },
+  },
+  {
     id: 'pemula-500k',
     label: 'Pemula ≤ 500rb',
     badge: 'Populer',
@@ -32,6 +38,21 @@ export const QUICK_PRESETS: QuickPreset[] = [
     id: 'harian-empuk-1jt',
     label: 'Harian Empuk ≤ 1 jt',
     answers: { budgetMax: 1_000_000, use: 'daily', terrain: 'road', cushioning: 'plush' },
+  },
+  {
+    id: 'pace-santai',
+    label: 'Pace Santai / Recovery',
+    answers: { use: 'recovery', terrain: 'road', cushioning: 'plush', plate: 'none' },
+  },
+  {
+    id: 'berdiri-gym',
+    label: 'Berdiri Lama / Gym',
+    answers: { terrain: 'road', plate: 'none', standingGymOnly: true, budgetMax: 1_500_000 },
+  },
+  {
+    id: 'warna-gelap',
+    label: 'Warna Gelap / Hitam',
+    answers: { terrain: 'road', darkColorOnly: true },
   },
   {
     id: 'bb-80-lutut',
@@ -71,13 +92,13 @@ export const RUNNING_FINDER_STEPS: FinderStepConfig[] = [
       {
         value: 'daily',
         label: 'Harian / Pemula',
-        description: 'Nyaman & awet rutin',
+        description: 'Pemula, easy run 5K–10K, pace santai 6–10',
         icon: 'daily',
       },
       {
         value: 'recovery',
         label: 'Easy / Recovery',
-        description: 'Ekstra lembut kaki lelah',
+        description: 'Pace santai 7–10, kaki lelah, super empuk',
         icon: 'recovery',
       },
       {

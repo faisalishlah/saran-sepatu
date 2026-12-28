@@ -20,6 +20,7 @@ import { ShoeVisual } from './ShoeVisual';
 import { ShoeSpecMeters } from './ShoeSpecMeters';
 import { PriceHistoryCard } from './PriceHistoryCard';
 import { PRICE_HISTORY_ENABLED } from '@/lib/price-history';
+import { getBeginnerPaceSummary } from '@/lib/shoe-insights';
 import { useCompare } from '@/context/CompareContext';
 import {
   getOfficialStoreLink,
@@ -235,6 +236,22 @@ export function ShoeDetailModal({
           {/* OVERVIEW TAB */}
           <div className={activeTab === 'overview' ? 'block' : 'hidden sm:block'}>
             <p className="mt-2.5 text-sm leading-relaxed text-[#424245]">{shoe.summaryId}</p>
+            {(() => {
+              const paceSummary = getBeginnerPaceSummary(shoe);
+              return (
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  <span className="rounded-full bg-[#F5F5F7] px-2.5 py-1 text-[11px] font-semibold text-[#1D1D1F]">
+                    {paceSummary.paceLabel}
+                  </span>
+                  <span className="rounded-full bg-[#F5F5F7] px-2.5 py-1 text-[11px] font-medium text-[#424245]">
+                    {paceSummary.distanceLabel}
+                  </span>
+                  <span className="rounded-full bg-[#F5F5F7] px-2.5 py-1 text-[11px] font-medium text-[#424245]">
+                    {paceSummary.activityLabel}
+                  </span>
+                </div>
+              );
+            })()}
 
             {/* Match reasons */}
             {matchReasons && matchReasons.length > 0 && (

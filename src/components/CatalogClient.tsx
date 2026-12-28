@@ -42,6 +42,11 @@ import {
   formatWeight,
 } from '@/lib/format';
 import { trackEvent } from '@/lib/analytics';
+import {
+  getBeginnerPaceSummary,
+  isDarkColorway,
+  isStandingGymFriendly,
+} from '@/lib/shoe-insights';
 import { ShoeVisual } from './ShoeVisual';
 import { ShoeDetailModal } from './ShoeDetailModal';
 import { useCompare } from '@/context/CompareContext';
@@ -89,6 +94,8 @@ export function CatalogClient() {
   const [useCase, setUseCase] = useState<UseCase | ''>('');
   const [maxPrice, setMaxPrice] = useState<number>(4_500_000);
   const [heavyOnly, setHeavyOnly] = useState<boolean>(false);
+  const [standingGymOnly, setStandingGymOnly] = useState<boolean>(false);
+  const [darkOnly, setDarkOnly] = useState<boolean>(false);
   const [footWidth, setFootWidth] = useState<FootWidth | ''>('');
   const [archSupport, setArchSupport] = useState<ArchSupport | ''>('');
   const [cushioning, setCushioning] = useState<Cushioning | ''>('');
@@ -119,6 +126,8 @@ export function CatalogClient() {
     const u = searchParams.get('use') as UseCase | null;
     const mp = searchParams.get('maxPrice');
     const hv = searchParams.get('heavy');
+    const dw = searchParams.get('dailywear');
+    const dk = searchParams.get('dark');
     const w = searchParams.get('width') as FootWidth | null;
     const a = searchParams.get('arch') as ArchSupport | null;
     const c = searchParams.get('cushion') as Cushioning | null;
@@ -132,6 +141,8 @@ export function CatalogClient() {
     if (u && ['daily', 'recovery', 'tempo', 'race', 'allrounder'].includes(u)) setUseCase(u);
     if (mp && !Number.isNaN(Number(mp))) setMaxPrice(Number(mp));
     if (hv === '1' || hv === 'true') setHeavyOnly(true);
+    if (dw === '1' || dw === 'true') setStandingGymOnly(true);
+    if (dk === '1' || dk === 'true') setDarkOnly(true);
     if (w && ['narrow', 'normal', 'wide'].includes(w)) setFootWidth(w);
     if (a && ['neutral', 'stability'].includes(a)) setArchSupport(a);
     if (c && ['plush', 'balanced', 'firm'].includes(c)) setCushioning(c);
@@ -145,7 +156,22 @@ export function CatalogClient() {
   // Reset pagination whenever active filters/sort/query change
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
-  }, [deferredQuery, sortBy, origin, selectedBrands, terrain, useCase, deferredMaxPrice, heavyOnly, footWidth, archSupport, cushioning, plate]);
+  }, [
+    deferredQuery,
+    sortBy,
+    origin,
+    selectedBrands,
+    terrain,
+    useCase,
+    deferredMaxPrice,
+    heavyOnly,
+    standingGymOnly,
+    darkOnly,
+    footWidth,
+    archSupport,
+    cushioning,
+    plate,
+  ]);
 
   const toggleBrand = (brand: string) => {
     setSelectedBrands((prev) =>
@@ -161,6 +187,8 @@ export function CatalogClient() {
     setUseCase('');
     setMaxPrice(4_500_000);
     setHeavyOnly(false);
+    setStandingGymOnly(false);
+    setDarkOnly(false);
     setFootWidth('');
     setArchSupport('');
     setCushioning('');
@@ -180,15 +208,19 @@ export function CatalogClient() {
       if (useCase && !shoe.useCases.includes(useCase)) return false;
       if (shoe.priceIdr > deferredMaxPrice) return false;
       if (heavyOnly && !shoe.heavyRunnerFriendly) return false;
+      if (standingGymOnly && !isStandingGymFriendly(shoe)) return false;
+      if (darkOnly && !isDarkColorway(shoe)) return false;
       if (footWidth && !shoe.footWidth.includes(footWidth)) return false;
       if (archSupport && shoe.archSupport !== archSupport) return false;
       if (cushioning && shoe.cushioning !== cushioning) return false;
       if (plate && shoe.plate !== plate) return false;
 
       if (q) {
-        const hay = `${shoe.brand} ${shoe.name} ${shoe.foamTech} ${
-          shoe.brandOrigin === 'local' ? 'lokal indonesia' : 'global'
-        }`.toLowerCase();
+        const hay = `${shoe.brand} ${shoe.name} ${shoe.foamTech} ${shoe.colorway.label} ${
+          isDarkColorway(shoe) ? 'hitam full black gelap' : ''
+        } ${
+          isStandingGymFriendly(shoe) ? 'berdiri lama jalan jauh gym kuliah harian' : ''
+        } ${shoe.brandOrigin === 'local' ? 'lokal indonesia' : 'global'}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -211,7 +243,22 @@ export function CatalogClient() {
           return b.popularityScore - a.popularityScore;
       }
     });
-  }, [deferredQuery, origin, selectedBrands, terrain, useCase, deferredMaxPrice, heavyOnly, footWidth, archSupport, cushioning, plate, sortBy]);
+  }, [
+    deferredQuery,
+    origin,
+    selectedBrands,
+    terrain,
+    useCase,
+    deferredMaxPrice,
+    heavyOnly,
+    standingGymOnly,
+    darkOnly,
+    footWidth,
+    archSupport,
+    cushioning,
+    plate,
+    sortBy,
+  ]);
 
   const visibleShoes = useMemo(
     () => filteredShoes.slice(0, visibleCount),
@@ -225,6 +272,8 @@ export function CatalogClient() {
     (useCase ? 1 : 0) +
     (maxPrice < 4_500_000 ? 1 : 0) +
     (heavyOnly ? 1 : 0) +
+    (standingGymOnly ? 1 : 0) +
+    (darkOnly ? 1 : 0) +
     (footWidth ? 1 : 0) +
     (archSupport ? 1 : 0) +
     (cushioning ? 1 : 0) +
@@ -316,17 +365,37 @@ export function CatalogClient() {
         />
       </FilterGroup>
 
-      {/* 4b. Postur & Sendi */}
-      <FilterGroup title="Postur">
-        <label className="flex cursor-pointer items-center gap-2 rounded-2xl bg-white px-3 py-2.5 text-xs font-medium text-[#1D1D1F] transition-colors hover:bg-black/[0.03]">
-          <input
-            type="checkbox"
-            checked={heavyOnly}
-            onChange={(e) => setHeavyOnly(e.target.checked)}
-            className="h-3.5 w-3.5 rounded accent-[#FF4D1C]"
-          />
-          <span>BB &gt; 80 kg / Aman Lutut</span>
-        </label>
+      {/* 4b. Aktivitas, Postur & Warna */}
+      <FilterGroup title="Aktivitas & Warna">
+        <div className="space-y-1.5">
+          <label className="flex cursor-pointer items-center gap-2 rounded-2xl bg-white px-3 py-2.5 text-xs font-medium text-[#1D1D1F] transition-colors hover:bg-black/[0.03]">
+            <input
+              type="checkbox"
+              checked={heavyOnly}
+              onChange={(e) => setHeavyOnly(e.target.checked)}
+              className="h-3.5 w-3.5 rounded accent-[#FF4D1C]"
+            />
+            <span>BB &gt; 80 kg / Aman Lutut</span>
+          </label>
+          <label className="flex cursor-pointer items-center gap-2 rounded-2xl bg-white px-3 py-2.5 text-xs font-medium text-[#1D1D1F] transition-colors hover:bg-black/[0.03]">
+            <input
+              type="checkbox"
+              checked={standingGymOnly}
+              onChange={(e) => setStandingGymOnly(e.target.checked)}
+              className="h-3.5 w-3.5 rounded accent-[#FF4D1C]"
+            />
+            <span>Berdiri Lama, Jalan &amp; Gym</span>
+          </label>
+          <label className="flex cursor-pointer items-center gap-2 rounded-2xl bg-white px-3 py-2.5 text-xs font-medium text-[#1D1D1F] transition-colors hover:bg-black/[0.03]">
+            <input
+              type="checkbox"
+              checked={darkOnly}
+              onChange={(e) => setDarkOnly(e.target.checked)}
+              className="h-3.5 w-3.5 rounded accent-[#FF4D1C]"
+            />
+            <span>Warna Gelap / Full Black</span>
+          </label>
+        </div>
       </FilterGroup>
 
       {/* 5. Tipe Plat */}
@@ -601,6 +670,26 @@ export function CatalogClient() {
               <X className="h-3 w-3" />
             </button>
           )}
+          {standingGymOnly && (
+            <button
+              type="button"
+              onClick={() => setStandingGymOnly(false)}
+              className="inline-flex items-center gap-1 rounded-full bg-[#F5F5F7] px-3 py-1 text-xs font-semibold text-[#1D1D1F]"
+            >
+              Berdiri Lama / Gym
+              <X className="h-3 w-3" />
+            </button>
+          )}
+          {darkOnly && (
+            <button
+              type="button"
+              onClick={() => setDarkOnly(false)}
+              className="inline-flex items-center gap-1 rounded-full bg-[#F5F5F7] px-3 py-1 text-xs font-semibold text-[#1D1D1F]"
+            >
+              Warna Gelap / Hitam
+              <X className="h-3 w-3" />
+            </button>
+          )}
           {footWidth && (
             <button
               type="button"
@@ -867,6 +956,9 @@ export function CatalogClient() {
                                 ? ` · ${SIZING_FIT_SHORT[shoe.sizingAdvice.fit]}`
                                 : ''}
                             </div>
+                            <p className="mt-1 truncate text-[11px] text-[#6E6E73]">
+                              {getBeginnerPaceSummary(shoe).shortLine}
+                            </p>
                           </div>
                         </div>
 

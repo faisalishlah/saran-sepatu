@@ -8705,5 +8705,304 @@
       "tokopediaQuery": "Astec Nucleon running original",
       "officialStoreUrl": "https://s.shopee.co.id/8AYmGMWTc4"
     }
+  },
+  {
+    "id": "anta-zone-2-90",
+    "slug": "anta-zone-2-90",
+    "category": "running",
+    "name": "Zone 2 90",
+    "brand": "Anta",
+    "brandOrigin": "global",
+    "priceIdr": 1999000,
+    "priceMinIdr": 1750000,
+    "priceMaxIdr": 2099000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "tempo",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "balanced",
+    "plate": "none",
+    "weightGrams": 202,
+    "dropMm": 8.4,
+    "stackHeelMm": 38.1,
+    "foamTech": "Full-length Nitrogen 90",
+    "upperMaterial": "AT FIBER Lightweight Mesh",
+    "summaryId": "Super trainer non-plat super ringan (202 g) dari Anta dengan busa Nitrogen 90 penuh — pesaing langsung Adidas Adizero Evo SL untuk LSD hingga tempo.",
+    "prosId": [
+      "Sangat ringan (202 g) dengan tumpukan 38,1 mm tanpa rasa kaku plat karbon",
+      "Busa Nitrogen 90 responsif untuk easy run, long run 20K+, hingga tempo",
+      "Outsole karet AWR awet dan mencengkeram di aspal harian"
+    ],
+    "consId": [
+      "Kurang stabil di tumit untuk pelari overpronasi berat",
+      "Upper tipis minimalis terasa agak ketat bagi kaki lebar 2E",
+      "Stok ukuran populer cepat habis di Anta Official Store Indonesia"
+    ],
+    "sizingAdvice": {
+      "fit": "tts",
+      "noteId": "True to Size; upper AT FIBER pas memeluk kaki, naik +0,5 jika kaki lebar."
+    },
+    "heavyRunnerFriendly": false,
+    "colorway": {
+      "primary": "#111827",
+      "secondary": "#F8FAFC",
+      "accent": "#3B82F6",
+      "outsole": "#0F172A",
+      "label": "Obsidian Black / White"
+    },
+    "popularityScore": 86,
+    "buyLinks": {
+      "shopeeQuery": "Anta Zone 2 90 original",
+      "tiktokQuery": "Anta Zone 2 90",
+      "tokopediaQuery": "Anta Zone 2 90 original",
+      "officialStoreUrl": "https://s.shopee.co.id/8fV2rWKjVB"
+    }
+  },
+  {
+    "id": "skechers-max-cushioning-elite-2-0",
+    "slug": "skechers-max-cushioning-elite-2-0",
+    "category": "running",
+    "name": "Max Cushioning Elite 2.0",
+    "brand": "Skechers",
+    "brandOrigin": "global",
+    "priceIdr": 1499000,
+    "priceMinIdr": 1079000,
+    "priceMaxIdr": 1599000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "recovery"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "plush",
+    "plate": "none",
+    "weightGrams": 269,
+    "dropMm": 8.8,
+    "stackHeelMm": 36.4,
+    "foamTech": "ULTRA GO + Soft Stride + Air-Cooled Goga Mat",
+    "upperMaterial": "Breathable Vegan Engineered Mesh",
+    "summaryId": "Andalan Skechers berbobot ringan (269 g) dengan sol tebal 36,4 mm yang sangat nyaman untuk berdiri lama, kerja seharian, jalan jauh, dan easy jog.",
+    "prosId": [
+      "Ringan (269 g) meski bersol tebal 36,4 mm sehingga tidak bikin kaki cepat pegal",
+      "Lapisan Soft Stride dan insole Goga Mat sangat ramah untuk berdiri 8 jam & jalan kaki",
+      "Sering diskon di Official Store ke kisaran Rp 1 jutaan"
+    ],
+    "consId": [
+      "Pantulan busa santai (~52%), tidak dirancang untuk lari tempo atau kejar PB",
+      "Traksi di aspal basah licin masih standar",
+      "Kurang terasa ground feel untuk latihan kelincahan"
+    ],
+    "sizingAdvice": {
+      "fit": "tts",
+      "noteId": "True to Size; empuk langsung dipakai tanpa break-in, nyaman untuk kaki normal–lebar."
+    },
+    "heavyRunnerFriendly": true,
+    "colorway": {
+      "primary": "#111827",
+      "secondary": "#1F2937",
+      "accent": "#6B7280",
+      "outsole": "#0F172A",
+      "label": "Triple Black"
+    },
+    "popularityScore": 85,
+    "buyLinks": {
+      "shopeeQuery": "Skechers Max Cushioning Elite 2.0 original",
+      "tiktokQuery": "Skechers Max Cushioning Elite 2.0",
+      "tokopediaQuery": "Skechers Max Cushioning Elite 2.0 original",
+      "officialStoreUrl": "https://s.shopee.co.id/60UHgijRPv"
+    }
+  },
+  {
+    "id": "kanky-story-nobeta",
+    "slug": "kanky-story-nobeta",
+    "category": "running",
+    "name": "Story Nobeta",
+    "brand": "Kanky",
+    "brandOrigin": "local",
+    "priceIdr": 358800,
+    "priceMinIdr": 319000,
+    "priceMaxIdr": 369000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "balanced",
+    "plate": "none",
+    "weightGrams": 265,
+    "dropMm": 8,
+    "stackHeelMm": 30,
+    "foamTech": "Pure EVA Phylon + EVA Foam Insole",
+    "upperMaterial": "Great Air Flow Breathable Mesh",
+    "summaryId": "Sepatu lari & harian lokal Rp 350 ribuan tersedia warna All Black dengan kombinasi outsole karet murni (Pure Rubber) yang lebih awet untuk jogging, kuliah, dan gym.",
+    "prosId": [
+      "Harga Rp 358 ribuan dengan outsole Pure Rubber yang lebih tahan aus dibanding sol TPR murah",
+      "Tersedia varian All Black yang rapi untuk kuliah, kerja kasual, dan gym",
+      "Upper mesh berventilasi baik dan ringan untuk pemula 3K–5K"
+    ],
+    "consId": [
+      "Bantalan EVA Phylon kurang empuk jika dipaksa lari jarak di atas 10 km",
+      "Tidak disarankan untuk pelari BB > 85 kg yang rutin lari jarak jauh",
+      "Belum dirancang untuk pace cepat atau sesi interval"
+    ],
+    "sizingAdvice": {
+      "fit": "tts",
+      "noteId": "True to Size mengikuti panduan cm insole resmi Kanky (EU 37–45)."
+    },
+    "heavyRunnerFriendly": false,
+    "colorway": {
+      "primary": "#111827",
+      "secondary": "#1F2937",
+      "accent": "#374151",
+      "outsole": "#09090B",
+      "label": "All Black"
+    },
+    "popularityScore": 86,
+    "buyLinks": {
+      "shopeeQuery": "Kanky Story Nobeta All Black original",
+      "tiktokQuery": "Kanky Story Nobeta",
+      "tokopediaQuery": "Kanky Story Nobeta original",
+      "officialStoreUrl": "https://s.shopee.co.id/20y8ui1kyO"
+    }
+  },
+  {
+    "id": "910-nineten-fuuto-revenge",
+    "slug": "910-nineten-fuuto-revenge",
+    "category": "running",
+    "name": "Fuuto Revenge",
+    "brand": "910 Nineten",
+    "brandOrigin": "local",
+    "priceIdr": 549900,
+    "priceMinIdr": 479000,
+    "priceMaxIdr": 549900,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "balanced",
+    "plate": "none",
+    "weightGrams": 248,
+    "dropMm": 8,
+    "stackHeelMm": 31,
+    "foamTech": "Airflex Sole + Zonal Rubber Tech",
+    "upperMaterial": "Digiprint Single Mesh + Heel Padding",
+    "summaryId": "Daily trainer ringan 910 Nineten berpilihan warna Triple Black dengan sol Airflex empuk dan heel padding stabil — pas untuk lari harian, gym, hingga kuliah.",
+    "prosId": [
+      "Tersedia colorway Triple Black yang serbaguna untuk lari, gym, dan kampus",
+      "Bobot ringan (~248 g) dengan karet zonal high-traction untuk aspal",
+      "Heel padding empuk menjaga tumit tetap stabil saat pemula baru rutin lari"
+    ],
+    "consId": [
+      "Tumpukan 31 mm lebih pas untuk jarak 5K–10K daripada long run >21K",
+      "Cutting depan agak ramping bagi kaki lebar",
+      "Bantalan tidak selembut lini max-cushion seperti Aurorun"
+    ],
+    "sizingAdvice": {
+      "fit": "tts",
+      "noteId": "True to Size; naik +0,5 ukuran bila kaki lebar."
+    },
+    "heavyRunnerFriendly": false,
+    "colorway": {
+      "primary": "#111827",
+      "secondary": "#18181B",
+      "accent": "#3F3F46",
+      "outsole": "#09090B",
+      "label": "Triple Black"
+    },
+    "popularityScore": 84,
+    "buyLinks": {
+      "shopeeQuery": "910 Nineten Fuuto Revenge Triple Black original",
+      "tiktokQuery": "910 Fuuto Revenge",
+      "tokopediaQuery": "910 Nineten Fuuto Revenge original",
+      "officialStoreUrl": "https://s.shopee.co.id/9ph0F4dtqP"
+    }
+  },
+  {
+    "id": "unerd-sombra",
+    "slug": "unerd-sombra",
+    "category": "running",
+    "name": "Sombra",
+    "brand": "Unerd",
+    "brandOrigin": "local",
+    "priceIdr": 429000,
+    "priceMinIdr": 399000,
+    "priceMaxIdr": 449000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "recovery"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "balanced",
+    "plate": "none",
+    "weightGrams": 272,
+    "dropMm": 8,
+    "stackHeelMm": 31,
+    "foamTech": "U-Foam + Memory Foam Active Insole",
+    "upperMaterial": "Breathable Daily Mesh",
+    "summaryId": "Sepatu lari lokal kisaran Rp 400 ribuan dari Unerd dengan kombinasi U-Foam dan insole Memory Foam Active yang nyaman untuk pemula 5K, jalan kaki, dan aktivitas harian.",
+    "prosId": [
+      "Harga bersahabat ~Rp 399–429rb dengan insole Memory Foam yang langsung empuk",
+      "Cocok untuk transisi pemula dari sneakers biasa ke sepatu lari & gym",
+      "Desain kasual-sporty mudah dipakai nongkrong maupun harian"
+    ],
+    "consId": [
+      "Memory foam terasa hangat dan agak cepat memadat jika dipakai lari jarak jauh",
+      "Kurang ideal untuk pace cepat di bawah 5:00/km",
+      "Bukan pilihan utama untuk pelari BB > 85 kg"
+    ],
+    "sizingAdvice": {
+      "fit": "tts",
+      "noteId": "True to Size; nyaman dipakai jalan kaki harian dan jogging santai."
+    },
+    "heavyRunnerFriendly": false,
+    "colorway": {
+      "primary": "#1E293B",
+      "secondary": "#F8FAFC",
+      "accent": "#38BDF8",
+      "outsole": "#0F172A",
+      "label": "Dark Slate / Dynamic Blue"
+    },
+    "popularityScore": 82,
+    "buyLinks": {
+      "shopeeQuery": "Unerd Sombra running original",
+      "tiktokQuery": "Unerd Sombra",
+      "tokopediaQuery": "Unerd Sombra original",
+      "officialStoreUrl": "https://s.shopee.co.id/AKdGqGdztT"
+    }
   }
 ]

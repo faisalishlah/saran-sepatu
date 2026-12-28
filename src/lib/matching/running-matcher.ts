@@ -18,6 +18,7 @@ import {
   formatPriceApprox,
   getEstimatedPriceRange,
 } from '../format';
+import { isDarkColorway, isStandingGymFriendly } from '../shoe-insights';
 
 const WEIGHTS = {
   use: 28,
@@ -73,6 +74,14 @@ function buildReasons(
 
   if (answers.runnerWeight === 'heavy' && shoe.heavyRunnerFriendly) {
     reasons.push('Bantalan tebal & stabil, aman untuk BB > 80 kg');
+  }
+
+  if (answers.standingGymOnly && isStandingGymFriendly(shoe)) {
+    reasons.push('Nyaman untuk berdiri lama, jalan jauh & gym');
+  }
+
+  if (answers.darkColorOnly && isDarkColorway(shoe)) {
+    reasons.push('Warna gelap / mudah dipadu untuk kuliah & harian');
   }
 
   if (promoInBudget && answers.budgetMax) {
@@ -275,6 +284,21 @@ export function matchRunningShoes(shoes: RunningShoe[], answers: FinderAnswers):
     } else {
       overBudgetFallback = true;
       pool = [...terrainFiltered].sort((a, b) => a.priceIdr - b.priceIdr);
+    }
+  }
+
+  // 2b. Graceful filters for daily wear / standing / gym & dark colorway
+  if (answers.standingGymOnly) {
+    const standingFiltered = pool.filter(isStandingGymFriendly);
+    if (standingFiltered.length > 0) {
+      pool = standingFiltered;
+    }
+  }
+
+  if (answers.darkColorOnly) {
+    const darkFiltered = pool.filter(isDarkColorway);
+    if (darkFiltered.length > 0) {
+      pool = darkFiltered;
     }
   }
 

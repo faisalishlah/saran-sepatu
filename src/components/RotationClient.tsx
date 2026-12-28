@@ -387,7 +387,7 @@ export function RotationClient() {
                   rel="noopener noreferrer sponsored"
                   className="inline-flex h-9 items-center gap-1 rounded-full bg-[#F5F5F7] px-3.5 text-xs font-semibold text-[#1D1D1F] hover:bg-[#E8E8ED]"
                 >
-                  {pair.slotA.shoe.brand}
+                  Shopee · {pair.slotA.shoe.brand}
                   <ExternalLink className="h-3 w-3 text-[#86868B]" />
                 </a>
                 <a
@@ -396,7 +396,7 @@ export function RotationClient() {
                   rel="noopener noreferrer sponsored"
                   className="inline-flex h-9 items-center gap-1 rounded-full bg-[#F5F5F7] px-3.5 text-xs font-semibold text-[#1D1D1F] hover:bg-[#E8E8ED]"
                 >
-                  {pair.slotB.shoe.brand}
+                  Shopee · {pair.slotB.shoe.brand}
                   <ExternalLink className="h-3 w-3 text-[#86868B]" />
                 </a>
               </div>

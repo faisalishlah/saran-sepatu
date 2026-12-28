@@ -47,7 +47,7 @@ export async function generateMetadata({
     title: `${shoe.brand} ${shoe.name} — Spesifikasi & Kisaran Harga Indonesia`,
     description: `${shoe.summaryId} Berat ${shoe.weightGrams} g, drop ${shoe.dropMm} mm, kisaran harga ${formatPriceRange(
       shoe
-    )}. Bandingkan dan cek harga live di Shopee, Tokopedia & TikTok Shop.`,
+    )}. Bandingkan dan cek harga live di Shopee.`,
     alternates: {
       canonical: `https://saransepatu.id/sepatu/${shoe.slug}`,
     },

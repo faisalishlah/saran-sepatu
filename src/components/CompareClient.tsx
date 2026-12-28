@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { Plus, X, Copy, Check, RotateCcw, Search } from 'lucide-react';
 import { RUNNING_SHOES, getShoeBySlug } from '@/data/categories/running';
 import { useCompare } from '@/context/CompareContext';
-import { getShopeeLink, getTikTokShopLink, getTokopediaLink } from '@/lib/affiliate';
+import { getShopeeLink } from '@/lib/affiliate';
 import { trackEvent } from '@/lib/analytics';
 import {
   ARCH_SUPPORT_LABELS,
@@ -367,7 +367,7 @@ export function CompareClient() {
                             {shoe.name}
                           </div>
                         </Link>
-                        <div className="mt-2.5 grid grid-cols-3 gap-1">
+                        <div className="mt-2.5">
                           <a
                             href={getShopeeLink(shoe)}
                             target="_blank"
@@ -379,39 +379,9 @@ export function CompareClient() {
                                 source: 'compare_page',
                               })
                             }
-                            className="inline-flex h-7 items-center justify-center gap-0.5 rounded-full bg-[#FF4D1C] px-1.5 text-[9.5px] font-semibold text-white"
+                            className="inline-flex h-7 w-full items-center justify-center gap-1 rounded-full bg-[#FF4D1C] px-2.5 text-[10px] font-semibold text-white transition-colors hover:bg-[#E53E10]"
                           >
-                            Shopee
-                          </a>
-                          <a
-                            href={getTokopediaLink(shoe)}
-                            target="_blank"
-                            rel="noopener noreferrer sponsored"
-                            onClick={() =>
-                              trackEvent('affiliate_click', {
-                                marketplace: 'tokopedia',
-                                slug: shoe.slug,
-                                source: 'compare_page',
-                              })
-                            }
-                            className="inline-flex h-7 items-center justify-center rounded-full bg-[#F5F5F7] px-1.5 text-[9.5px] font-semibold text-[#1D1D1F]"
-                          >
-                            Tokped
-                          </a>
-                          <a
-                            href={getTikTokShopLink(shoe)}
-                            target="_blank"
-                            rel="noopener noreferrer sponsored"
-                            onClick={() =>
-                              trackEvent('affiliate_click', {
-                                marketplace: 'tiktok',
-                                slug: shoe.slug,
-                                source: 'compare_page',
-                              })
-                            }
-                            className="inline-flex h-7 items-center justify-center rounded-full bg-[#1D1D1F] px-1.5 text-[9.5px] font-semibold text-white"
-                          >
-                            TikTok
+                            Cek di Shopee
                           </a>
                         </div>
                       </div>

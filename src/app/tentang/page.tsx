@@ -7,7 +7,7 @@ import { DATA_LAST_UPDATED_ID, WEIGHT_REFERENCE_SIZE } from '@/lib/format';
 export const metadata: Metadata = {
   title: 'Tentang & Transparansi Afiliasi',
   description:
-    'Cara kerja algoritma rekomendasi SaranSepatu, sumber spesifikasi, kebijakan privasi tanpa cookie, dan transparansi tautan afiliasi Shopee & TikTok Shop.',
+    'Cara kerja algoritma rekomendasi SaranSepatu, sumber spesifikasi, kebijakan privasi tanpa cookie, dan transparansi tautan afiliasi Shopee.',
 };
 
 export default function AboutPage() {
@@ -56,7 +56,7 @@ export default function AboutPage() {
             </h2>
           </div>
           <p className="mt-3 text-sm leading-relaxed text-[#424245]">
-            Tautan menuju <strong>Shopee</strong>, <strong>Tokopedia</strong>, dan <strong>TikTok Shop</strong> diarahkan dengan filter <strong>Mall / Official Store</strong> bila tersedia, ditambah tautan web resmi brand pada model populer.
+            Tautan pembelian saat ini difokuskan ke <strong>Shopee</strong> melalui <strong>Official Store / Shopee Mall</strong> untuk meminimalkan risiko produk KW.
           </p>
           <p className="mt-2 text-sm leading-relaxed text-[#424245]">
             Beberapa tautan pembelian dapat menggunakan tautan afiliasi tanpa biaya tambahan. Urutan rekomendasi dihitung murni oleh algoritma spesifikasi.

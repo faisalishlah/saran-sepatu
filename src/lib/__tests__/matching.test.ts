@@ -12,6 +12,7 @@ import {
   getBlibliLink,
   getOfficialStoreLink,
   getShopeeLink,
+  getShopeeOfficialStoreLink,
   getTikTokShopLink,
   getTokopediaLink,
 } from '@/lib/affiliate';
@@ -300,6 +301,29 @@ describe('Affiliate & URL state helpers', () => {
     expect(getBlibliLink(shoe)).toContain('official=true');
     expect(getTikTokShopLink(shoe)).toContain('https://www.tiktok.com/search?q=');
     expect(getOfficialStoreLink(shoe)).toContain('https://ortuseight.com');
+  });
+
+  it('maps 147+ shoes to s.shopee.co.id Official Store affiliate URLs and returns null for unmapped brands', () => {
+    const mapped = RUNNING_SHOES.filter((s) =>
+      getShopeeOfficialStoreLink(s)?.startsWith('https://s.shopee.co.id/')
+    );
+    expect(mapped.length).toBeGreaterThanOrEqual(147);
+
+    expect(getShopeeOfficialStoreLink(getShoeBySlug('ortuseight-hyperblast-2-1')!)).toBe(
+      'https://s.shopee.co.id/AKdGqB5vSV'
+    );
+    expect(getShopeeOfficialStoreLink(getShoeBySlug('asics-novablast-5')!)).toBe(
+      'https://s.shopee.co.id/3VmwhOXXSX'
+    );
+    expect(getShopeeOfficialStoreLink(getShoeBySlug('kanky-story-honjo')!)).toBe(
+      'https://s.shopee.co.id/20y8ui1kyO'
+    );
+    expect(getShopeeOfficialStoreLink(getShoeBySlug('kiprun-jogflow-190-1')!)).toBe(
+      'https://s.shopee.co.id/3qPn8I9h7A'
+    );
+
+    expect(getShopeeOfficialStoreLink(getShoeBySlug('brooks-ghost-16')!)).toBeNull();
+    expect(getShopeeOfficialStoreLink(getShoeBySlug('on-cloudmonster-2')!)).toBeNull();
   });
 
   it('round-trips finder answers including runnerWeight through URL hash and catalog query', () => {

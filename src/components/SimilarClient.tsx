@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { POPULAR_SHOE_SLUGS, RUNNING_SHOES, getShoeBySlug } from '@/data/categories/running';
 import { findSimilarShoes } from '@/lib/matching/similarity';
-import { getShopeeLink, getTikTokShopLink } from '@/lib/affiliate';
+import { getShopeeLink } from '@/lib/affiliate';
 import { trackEvent } from '@/lib/analytics';
 import {
   CUSHIONING_LABELS,
@@ -330,40 +330,22 @@ export function SimilarClient() {
                       Bandingkan
                     </Link>
 
-                    <div className="grid grid-cols-2 gap-1.5">
-                      <a
-                        href={getShopeeLink(shoe)}
-                        target="_blank"
-                        rel="noopener noreferrer sponsored"
-                        onClick={() =>
-                          trackEvent('affiliate_click', {
-                            marketplace: 'shopee',
-                            slug: shoe.slug,
-                            source: 'similar_page',
-                          })
-                        }
-                        className="inline-flex h-9 items-center justify-center gap-1 rounded-full bg-[#FF4D1C] px-3 text-[11px] font-semibold text-white hover:bg-[#E53E10]"
-                      >
-                        Shopee
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
-                      <a
-                        href={getTikTokShopLink(shoe)}
-                        target="_blank"
-                        rel="noopener noreferrer sponsored"
-                        onClick={() =>
-                          trackEvent('affiliate_click', {
-                            marketplace: 'tiktok',
-                            slug: shoe.slug,
-                            source: 'similar_page',
-                          })
-                        }
-                        className="inline-flex h-9 items-center justify-center gap-1 rounded-full bg-[#1D1D1F] px-3 text-[11px] font-semibold text-white hover:opacity-90"
-                      >
-                        TikTok
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
-                    </div>
+                    <a
+                      href={getShopeeLink(shoe)}
+                      target="_blank"
+                      rel="noopener noreferrer sponsored"
+                      onClick={() =>
+                        trackEvent('affiliate_click', {
+                          marketplace: 'shopee',
+                          slug: shoe.slug,
+                          source: 'similar_page',
+                        })
+                      }
+                      className="inline-flex h-9 w-full items-center justify-center gap-1 rounded-full bg-[#FF4D1C] px-3 text-[11px] font-semibold text-white transition-colors hover:bg-[#E53E10]"
+                    >
+                      Cek di Shopee
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
                   </div>
                 </div>
               </article>

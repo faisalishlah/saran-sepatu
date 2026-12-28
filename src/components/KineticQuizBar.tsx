@@ -50,7 +50,7 @@ import {
 import type { FinderAnswers, FinderStepId, MatchResult } from '@/lib/types';
 import { formatIdrShort } from '@/lib/format';
 import { answersToCatalogQuery } from '@/lib/url-state';
-import { getShopeeLink, getTikTokShopLink, getTokopediaLink } from '@/lib/affiliate';
+import { getShopeeLink } from '@/lib/affiliate';
 import {
   buildWhatsAppShareUrl,
   copyFinderResultLink,
@@ -480,7 +480,7 @@ export function KineticQuizBar({
                   )}
                 </div>
 
-                <div className="grid shrink-0 grid-cols-3 gap-1.5 sm:flex sm:flex-wrap sm:items-center">
+                <div className="flex shrink-0 items-center">
                   <a
                     href={getShopeeLink(activeResult.shoe)}
                     target="_blank"
@@ -492,40 +492,10 @@ export function KineticQuizBar({
                         source: 'kinetic_complete',
                       })
                     }
-                    className="inline-flex h-9 items-center justify-center gap-1 rounded-full bg-[#FF4D1C] px-4 text-[11.5px] font-semibold text-white transition-colors hover:bg-[#E53E10] sm:h-8"
+                    className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-full bg-[#FF4D1C] px-4 text-[11.5px] font-semibold text-white transition-colors hover:bg-[#E53E10] sm:h-8 sm:w-auto"
                   >
-                    Shopee
+                    Cek di Shopee
                     <ExternalLink className="h-3 w-3" />
-                  </a>
-                  <a
-                    href={getTokopediaLink(activeResult.shoe)}
-                    target="_blank"
-                    rel="noopener noreferrer sponsored"
-                    onClick={() =>
-                      trackEvent('affiliate_click', {
-                        marketplace: 'tokopedia',
-                        slug: activeResult.shoe.slug,
-                        source: 'kinetic_complete',
-                      })
-                    }
-                    className="inline-flex h-9 items-center justify-center gap-1 rounded-full bg-white px-4 text-[11.5px] font-semibold text-[#1D1D1F] transition-opacity hover:opacity-90 sm:h-8"
-                  >
-                    Tokped
-                  </a>
-                  <a
-                    href={getTikTokShopLink(activeResult.shoe)}
-                    target="_blank"
-                    rel="noopener noreferrer sponsored"
-                    onClick={() =>
-                      trackEvent('affiliate_click', {
-                        marketplace: 'tiktok',
-                        slug: activeResult.shoe.slug,
-                        source: 'kinetic_complete',
-                      })
-                    }
-                    className="inline-flex h-9 items-center justify-center gap-1 rounded-full bg-white/[0.12] px-4 text-[11.5px] font-semibold text-white transition-colors hover:bg-white/[0.2] sm:h-8"
-                  >
-                    TikTok
                   </a>
                 </div>
               </div>

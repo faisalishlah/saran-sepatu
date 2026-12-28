@@ -38,7 +38,7 @@ import {
   type MapCamera,
 } from '@/lib/matching/map-camera';
 import { answersToCatalogQuery } from '@/lib/url-state';
-import { getShopeeLink, getTikTokShopLink, getTokopediaLink } from '@/lib/affiliate';
+import { getShopeeLink } from '@/lib/affiliate';
 import {
   buildWhatsAppShareUrl,
   copyFinderResultLink,
@@ -993,38 +993,8 @@ export function SpatialValueMap({
                         }
                         className="inline-flex h-8 flex-1 items-center justify-center gap-1 rounded-full bg-[#FF4D1C] px-3 text-[11px] font-semibold text-white transition-colors hover:bg-[#E53E10]"
                       >
-                        Shopee
+                        Cek di Shopee
                         <ExternalLink className="h-2.5 w-2.5" />
-                      </a>
-                      <a
-                        href={getTokopediaLink(item.shoe)}
-                        target="_blank"
-                        rel="noopener noreferrer sponsored"
-                        onClick={() =>
-                          trackEvent('affiliate_click', {
-                            marketplace: 'tokopedia',
-                            slug: item.shoe.slug,
-                            source: 'map_list_view',
-                          })
-                        }
-                        className="inline-flex h-8 items-center justify-center gap-1 rounded-full bg-[#F5F5F7] px-3 text-[11px] font-semibold text-[#1D1D1F] transition-colors hover:bg-[#E8E8ED]"
-                      >
-                        Tokped
-                      </a>
-                      <a
-                        href={getTikTokShopLink(item.shoe)}
-                        target="_blank"
-                        rel="noopener noreferrer sponsored"
-                        onClick={() =>
-                          trackEvent('affiliate_click', {
-                            marketplace: 'tiktok',
-                            slug: item.shoe.slug,
-                            source: 'map_list_view',
-                          })
-                        }
-                        className="inline-flex h-8 items-center justify-center gap-1 rounded-full bg-[#F5F5F7] px-3 text-[11px] font-semibold text-[#1D1D1F] transition-colors hover:bg-[#E8E8ED]"
-                      >
-                        TikTok
                       </a>
                       <button
                         type="button"

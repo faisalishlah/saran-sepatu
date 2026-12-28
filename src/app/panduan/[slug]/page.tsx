@@ -29,11 +29,7 @@ import {
   formatPriceRange,
   formatWeight,
 } from '@/lib/format';
-import {
-  getShopeeLink,
-  getTikTokShopLink,
-  getTokopediaLink,
-} from '@/lib/affiliate';
+import { getShopeeLink } from '@/lib/affiliate';
 import { answersToCatalogQuery, serializeAnswersToHash } from '@/lib/url-state';
 import { ShoeVisual } from '@/components/ShoeVisual';
 
@@ -261,7 +257,7 @@ export default async function GuideDetailPage({
                   </div>
                 </div>
 
-                <div className="mt-auto grid grid-cols-4 gap-1.5 border-t border-black/[0.05] px-3 py-2.5">
+                <div className="mt-auto grid grid-cols-2 gap-1.5 border-t border-black/[0.05] px-3 py-2.5">
                   <Link
                     href={`/sepatu/${shoe.slug}`}
                     className="inline-flex h-8 items-center justify-center rounded-full bg-[#F5F5F7] px-2 text-[11px] font-semibold text-[#1D1D1F] hover:bg-[#E8E8ED]"
@@ -272,26 +268,10 @@ export default async function GuideDetailPage({
                     href={getShopeeLink(shoe)}
                     target="_blank"
                     rel="noopener noreferrer sponsored"
-                    className="inline-flex h-8 items-center justify-center gap-0.5 rounded-full bg-[#FF4D1C] px-2 text-[10.5px] font-semibold text-white hover:bg-[#E53E10]"
+                    className="inline-flex h-8 items-center justify-center gap-1 rounded-full bg-[#FF4D1C] px-2 text-[11px] font-semibold text-white hover:bg-[#E53E10]"
                   >
                     Shopee
                     <ExternalLink className="h-2.5 w-2.5" />
-                  </a>
-                  <a
-                    href={getTokopediaLink(shoe)}
-                    target="_blank"
-                    rel="noopener noreferrer sponsored"
-                    className="inline-flex h-8 items-center justify-center rounded-full bg-[#F5F5F7] px-2 text-[10.5px] font-semibold text-[#1D1D1F] hover:bg-[#E8E8ED]"
-                  >
-                    Tokped
-                  </a>
-                  <a
-                    href={getTikTokShopLink(shoe)}
-                    target="_blank"
-                    rel="noopener noreferrer sponsored"
-                    className="inline-flex h-8 items-center justify-center rounded-full bg-[#1D1D1F] px-2 text-[10.5px] font-semibold text-white hover:opacity-90"
-                  >
-                    TikTok
                   </a>
                 </div>
               </article>

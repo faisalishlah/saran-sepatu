@@ -77,8 +77,8 @@ export default function AboutPage() {
           </p>
           <p className="mt-3 text-sm text-[#424245]">
             Koreksi data atau usulan sepatu baru:{' '}
-            <a href="mailto:halo@saransepatu.com" className="font-semibold text-[#FF4D1C] hover:underline">
-              halo@saransepatu.com
+            <a href="mailto:halo@saransepatu.id" className="font-semibold text-[#FF4D1C] hover:underline">
+              halo@saransepatu.id
             </a>
             .
           </p>

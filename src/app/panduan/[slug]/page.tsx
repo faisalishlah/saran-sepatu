@@ -55,7 +55,7 @@ export async function generateMetadata({
     title: guide.metaTitle,
     description: guide.metaDescription,
     alternates: {
-      canonical: `https://saransepatu.com/panduan/${guide.slug}`,
+      canonical: `https://saransepatu.id/panduan/${guide.slug}`,
     },
   };
 }
@@ -85,7 +85,7 @@ export default async function GuideDetailPage({
       '@type': 'ListItem',
       position: idx + 1,
       name: `${item.shoe.brand} ${item.shoe.name}`,
-      url: `https://saransepatu.com/sepatu/${item.shoe.slug}`,
+      url: `https://saransepatu.id/sepatu/${item.shoe.slug}`,
     })),
   };
 

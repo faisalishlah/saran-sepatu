@@ -23,7 +23,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://saransepatu.com'),
+  metadataBase: new URL('https://saransepatu.id'),
   title: {
     default: 'SaranSepatu — Peta Interaktif Pencari Sepatu Lari Indonesia',
     template: '%s · SaranSepatu',
@@ -54,7 +54,7 @@ export const metadata: Metadata = {
     title: 'SaranSepatu — Peta Interaktif Pencari Sepatu Lari Indonesia',
     description:
       'Spatial Value Map, panduan ukuran & kekurangan jujur, builder rotasi 2 sepatu, dan fitur Cari Sepatu Mirip untuk pelari Indonesia.',
-    url: 'https://saransepatu.com',
+    url: 'https://saransepatu.id',
   },
   twitter: {
     card: 'summary_large_image',
@@ -63,7 +63,7 @@ export const metadata: Metadata = {
       'Temukan sepatu lari lokal & global dari 120+ model sesuai bentuk kaki, berat badan, tujuan lari, dan budget Rupiah.',
   },
   alternates: {
-    canonical: 'https://saransepatu.com',
+    canonical: 'https://saransepatu.id',
   },
 };
 
@@ -86,7 +86,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       {
         '@type': 'WebSite',
         name: 'SaranSepatu',
-        url: 'https://saransepatu.com',
+        url: 'https://saransepatu.id',
         inLanguage: 'id-ID',
         description:
           'Platform rekomendasi, katalog spesifikasi, builder rotasi 2 sepatu, dan perbandingan sepatu lari untuk pasar Indonesia.',
@@ -94,8 +94,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       {
         '@type': 'Organization',
         name: 'SaranSepatu',
-        url: 'https://saransepatu.com',
-        email: 'halo@saransepatu.com',
+        url: 'https://saransepatu.id',
+        email: 'halo@saransepatu.id',
       },
     ],
   };

@@ -312,7 +312,7 @@ export function buildWhatsAppShareUrl(
   const shareUrl =
     typeof window !== 'undefined'
       ? `${window.location.origin}${window.location.pathname}${serializeAnswersToHash(answers)}`
-      : `https://faisalishlah.github.io/saran-sepatu/${serializeAnswersToHash(answers)}`;
+      : `https://saransepatu.id/${serializeAnswersToHash(answers)}`;
 
   const message = [
     '*Top 3 Rekomendasi Sepatu Lari — SaranSepatu*',

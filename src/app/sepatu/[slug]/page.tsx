@@ -48,7 +48,7 @@ export async function generateMetadata({
       shoe
     )}. Bandingkan dan cek harga live di Shopee, Tokopedia & TikTok Shop.`,
     alternates: {
-      canonical: `https://saransepatu.com/sepatu/${shoe.slug}`,
+      canonical: `https://saransepatu.id/sepatu/${shoe.slug}`,
     },
   };
 }
@@ -84,7 +84,7 @@ export default async function ShoeDetailPage({
       lowPrice: priceRange.min,
       highPrice: priceRange.max,
       availability: 'https://schema.org/InStock',
-      url: `https://saransepatu.com/sepatu/${shoe.slug}`,
+      url: `https://saransepatu.id/sepatu/${shoe.slug}`,
     },
   };
 

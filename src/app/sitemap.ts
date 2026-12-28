@@ -5,7 +5,7 @@ import { RUNNING_GUIDES } from '@/data/guides';
 export const dynamic = 'force-static';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://saransepatu.com';
+  const baseUrl = 'https://saransepatu.id';
   const now = new Date();
 
   const staticRoutes: MetadataRoute.Sitemap = [

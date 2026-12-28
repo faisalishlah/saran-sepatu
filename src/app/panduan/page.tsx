@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description:
     'Kumpulan panduan kurasi sepatu lari untuk pelari Indonesia: brand lokal terbaik, budget 300rb–500rb, kaki lebar, BB > 80 kg, dan pemula hingga marathon.',
   alternates: {
-    canonical: 'https://saransepatu.com/panduan',
+    canonical: 'https://saransepatu.id/panduan',
   },
 };
 

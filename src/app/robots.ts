@@ -8,6 +8,6 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: '*',
       allow: '/',
     },
-    sitemap: 'https://saransepatu.com/sitemap.xml',
+    sitemap: 'https://saransepatu.id/sitemap.xml',
   };
 }

@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description:
     'Susun kombinasi 2 sepatu lari yang saling melengkapi (Harian + Tempo/Race, Recovery + Tempo, atau Aspal + Trail) sesuai total budget Rupiah.',
   alternates: {
-    canonical: 'https://saransepatu.com/rotasi',
+    canonical: 'https://saransepatu.id/rotasi',
   },
 };
 

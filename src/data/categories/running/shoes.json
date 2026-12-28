@@ -7390,5 +7390,1320 @@
       "tokopediaQuery": "Ortuseight Sierra trail original",
       "officialStoreUrl": "https://ortuseight.com/"
     }
+  },
+  {
+    "id": "361-degrees-flame-3-5",
+    "slug": "361-degrees-flame-3-5",
+    "category": "running",
+    "name": "Flame 3.5",
+    "brand": "361 Degrees",
+    "brandOrigin": "global",
+    "priceIdr": 1850000,
+    "priceMinIdr": 1650000,
+    "priceMaxIdr": 2299000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "tempo",
+      "race"
+    ],
+    "footWidth": [
+      "narrow",
+      "normal"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "balanced",
+    "plate": "carbon",
+    "weightGrams": 205,
+    "dropMm": 6,
+    "stackHeelMm": 35,
+    "foamTech": "Dual-Density CQT Flame PEBA",
+    "upperMaterial": "Carbon Silk Monofilament Mesh",
+    "summaryId": "Sepatu race karbon berbusa PEBA dari 361 Degrees yang agresif untuk tempo run, 10K, hingga marathon dengan harga jauh di bawah super shoe Barat.",
+    "prosId": [
+      "Busa PEBA ganda dan plat karbon penuh terasa sangat propulsif",
+      "Bobot ringan ~205 g dengan outsole RPU yang lengket di aspal basah",
+      "Value terbaik untuk kelas sepatu lomba karbon di Official Store"
+    ],
+    "consId": [
+      "Upper monofilament agak ketat untuk kaki lebar di bagian depan",
+      "Kurang ramah untuk jogging pelan karena geometri rocker agresif",
+      "Ukuran antar lini 361 Degrees sering berbeda, wajib cek cm insole"
+    ],
+    "sizingAdvice": {
+      "fit": "upsize_half",
+      "noteId": "Naik +0,5 ukuran jika punggung kaki tinggi atau kaki agak lebar."
+    },
+    "heavyRunnerFriendly": false,
+    "colorway": {
+      "primary": "#06B6D4",
+      "secondary": "#ECFEFF",
+      "accent": "#F97316",
+      "outsole": "#0F172A",
+      "label": "Ice Mint / Flame Orange"
+    },
+    "popularityScore": 86,
+    "buyLinks": {
+      "shopeeQuery": "361 Degrees Flame 3.5 original",
+      "tiktokQuery": "361 Degrees Flame 3.5",
+      "tokopediaQuery": "361 Degrees Flame 3.5 original",
+      "officialStoreUrl": "https://s.shopee.co.id/6q3OhhEiI1"
+    }
+  },
+  {
+    "id": "361-degrees-popblaze-6-0",
+    "slug": "361-degrees-popblaze-6-0",
+    "category": "running",
+    "name": "Popblaze 6.0",
+    "brand": "361 Degrees",
+    "brandOrigin": "global",
+    "priceIdr": 1099000,
+    "priceMinIdr": 899000,
+    "priceMaxIdr": 1599000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "recovery"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "plush",
+    "plate": "none",
+    "weightGrams": 288,
+    "dropMm": 8,
+    "stackHeelMm": 40,
+    "foamTech": "CQT Qu!k Supercritical Foam",
+    "upperMaterial": "Jacquard Breathable Mesh",
+    "summaryId": "Daily trainer bersol tebal 40 mm dengan toe box lega dan alas lebar dari 361 Degrees, cocok untuk pelari kaki lebar, lari santai, maupun bobot besar.",
+    "prosId": [
+      "Last lebar dan bebas jepit di jari kaki untuk ukuran standar Asia",
+      "Sol CQT 40 mm empuk dan stabil di tapak tumit untuk pelari >80 kg",
+      "Sering diskon di Official Store mendekati kisaran Rp 900 ribuan"
+    ],
+    "consId": [
+      "Bobot cukup terasa bila dipaksa lari interval cepat",
+      "Upper mesh ringan tidak dirancang untuk kondisi hujan deras",
+      "Spesifikasi bobot resmi per ukuran jarang dicantumkan di katalog"
+    ],
+    "sizingAdvice": {
+      "fit": "tts",
+      "noteId": "Ambil True to Size; bagian depan sudah dirancang lega untuk kaki lebar."
+    },
+    "heavyRunnerFriendly": true,
+    "colorway": {
+      "primary": "#94A3B8",
+      "secondary": "#F1F5F9",
+      "accent": "#2563EB",
+      "outsole": "#1E293B",
+      "label": "Cloud Peak Gray / Cobalt"
+    },
+    "popularityScore": 84,
+    "buyLinks": {
+      "shopeeQuery": "361 Degrees Popblaze 6.0 original",
+      "tiktokQuery": "361 Degrees Popblaze 6.0",
+      "tokopediaQuery": "361 Degrees Popblaze 6.0 original",
+      "officialStoreUrl": "https://s.shopee.co.id/6q3OhhEiI1"
+    }
+  },
+  {
+    "id": "361-degrees-eleos",
+    "slug": "361-degrees-eleos",
+    "category": "running",
+    "name": "Eleos",
+    "brand": "361 Degrees",
+    "brandOrigin": "global",
+    "priceIdr": 1799000,
+    "priceMinIdr": 1450000,
+    "priceMaxIdr": 2199000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "allrounder",
+      "tempo"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "balanced",
+    "plate": "none",
+    "weightGrams": 280,
+    "dropMm": 6,
+    "stackHeelMm": 36,
+    "foamTech": "Qu!kflame + Qu!kspring Dual EVA",
+    "upperMaterial": "Engineered Mesh + Morphit Lacing",
+    "summaryId": "Sepatu latihan harian serbaguna dari lini internasional 361 Degrees tanpa plat karbon, memadukan pijakan seimbang 36 mm dengan transisi mulus 6 mm drop.",
+    "prosId": [
+      "Nyaman untuk easy run hingga long run tanpa terasa terlalu lembek",
+      "Upper Morphit mengunci punggung kaki dengan rapi tanpa menekan",
+      "Karet outsole tebal dan awet untuk ratusan kilometer di aspal"
+    ],
+    "consId": [
+      "Stok warna di toko lokal lebih terbatas dibanding seri Flame atau Popblaze",
+      "Sensasi pantulan tidak sebuas busa PEBA murni",
+      "Agak hangat bila dipakai di siang hari Indonesia"
+    ],
+    "sizingAdvice": {
+      "fit": "tts",
+      "noteId": "True to Size berdasarkan panjang kaki (cm) standar EU/US."
+    },
+    "heavyRunnerFriendly": true,
+    "colorway": {
+      "primary": "#F97316",
+      "secondary": "#FFF7ED",
+      "accent": "#0F172A",
+      "outsole": "#334155",
+      "label": "Tangerine / Obsidian"
+    },
+    "popularityScore": 76,
+    "buyLinks": {
+      "shopeeQuery": "361 Degrees Eleos running original",
+      "tiktokQuery": "361 Degrees Eleos",
+      "tokopediaQuery": "361 Degrees Eleos original",
+      "officialStoreUrl": "https://s.shopee.co.id/6q3OhhEiI1"
+    }
+  },
+  {
+    "id": "kiprun-kd900x-2",
+    "slug": "kiprun-kd900x-2",
+    "category": "running",
+    "name": "KD900X.2",
+    "brand": "Kiprun",
+    "brandOrigin": "global",
+    "priceIdr": 2199000,
+    "priceMinIdr": 1529000,
+    "priceMaxIdr": 2599000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "tempo",
+      "race"
+    ],
+    "footWidth": [
+      "narrow",
+      "normal"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "balanced",
+    "plate": "carbon",
+    "weightGrams": 195,
+    "dropMm": 8,
+    "stackHeelMm": 40,
+    "foamTech": "VFOAM Plus / Fastech+ Pebax",
+    "upperMaterial": "Engineered Race Mesh",
+    "summaryId": "Sepatu lomba plat karbon andalan Decathlon (juga dikenal sebagai Kipstorm Challenger) dengan bobot 195 g dan tumpukan 40 mm yang ramah di kantong.",
+    "prosId": [
+      "Sangat ringan (~195 g) dengan plat karbon dan busa Fastech+ responsif",
+      "Lebih toleran dan stabil dibanding super shoe yang terlalu kaku",
+      "Sering turun ke kisaran Rp 1,5 jutaan saat promo Decathlon"
+    ],
+    "consId": [
+      "Insole bawaan terasa tipis bagi pelari yang suka rasa empuk instan",
+      "Ruang depan agak ramping untuk pemilik kaki lebar 2E",
+      "Cengkeraman di aspal basah licin masih kalah dari karet Continental/PumaGrip"
+    ],
+    "sizingAdvice": {
+      "fit": "upsize_half",
+      "noteId": "Naik +0,5 ukuran jika ragu atau berencana memakai kaus kaki lomba agak tebal."
+    },
+    "heavyRunnerFriendly": false,
+    "colorway": {
+      "primary": "#84CC16",
+      "secondary": "#F7FEE7",
+      "accent": "#7C3AED",
+      "outsole": "#1E293B",
+      "label": "Acid Lime / Violet"
+    },
+    "popularityScore": 87,
+    "buyLinks": {
+      "shopeeQuery": "Decathlon Kiprun KD900X.2 original",
+      "tiktokQuery": "Kiprun KD900X.2",
+      "tokopediaQuery": "Decathlon Kiprun KD900X.2",
+      "officialStoreUrl": "https://s.shopee.co.id/3qPn8I9h7A"
+    }
+  },
+  {
+    "id": "kiprun-ks900-2",
+    "slug": "kiprun-ks900-2",
+    "category": "running",
+    "name": "KS900.2",
+    "brand": "Kiprun",
+    "brandOrigin": "global",
+    "priceIdr": 1399000,
+    "priceMinIdr": 999000,
+    "priceMaxIdr": 1599000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "recovery"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "stability",
+    "cushioning": "plush",
+    "plate": "none",
+    "weightGrams": 300,
+    "dropMm": 6,
+    "stackHeelMm": 39,
+    "foamTech": "MFOAM Cushioning",
+    "upperMaterial": "Seamless Knit Mesh",
+    "summaryId": "Sepatu max-cushion Decathlon untuk lari jarak jauh dan recovery santai dengan tumpukan 39 mm yang melindungi lutut serta durabilitas karet outsole tinggi.",
+    "prosId": [
+      "Bantalan 39 mm meredam benturan dengan sangat nyaman untuk pelari berat",
+      "Tapak lebar memberi rasa aman saat mendarat di tumit ketika mulai lelah",
+      "Outsole karet keras sanggup bertahan di atas 700 km pemakaian aspal"
+    ],
+    "consId": [
+      "Bobot 300 g terasa berat saat dipakai menaikkan pace",
+      "Upper rajutan agak tebal untuk iklim tropis lembap",
+      "Tidak tersedia varian khusus wide di pasar Indonesia"
+    ],
+    "sizingAdvice": {
+      "fit": "tts",
+      "noteId": "True to Size; bagian midfoot pas dan toe box cukup nyaman."
+    },
+    "heavyRunnerFriendly": true,
+    "colorway": {
+      "primary": "#EAB308",
+      "secondary": "#FEFCE8",
+      "accent": "#EC4899",
+      "outsole": "#1E293B",
+      "label": "Solar Yellow / Pink"
+    },
+    "popularityScore": 81,
+    "buyLinks": {
+      "shopeeQuery": "Decathlon Kiprun KS900.2 original",
+      "tiktokQuery": "Kiprun KS900.2",
+      "tokopediaQuery": "Decathlon Kiprun KS900.2",
+      "officialStoreUrl": "https://s.shopee.co.id/3qPn8I9h7A"
+    }
+  },
+  {
+    "id": "kiprun-kipride-max",
+    "slug": "kiprun-kipride-max",
+    "category": "running",
+    "name": "Kipride Max",
+    "brand": "Kiprun",
+    "brandOrigin": "global",
+    "priceIdr": 1799000,
+    "priceMinIdr": 1529000,
+    "priceMaxIdr": 1899000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "recovery",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "plush",
+    "plate": "none",
+    "weightGrams": 271,
+    "dropMm": 6,
+    "stackHeelMm": 42,
+    "foamTech": "SOFTECH+ Midsole",
+    "upperMaterial": "Comfort Engineered Mesh",
+    "summaryId": "Penerus lini max-cushion Kiprun yang lebih ringan ~6% dari KS900.2 (271 g) dengan sol super empuk 42 mm untuk easy run dan long run harian.",
+    "prosId": [
+      "Stack 42 mm paling empuk di jajaran Kiprun tapi bobot tetap terjaga di 271 g",
+      "Komfortabel dari langkah pertama untuk recovery run maupun pemula",
+      "Nilai pakai tinggi dibanding sepatu max-cushion brand besar Rp 2,5 juta+"
+    ],
+    "consId": [
+      "Kurang lincah untuk sesi interval atau trek 400 m",
+      "Sensasi kontak tanah hampir tidak terasa karena busa sangat tebal",
+      "Stok ukuran tertentu cepat habis di Decathlon Indonesia"
+    ],
+    "sizingAdvice": {
+      "fit": "tts",
+      "noteId": "Ambil True to Size mengikuti panjang kaki dalam sentimeter."
+    },
+    "heavyRunnerFriendly": true,
+    "colorway": {
+      "primary": "#2563EB",
+      "secondary": "#EFF6FF",
+      "accent": "#F97316",
+      "outsole": "#0F172A",
+      "label": "Cobalt Blue / Tangerine"
+    },
+    "popularityScore": 83,
+    "buyLinks": {
+      "shopeeQuery": "Decathlon Kiprun Kipride Max original",
+      "tiktokQuery": "Kiprun Kipride Max",
+      "tokopediaQuery": "Decathlon Kiprun Kipride Max",
+      "officialStoreUrl": "https://s.shopee.co.id/3qPn8I9h7A"
+    }
+  },
+  {
+    "id": "kiprun-jogflow-190-1",
+    "slug": "kiprun-jogflow-190-1",
+    "category": "running",
+    "name": "Jogflow 190.1",
+    "brand": "Kiprun",
+    "brandOrigin": "global",
+    "priceIdr": 614000,
+    "priceMinIdr": 549000,
+    "priceMaxIdr": 699000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily"
+    ],
+    "footWidth": [
+      "normal"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "balanced",
+    "plate": "none",
+    "weightGrams": 255,
+    "dropMm": 4,
+    "stackHeelMm": 28,
+    "foamTech": "Soft EVA Shock Absorption",
+    "upperMaterial": "Single-Piece Breathable Mesh",
+    "summaryId": "Sepatu lari entry-level terlaris Decathlon di kisaran Rp 600 ribuan dengan drop rendah 4 mm yang ringan dan praktis untuk jogging rutin 5K–10K.",
+    "prosId": [
+      "Harga sangat terjangkau dengan standar kualitas gerai resmi Decathlon",
+      "Bobot cukup ringan dan fleksibel untuk jalan cepat hingga lari 5K",
+      "Tersedia varian Grip untuk rute taman atau jalan paving"
+    ],
+    "consId": [
+      "Bantalan EVA standar cepat terasa tipis jika dipakai lari jarak >15 km",
+      "Drop 4 mm butuh adaptasi singkat bila terbiasa sepatu 10–12 mm",
+      "Dukungan kestabilan samping masih sederhana"
+    ],
+    "sizingAdvice": {
+      "fit": "tts",
+      "noteId": "True to Size; cocok untuk pemakaian santai harian dan gym."
+    },
+    "heavyRunnerFriendly": false,
+    "colorway": {
+      "primary": "#1E3A8A",
+      "secondary": "#F1F5F9",
+      "accent": "#38BDF8",
+      "outsole": "#0F172A",
+      "label": "Deep Navy / Sky"
+    },
+    "popularityScore": 80,
+    "buyLinks": {
+      "shopeeQuery": "Decathlon Kiprun Jogflow 190.1 original",
+      "tiktokQuery": "Decathlon Jogflow 190.1",
+      "tokopediaQuery": "Decathlon Jogflow 190.1 original",
+      "officialStoreUrl": "https://s.shopee.co.id/3qPn8I9h7A"
+    }
+  },
+  {
+    "id": "anta-pg7-travel-2",
+    "slug": "anta-pg7-travel-2",
+    "category": "running",
+    "name": "PG7 Travel 2",
+    "brand": "Anta",
+    "brandOrigin": "global",
+    "priceIdr": 1299000,
+    "priceMinIdr": 999000,
+    "priceMaxIdr": 1399000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "recovery"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "stability",
+    "cushioning": "plush",
+    "plate": "none",
+    "weightGrams": 285,
+    "dropMm": 8,
+    "stackHeelMm": 36,
+    "foamTech": "PG7 Peak Gravity Foam",
+    "upperMaterial": "Sorona Breathable Mesh (Haina Wide Last)",
+    "summaryId": "Daily trainer super lembut dari Anta yang dirancang di atas cetakan kaki lebar Asia (Haina wide last) untuk easy run 3–10 km, jalan jauh, dan berdiri lama.",
+    "prosId": [
+      "Busa PG7 sangat lembut meredam benturan di tumit maupun lutut",
+      "Ruang depan lebar (1E–2E) cocok untuk mayoritas bentuk kaki pelari Indonesia",
+      "Serbaguna untuk lari santai, travel jalan kaki seharian, hingga kerja"
+    ],
+    "consId": [
+      "Terlalu empuk dan kurang responsif untuk pace tempo di bawah 4:30/km",
+      "Pemilik kaki sangat ramping perlu mengencangkan tali atau turun 0,5 ukuran",
+      "Desain siluet lebih condong ke daily comfort dibanding racing look"
+    ],
+    "sizingAdvice": {
+      "fit": "tts",
+      "noteId": "True to Size untuk kaki normal-lebar; kaki ramping bisa pertimbangkan turun 0,5 ukuran."
+    },
+    "heavyRunnerFriendly": true,
+    "colorway": {
+      "primary": "#E2E8F0",
+      "secondary": "#FFFFFF",
+      "accent": "#2563EB",
+      "outsole": "#334155",
+      "label": "Mist White / Royal"
+    },
+    "popularityScore": 88,
+    "buyLinks": {
+      "shopeeQuery": "Anta PG7 Travel 2 original",
+      "tiktokQuery": "Anta PG7 Travel 2",
+      "tokopediaQuery": "Anta PG7 Travel 2 original",
+      "officialStoreUrl": "https://s.shopee.co.id/8fV2rWKjVB"
+    }
+  },
+  {
+    "id": "anta-c202-7",
+    "slug": "anta-c202-7",
+    "category": "running",
+    "name": "C202 7",
+    "brand": "Anta",
+    "brandOrigin": "global",
+    "priceIdr": 2299000,
+    "priceMinIdr": 1999000,
+    "priceMaxIdr": 2499000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "tempo",
+      "race"
+    ],
+    "footWidth": [
+      "normal"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "balanced",
+    "plate": "carbon",
+    "weightGrams": 213,
+    "dropMm": 7.5,
+    "stackHeelMm": 37.8,
+    "foamTech": "Dual-Layer Nitrogen Supercritical Foam",
+    "upperMaterial": "Ultra-Light Woven Mesh",
+    "summaryId": "Super shoe dan tempo racer berplat karbon generasi ketujuh dari Anta dengan bobot 213 g serta busa Nitrogen ganda untuk kejar PB half hingga full marathon.",
+    "prosId": [
+      "Pantulan Nitrogen dual-layer bertenaga namun tetap ramah untuk pelari rekreasional",
+      "Bobot kompetitif 213 g dengan plat karbon stabil di tikungan",
+      "Harga jauh lebih masuk akal dibanding racer flagship Rp 4 jutaan"
+    ],
+    "consId": [
+      "Stok ukuran populer di Anta Official Store Indonesia sering cepat habis",
+      "Kurang ideal dipakai untuk lari recovery pelan harian",
+      "Lidah sepatu tipis butuh pengikatan tali yang cermat agar tidak bergeser"
+    ],
+    "sizingAdvice": {
+      "fit": "tts",
+      "noteId": "Ambil True to Size untuk fit lomba yang pas; naik +0,5 jika kaki lebar."
+    },
+    "heavyRunnerFriendly": false,
+    "colorway": {
+      "primary": "#EF4444",
+      "secondary": "#FFFFFF",
+      "accent": "#0F172A",
+      "outsole": "#1E293B",
+      "label": "Crimson / Carbon"
+    },
+    "popularityScore": 85,
+    "buyLinks": {
+      "shopeeQuery": "Anta C202 7 original",
+      "tiktokQuery": "Anta C202 7",
+      "tokopediaQuery": "Anta C202 7 original",
+      "officialStoreUrl": "https://s.shopee.co.id/8fV2rWKjVB"
+    }
+  },
+  {
+    "id": "skechers-go-run-ride-11",
+    "slug": "skechers-go-run-ride-11",
+    "category": "running",
+    "name": "GO RUN Ride 11",
+    "brand": "Skechers",
+    "brandOrigin": "global",
+    "priceIdr": 2599000,
+    "priceMinIdr": 2199000,
+    "priceMaxIdr": 2899000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "allrounder",
+      "tempo"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "balanced",
+    "plate": "carbon",
+    "weightGrams": 285,
+    "dropMm": 6,
+    "stackHeelMm": 34.1,
+    "foamTech": "HYPER BURST ICE + Carbon-Infused H-Plate",
+    "upperMaterial": "Breathable Engineered Mesh + Arch Fit",
+    "summaryId": "Daily trainer serba bisa andalan Skechers dengan busa HYPER BURST ICE dual-density, H-plate berinfus karbon yang lentur, serta karet Goodyear super awet.",
+    "prosId": [
+      "Insole Arch Fit menyangga lengkung telapak untuk lari jarak jauh",
+      "Karet Goodyear memberi cengkeraman kuat dan umur pakai panjang",
+      "H-plate membantu transisi kaki depan lebih mantap tanpa rasa kaku berlebihan"
+    ],
+    "consId": [
+      "Harga retail resmi di Indonesia tergolong tinggi jika tidak diskon",
+      "Bobot ~285 g bukan yang paling ringan untuk balapan murni",
+      "Tampilan lebih kasual dibanding sepatu performance modern"
+    ],
+    "sizingAdvice": {
+      "fit": "tts",
+      "noteId": "True to Size; ruang kaki depan cukup bersahabat untuk kaki sedang hingga lebar."
+    },
+    "heavyRunnerFriendly": true,
+    "colorway": {
+      "primary": "#1E293B",
+      "secondary": "#F8FAFC",
+      "accent": "#14B8A6",
+      "outsole": "#0F172A",
+      "label": "Charcoal / Teal"
+    },
+    "popularityScore": 82,
+    "buyLinks": {
+      "shopeeQuery": "Skechers GO RUN Ride 11 original",
+      "tiktokQuery": "Skechers Go Run Ride 11",
+      "tokopediaQuery": "Skechers Go Run Ride 11 original",
+      "officialStoreUrl": "https://s.shopee.co.id/60UHgijRPv"
+    }
+  },
+  {
+    "id": "skechers-go-run-max-road-6",
+    "slug": "skechers-go-run-max-road-6",
+    "category": "running",
+    "name": "GO RUN Max Road 6",
+    "brand": "Skechers",
+    "brandOrigin": "global",
+    "priceIdr": 2399000,
+    "priceMinIdr": 1999000,
+    "priceMaxIdr": 2699000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "recovery",
+      "daily"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "plush",
+    "plate": "carbon",
+    "weightGrams": 319,
+    "dropMm": 8.1,
+    "stackHeelMm": 39.7,
+    "foamTech": "HYPER BURST ICE + Carbon-Infused H-Plate",
+    "upperMaterial": "Breathable Mesh + Arch Fit Pod",
+    "summaryId": "Sepatu max-cushion hampir 40 mm dari Skechers untuk recovery run, easy mileage, dan pelari bobot berat yang mengutamakan kenyamanan sendi.",
+    "prosId": [
+      "Stack hampir 40 mm meredam benturan sangat baik di rute aspal panjang",
+      "Outsole Goodyear tahan abrasi tinggi untuk pemakaian rutin mingguan",
+      "Upper empuk dan nyaman juga dipakai jalan jauh atau berdiri lama"
+    ],
+    "consId": [
+      "Bobot 319 g terasa berat bila dipakai untuk tempo run atau sprint",
+      "Geometri rocker dan bantalan di midfoot terasa menonjol bagi kaki datar",
+      "Kurang terasa ground feel saat bermanuver di tikungan tajam"
+    ],
+    "sizingAdvice": {
+      "fit": "tts",
+      "noteId": "True to Size; pastikan nyaman di bagian lengkung Arch Fit jika telapak sangat datar."
+    },
+    "heavyRunnerFriendly": true,
+    "colorway": {
+      "primary": "#0EA5E9",
+      "secondary": "#FFFFFF",
+      "accent": "#FACC15",
+      "outsole": "#1E293B",
+      "label": "Electric Blue / Volt"
+    },
+    "popularityScore": 78,
+    "buyLinks": {
+      "shopeeQuery": "Skechers GO RUN Max Road 6 original",
+      "tiktokQuery": "Skechers Max Road 6",
+      "tokopediaQuery": "Skechers GO RUN Max Road 6",
+      "officialStoreUrl": "https://s.shopee.co.id/60UHgijRPv"
+    }
+  },
+  {
+    "id": "under-armour-infinite-elite-2",
+    "slug": "under-armour-infinite-elite-2",
+    "category": "running",
+    "name": "Infinite Elite 2",
+    "brand": "Under Armour",
+    "brandOrigin": "global",
+    "priceIdr": 2499000,
+    "priceMinIdr": 1999000,
+    "priceMaxIdr": 2799000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "recovery",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal"
+    ],
+    "archSupport": "stability",
+    "cushioning": "plush",
+    "plate": "none",
+    "weightGrams": 288,
+    "dropMm": 7,
+    "stackHeelMm": 40.1,
+    "foamTech": "UA HOVR+ Supercritical Cushioning",
+    "upperMaterial": "IntelliKnit Breathable Upper",
+    "summaryId": "Max-cushion daily trainer terbaik Under Armour dengan busa HOVR+ 40,1 mm yang sangat memantul (energy return >72%) namun tetap stabil untuk jarak jauh.",
+    "prosId": [
+      "Peredaman kejut tinggi (144 SA) dipadukan pantulan HOVR+ yang hidup",
+      "Platform kaku terkontrol menjaga engkel tetap stabil saat jarak jauh",
+      "Outsole karet tebal dan sangat awet dipakai latihan rutin di aspal"
+    ],
+    "consId": [
+      "Bobot 288 g agak berisi untuk ukuran daily trainer modern",
+      "Harga resmi di atas Rp 2,4 juta sebelum periode promo",
+      "Upper IntelliKnit terasa agak memeluk bagi kaki ekstra lebar"
+    ],
+    "sizingAdvice": {
+      "fit": "tts",
+      "noteId": "True to Size; naik +0,5 ukuran jika memiliki punggung kaki tinggi atau kaki lebar."
+    },
+    "heavyRunnerFriendly": true,
+    "colorway": {
+      "primary": "#18181B",
+      "secondary": "#F4F4F5",
+      "accent": "#E11D48",
+      "outsole": "#27272A",
+      "label": "Anthracite / Crimson"
+    },
+    "popularityScore": 80,
+    "buyLinks": {
+      "shopeeQuery": "Under Armour Infinite Elite 2 original",
+      "tiktokQuery": "Under Armour Infinite Elite 2",
+      "tokopediaQuery": "Under Armour Infinite Elite 2 original",
+      "officialStoreUrl": "https://s.shopee.co.id/9ph0Fp7vAU"
+    }
+  },
+  {
+    "id": "under-armour-velociti-elite-2",
+    "slug": "under-armour-velociti-elite-2",
+    "category": "running",
+    "name": "Velociti Elite 2",
+    "brand": "Under Armour",
+    "brandOrigin": "global",
+    "priceIdr": 2999000,
+    "priceMinIdr": 2200000,
+    "priceMaxIdr": 3599000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "tempo",
+      "race"
+    ],
+    "footWidth": [
+      "narrow",
+      "normal"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "firm",
+    "plate": "carbon",
+    "weightGrams": 257,
+    "dropMm": 6,
+    "stackHeelMm": 37.9,
+    "foamTech": "Pebax Top Layer + UA Flow Carrier",
+    "upperMaterial": "Warp 2.0 Woven Mesh",
+    "summaryId": "Sepatu lomba plat karbon Under Armour dengan geometri depan agresif dan cengkeraman UA Flow tanpa karet terpisah; sering turun harga tajam saat sale resmi.",
+    "prosId": [
+      "Cengkeraman UA Flow sangat menggigit saat akselerasi dan tikungan cepat",
+      "Upper Warp 2.0 mengunci kaki dengan presisi tanpa titik gesekan",
+      "Sering mendapat diskon besar di Official Store hingga kisaran Rp 2 jutaan"
+    ],
+    "consId": [
+      "Lebih berat (~257 g) dibanding super shoe murni seperti Vaporfly atau Metaspeed",
+      "Bagian bawah berbahan EVA/Flow terasa lebih firm dibanding busa Pebax penuh",
+      "Keausan outsole Flow lebih cepat jika sering dipakai di aspal kasar"
+    ],
+    "sizingAdvice": {
+      "fit": "tts",
+      "noteId": "True to Size untuk kaki normal; kaki lebar disarankan naik +0,5 ukuran."
+    },
+    "heavyRunnerFriendly": false,
+    "colorway": {
+      "primary": "#78716C",
+      "secondary": "#FAF8F5",
+      "accent": "#84CC16",
+      "outsole": "#E7E5E4",
+      "label": "Stone Khaki / Flash Lime"
+    },
+    "popularityScore": 77,
+    "buyLinks": {
+      "shopeeQuery": "Under Armour Velociti Elite 2 original",
+      "tiktokQuery": "Under Armour Velociti Elite 2",
+      "tokopediaQuery": "Under Armour Velociti Elite 2 original",
+      "officialStoreUrl": "https://s.shopee.co.id/9ph0Fp7vAU"
+    }
+  },
+  {
+    "id": "reebok-floatzig-1",
+    "slug": "reebok-floatzig-1",
+    "category": "running",
+    "name": "FloatZig 1",
+    "brand": "Reebok",
+    "brandOrigin": "global",
+    "priceIdr": 1199000,
+    "priceMinIdr": 999000,
+    "priceMaxIdr": 1599000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal"
+    ],
+    "archSupport": "stability",
+    "cushioning": "firm",
+    "plate": "none",
+    "weightGrams": 285,
+    "dropMm": 7,
+    "stackHeelMm": 36.8,
+    "foamTech": "Floatride Energy TPE + Zig Geometry",
+    "upperMaterial": "Engineered Mesh + Reflective Overlays",
+    "summaryId": "Daily trainer berdesain ikonik zig-zag dari Reebok dengan busa TPE Floatride Energy setebal 36,8 mm yang stabil untuk lari harian sekaligus keren dipakai kasual.",
+    "prosId": [
+      "Stabil mengejutkan berkat tapak melebar dan busa TPE yang tahan suhu",
+      "Banyak aksen reflektif aman untuk pelari malam di perkotaan",
+      "Desain estetik kuat dan sering dijual di kisaran Rp 1,1 jutaan di Official Store"
+    ],
+    "consId": [
+      "Terasa firm di bawah kaki, bukan tipe bantal super empuk",
+      "Bobot 285 g terasa kurang gesit untuk sesi speed atau interval",
+      "Bagian midfoot agak memeluk bagi pemilik kaki bervolume lebar"
+    ],
+    "sizingAdvice": {
+      "fit": "tts",
+      "noteId": "True to Size; pastikan area midfoot tidak terlalu sempit bila kaki lebar."
+    },
+    "heavyRunnerFriendly": true,
+    "colorway": {
+      "primary": "#F97316",
+      "secondary": "#FFFFFF",
+      "accent": "#0EA5E9",
+      "outsole": "#0F172A",
+      "label": "Orange Flare / Pale Blue"
+    },
+    "popularityScore": 83,
+    "buyLinks": {
+      "shopeeQuery": "Reebok FloatZig 1 original",
+      "tiktokQuery": "Reebok FloatZig 1",
+      "tokopediaQuery": "Reebok FloatZig 1 original",
+      "officialStoreUrl": "https://s.shopee.co.id/qmBY5q62y"
+    }
+  },
+  {
+    "id": "reebok-floatride-energy-5",
+    "slug": "reebok-floatride-energy-5",
+    "category": "running",
+    "name": "Floatride Energy 5",
+    "brand": "Reebok",
+    "brandOrigin": "global",
+    "priceIdr": 1099000,
+    "priceMinIdr": 799000,
+    "priceMaxIdr": 1399000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "allrounder",
+      "tempo"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "firm",
+    "plate": "none",
+    "weightGrams": 254,
+    "dropMm": 6,
+    "stackHeelMm": 30.2,
+    "foamTech": "Floatride Energy TPU + Midfoot X-Plate",
+    "upperMaterial": "Speed Shift Mesh",
+    "summaryId": "Sepatu latihan harian klasik favorit pelari pemula dan menengah berkat bobot ringan 254 g, busa TPU responsif, serta harga ekonomis di bawah Rp 1,1 juta.",
+    "prosId": [
+      "Bobot sangat ringan (254 g) dan fleksibel untuk lari 5K–15K maupun gym",
+      "Busa Floatride TPU konsisten awet ratusan kilometer dan tidak cepat kempes",
+      "Harga ramah di kantong terutama saat promo Official Store Reebok"
+    ],
+    "consId": [
+      "Tumpukan 30,2 mm terasa kurang empuk untuk lari jarak >21K",
+      "Sirkulasi udara upper Speed Shift masih biasa saja di cuaca panas",
+      "Bantalan terasa firm bagi yang suka sensasi empuk marshmallow"
+    ],
+    "sizingAdvice": {
+      "fit": "tts",
+      "noteId": "True to Size dengan ruang jari depan yang cukup lega."
+    },
+    "heavyRunnerFriendly": false,
+    "colorway": {
+      "primary": "#2563EB",
+      "secondary": "#F8FAFC",
+      "accent": "#F97316",
+      "outsole": "#1E293B",
+      "label": "Steely Blue / Smash Orange"
+    },
+    "popularityScore": 79,
+    "buyLinks": {
+      "shopeeQuery": "Reebok Floatride Energy 5 original",
+      "tiktokQuery": "Reebok Floatride Energy 5",
+      "tokopediaQuery": "Reebok Floatride Energy 5 original",
+      "officialStoreUrl": "https://s.shopee.co.id/qmBY5q62y"
+    }
+  },
+  {
+    "id": "unerd-beat-flow",
+    "slug": "unerd-beat-flow",
+    "category": "running",
+    "name": "Beat Flow",
+    "brand": "Unerd",
+    "brandOrigin": "local",
+    "priceIdr": 479000,
+    "priceMinIdr": 449000,
+    "priceMaxIdr": 499000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "recovery"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "plush",
+    "plate": "none",
+    "weightGrams": 268,
+    "dropMm": 8,
+    "stackHeelMm": 32,
+    "foamTech": "U-Foam Adaptive Cushioning",
+    "upperMaterial": "Breathable Engineered Mesh",
+    "summaryId": "Daily trainer budget lokal di bawah Rp 500 ribu dari Unerd Performance untuk easy morning run, recovery jog, dan pemakaian kasual harian.",
+    "prosId": [
+      "Harga di bawah Rp 500 ribu dengan busa U-Foam empuk dan ringan di kaki",
+      "Fleksibel untuk pelari pemula 5K maupun jalan santai seharian",
+      "Pilihan warna modern dan stok konsisten di Official Store Unerd"
+    ],
+    "consId": [
+      "Kurang bertenaga saat dipakai lari tempo atau interval cepat",
+      "Daya redam mulai terasa mentok bila dipakai lari di atas half marathon",
+      "Ketahanan karet outsole masih standar untuk kelas harga Rp 400 ribuan"
+    ],
+    "sizingAdvice": {
+      "fit": "tts",
+      "noteId": "True to Size mengikuti chart panjang insole resmi Unerd."
+    },
+    "heavyRunnerFriendly": false,
+    "colorway": {
+      "primary": "#14B8A6",
+      "secondary": "#F0FDFA",
+      "accent": "#0F172A",
+      "outsole": "#334155",
+      "label": "Snowmint Aura"
+    },
+    "popularityScore": 84,
+    "buyLinks": {
+      "shopeeQuery": "Unerd Beat Flow original",
+      "tiktokQuery": "Unerd Beat Flow",
+      "tokopediaQuery": "Unerd Beat Flow original",
+      "officialStoreUrl": "https://s.shopee.co.id/AKdGqGdztT"
+    }
+  },
+  {
+    "id": "unerd-beat-tempo",
+    "slug": "unerd-beat-tempo",
+    "category": "running",
+    "name": "Beat Tempo",
+    "brand": "Unerd",
+    "brandOrigin": "local",
+    "priceIdr": 569000,
+    "priceMinIdr": 529000,
+    "priceMaxIdr": 599000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "tempo",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal"
+    ],
+    "archSupport": "stability",
+    "cushioning": "balanced",
+    "plate": "nylon",
+    "weightGrams": 245,
+    "dropMm": 8,
+    "stackHeelMm": 33,
+    "foamTech": "Dual-Density U-Foam + TPU Plate + U-CELL Insole",
+    "upperMaterial": "U-Flex Breathable Mesh",
+    "summaryId": "Sepatu tempo lokal terjangkau (~Rp 569 ribu) dengan kombinasi dua densitas U-Foam dan plat TPU stabilisator untuk speed session hingga half marathon.",
+    "prosId": [
+      "Sudah dibekali plat TPU dan dual-density foam di bawah Rp 600 ribu",
+      "Upper U-Flex berventilasi baik untuk sesi lari cepat di cuaca panas",
+      "Insole U-CELL 100 membantu meredam getaran di tumit"
+    ],
+    "consId": [
+      "Plat TPU tidak selenting dan seagresif plat karbon penuh",
+      "Cutting agak pas di bagian depan untuk pemilik kaki sangat lebar",
+      "Butuh beberapa kali lari agar busa terasa lebih luwes"
+    ],
+    "sizingAdvice": {
+      "fit": "tts",
+      "noteId": "True to Size; naik +0,5 ukuran jika kaki lebar."
+    },
+    "heavyRunnerFriendly": false,
+    "colorway": {
+      "primary": "#0F172A",
+      "secondary": "#F8FAFC",
+      "accent": "#F59E0B",
+      "outsole": "#1E293B",
+      "label": "Eclipse Black / Amber"
+    },
+    "popularityScore": 86,
+    "buyLinks": {
+      "shopeeQuery": "Unerd Beat Tempo original",
+      "tiktokQuery": "Unerd Beat Tempo",
+      "tokopediaQuery": "Unerd Beat Tempo original",
+      "officialStoreUrl": "https://s.shopee.co.id/AKdGqGdztT"
+    }
+  },
+  {
+    "id": "unerd-montrex",
+    "slug": "unerd-montrex",
+    "category": "running",
+    "name": "Montrex",
+    "brand": "Unerd",
+    "brandOrigin": "local",
+    "priceIdr": 649000,
+    "priceMinIdr": 599000,
+    "priceMaxIdr": 699000,
+    "terrain": [
+      "trail"
+    ],
+    "useCases": [
+      "daily",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "stability",
+    "cushioning": "balanced",
+    "plate": "none",
+    "weightGrams": 310,
+    "dropMm": 8,
+    "stackHeelMm": 34,
+    "foamTech": "U-Foam Trail Compound",
+    "upperMaterial": "Reinforced Trail Mesh + Toe Guard",
+    "summaryId": "Sepatu trail running lokal Rp 600 ribuan dari Unerd yang siap menembus jalur tanah, makadam, dan bukit ringan dengan lug outsole agresif.",
+    "prosId": [
+      "Opsi trail running lokal sangat terjangkau di kisaran Rp 649 ribu",
+      "Pul outsole tebal memberi traksi aman di jalur tanah dan kerikil",
+      "Pelindung ujung jari cukup kokoh menjaga benturan akar atau batu"
+    ],
+    "consId": [
+      "Bobot cukup terasa di tanjakan panjang dibanding sepatu trail premium",
+      "Upper kurang kedap air saat melewati genangan lumpur dalam",
+      "Terasa kaku bila terlalu sering dipakai lari di aspal kota"
+    ],
+    "sizingAdvice": {
+      "fit": "upsize_half",
+      "noteId": "Disarankan naik +0,5 ukuran agar ujung jari aman saat lari turunan."
+    },
+    "heavyRunnerFriendly": true,
+    "colorway": {
+      "primary": "#78350F",
+      "secondary": "#FEF3C7",
+      "accent": "#10B981",
+      "outsole": "#1C1917",
+      "label": "Terra Brown / Moss"
+    },
+    "popularityScore": 81,
+    "buyLinks": {
+      "shopeeQuery": "Unerd Montrex trail original",
+      "tiktokQuery": "Unerd Montrex",
+      "tokopediaQuery": "Unerd Montrex trail original",
+      "officialStoreUrl": "https://s.shopee.co.id/AKdGqGdztT"
+    }
+  },
+  {
+    "id": "brodo-active-inizio",
+    "slug": "brodo-active-inizio",
+    "category": "running",
+    "name": "Active Inizio",
+    "brand": "Brodo",
+    "brandOrigin": "local",
+    "priceIdr": 549000,
+    "priceMinIdr": 350000,
+    "priceMaxIdr": 649000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "balanced",
+    "plate": "none",
+    "weightGrams": 275,
+    "dropMm": 8,
+    "stackHeelMm": 30,
+    "foamTech": "Phylon Cushion + E-Cush Insole",
+    "upperMaterial": "Spacer Weave Engineered Mesh",
+    "summaryId": "Sepatu lari perdana Brodo untuk pelari pemula jarak 5K hingga jogging santai harian dengan konstruksi ringan, breathable, dan harga promo sering di Rp 300–500 ribuan.",
+    "prosId": [
+      "Mudah didapat dengan harga promo sangat ramah pemula",
+      "Upper Spacer Weave nyaman untuk kaki harian maupun aktivitas santai",
+      "Desain bersih khas Brodo enak dipakai lari sekaligus nongkrong"
+    ],
+    "consId": [
+      "Bantalan Phylon lebih cocok untuk jarak pendek 3K–7K, bukan long run",
+      "Ketiadaan data spesifikasi berat & drop resmi dari pabrikan",
+      "Kurang responsif jika dipakai ngebut di bawah pace 5:00/km"
+    ],
+    "sizingAdvice": {
+      "fit": "tts",
+      "noteId": "True to Size; ikuti panduan panjang telapak kaki (cm) resmi Brodo."
+    },
+    "heavyRunnerFriendly": false,
+    "colorway": {
+      "primary": "#F8FAFC",
+      "secondary": "#E2E8F0",
+      "accent": "#EF4444",
+      "outsole": "#1E293B",
+      "label": "Arctic White / Lava Red"
+    },
+    "popularityScore": 79,
+    "buyLinks": {
+      "shopeeQuery": "Brodo Active Inizio original",
+      "tiktokQuery": "Brodo Active Inizio",
+      "tokopediaQuery": "Brodo Active Inizio original",
+      "officialStoreUrl": "https://s.shopee.co.id/BWUjm2IWj"
+    }
+  },
+  {
+    "id": "brodo-active-venturi",
+    "slug": "brodo-active-venturi",
+    "category": "running",
+    "name": "Active Venturi",
+    "brand": "Brodo",
+    "brandOrigin": "local",
+    "priceIdr": 599000,
+    "priceMinIdr": 377000,
+    "priceMaxIdr": 730000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal",
+      "wide"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "plush",
+    "plate": "none",
+    "weightGrams": 265,
+    "dropMm": 8,
+    "stackHeelMm": 32,
+    "foamTech": "E-Cush+ Foam + Hexacush Insole",
+    "upperMaterial": "Seamless Engineered Mesh",
+    "summaryId": "Upgrade lini lari Brodo dari Active Inizio untuk pelari 5K–10K yang menginginkan bantalan E-Cush+ dan insole Hexacush yang lebih empuk serta konstruksi upper seamless.",
+    "prosId": [
+      "Lebih empuk dan nyaman dibanding Active Inizio untuk jarak hingga 10K",
+      "Konstruksi eyestay dan heel counter no-sew meminimalkan risiko lecet",
+      "Sering diskon tajam di Official Store ke kisaran Rp 370–550 ribuan"
+    ],
+    "consId": [
+      "Masih masuk kelas recreational trainer, bukan untuk kejar PB marathon",
+      "Ketebalan busa sedang, kurang maksimal untuk pelari di atas 90 kg jarak jauh",
+      "Outsole karet EVA campuran perlu dihindari di jalur kerikil tajam"
+    ],
+    "sizingAdvice": {
+      "fit": "tts",
+      "noteId": "True to Size; ruang depan cukup lega untuk bentuk kaki standar Indonesia."
+    },
+    "heavyRunnerFriendly": false,
+    "colorway": {
+      "primary": "#FFFFFF",
+      "secondary": "#DBEAFE",
+      "accent": "#2563EB",
+      "outsole": "#1E293B",
+      "label": "White Sapphire / Blue"
+    },
+    "popularityScore": 81,
+    "buyLinks": {
+      "shopeeQuery": "Brodo Active Venturi original",
+      "tiktokQuery": "Brodo Active Venturi",
+      "tokopediaQuery": "Brodo Active Venturi original",
+      "officialStoreUrl": "https://s.shopee.co.id/BWUjm2IWj"
+    }
+  },
+  {
+    "id": "astec-monza",
+    "slug": "astec-monza",
+    "category": "running",
+    "name": "Monza",
+    "brand": "Astec",
+    "brandOrigin": "local",
+    "priceIdr": 759000,
+    "priceMinIdr": 550000,
+    "priceMaxIdr": 799000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily",
+      "allrounder"
+    ],
+    "footWidth": [
+      "normal"
+    ],
+    "archSupport": "stability",
+    "cushioning": "balanced",
+    "plate": "none",
+    "weightGrams": 282,
+    "dropMm": 8,
+    "stackHeelMm": 32,
+    "foamTech": "Dual-Density EVA Cushion",
+    "upperMaterial": "Breathable Jacquard Mesh",
+    "summaryId": "Sepatu lari seri menengah dari Astec (jaringan MAP/Sports Station) dengan stabilitas tumit rapi dan bantalan seimbang untuk jogging rutin serta treadmill.",
+    "prosId": [
+      "Mudah dicoba langsung di toko fisik Sports Station atau dibeli di Official Store",
+      "Struktur tumit cukup kokoh menjaga pijakan untuk pelari rekreasional",
+      "Sering tersedia promo potongan harga di e-commerce resmi"
+    ],
+    "consId": [
+      "Di kisaran harga Rp 759 ribu normalnya bersaing ketat dengan 910 atau Ortuseight",
+      "Belum memakai busa supercritical atau PEBA modern",
+      "Bobot standar, kurang diarahkan untuk sesi tempo cepat"
+    ],
+    "sizingAdvice": {
+      "fit": "tts",
+      "noteId": "True to Size mengikuti standar ukuran UK/EU yang biasa dipakai di Sports Station."
+    },
+    "heavyRunnerFriendly": true,
+    "colorway": {
+      "primary": "#475569",
+      "secondary": "#E2E8F0",
+      "accent": "#F97316",
+      "outsole": "#0F172A",
+      "label": "Dark Grey / Orange"
+    },
+    "popularityScore": 74,
+    "buyLinks": {
+      "shopeeQuery": "Astec Monza running original",
+      "tiktokQuery": "Astec Monza running",
+      "tokopediaQuery": "Astec Monza running original",
+      "officialStoreUrl": "https://s.shopee.co.id/8AYmGMWTc4"
+    }
+  },
+  {
+    "id": "astec-nucleon",
+    "slug": "astec-nucleon",
+    "category": "running",
+    "name": "Nucleon",
+    "brand": "Astec",
+    "brandOrigin": "local",
+    "priceIdr": 669000,
+    "priceMinIdr": 470000,
+    "priceMaxIdr": 699000,
+    "terrain": [
+      "road"
+    ],
+    "useCases": [
+      "daily"
+    ],
+    "footWidth": [
+      "normal"
+    ],
+    "archSupport": "neutral",
+    "cushioning": "balanced",
+    "plate": "none",
+    "weightGrams": 264,
+    "dropMm": 8,
+    "stackHeelMm": 29,
+    "foamTech": "Lightweight EVA Foam",
+    "upperMaterial": "Open Knit Mesh",
+    "summaryId": "Sepatu lari ringan harian dari Astec untuk sesi lari santai 3K–5K, treadmill, maupun latihan kardio di gym dengan ketersediaan toko fisik yang luas.",
+    "prosId": [
+      "Cukup ringan dan mudah dipakai untuk pemula serta latihan treadmill",
+      "Mudah ditemui di mall seluruh Indonesia melalui jaringan ritel MAP",
+      "Sering turun ke kisaran Rp 400–500 ribuan saat promo musiman"
+    ],
+    "consId": [
+      "Sol masih berkarakter tipis untuk lari aspal di atas 10 km",
+      "Kurang dukungan kestabilan untuk pelari overpronasi atau bobot besar",
+      "Daya pantul foam masih konvensional"
+    ],
+    "sizingAdvice": {
+      "fit": "tts",
+      "noteId": "True to Size; cocok untuk telapak kaki lebar normal."
+    },
+    "heavyRunnerFriendly": false,
+    "colorway": {
+      "primary": "#881337",
+      "secondary": "#FFF1F2",
+      "accent": "#FB7185",
+      "outsole": "#1E293B",
+      "label": "Maroon / Coral"
+    },
+    "popularityScore": 72,
+    "buyLinks": {
+      "shopeeQuery": "Astec Nucleon running original",
+      "tiktokQuery": "Astec Nucleon running",
+      "tokopediaQuery": "Astec Nucleon running original",
+      "officialStoreUrl": "https://s.shopee.co.id/8AYmGMWTc4"
+    }
   }
 ]

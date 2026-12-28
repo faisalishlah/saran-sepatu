@@ -16,6 +16,7 @@ import {
   List,
 } from 'lucide-react';
 import { RUNNING_SHOES, getAllBrands } from '@/data/categories/running';
+import { RUNNING_GUIDES } from '@/data/guides';
 import type {
   ArchSupport,
   BrandOrigin,
@@ -29,6 +30,7 @@ import type {
 import {
   ARCH_SUPPORT_LABELS,
   CUSHIONING_LABELS,
+  DATA_LAST_UPDATED_ID,
   FOOT_WIDTH_LABELS,
   PLATE_LABELS,
   PRICE_DISCLAIMER_SHORT,
@@ -436,14 +438,14 @@ export function CatalogClient() {
   );
 
   return (
-    <main className="mx-auto max-w-7xl px-4 pb-36 pt-6 sm:px-6 md:pb-24">
+    <main className="mx-auto max-w-7xl px-4 pb-24 pt-6 sm:px-6">
       {/* Page header */}
       <div className="flex flex-col justify-between gap-4 border-b border-[#E5E7EB] pb-5 sm:flex-row sm:items-end">
         <div>
-          <div className="mb-1.5 inline-flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#64748B]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
-            <span>
-              Kurasi Run Lab ID · {RUNNING_SHOES.length} Model · {allBrands.length} Brand
+          <div className="mb-1.5 flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#64748B]">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#10B981]" />
+            <span className="leading-snug">
+              Kurasi Run Lab ID · {RUNNING_SHOES.length} Model · {allBrands.length} Brand · Update {DATA_LAST_UPDATED_ID}
             </span>
           </div>
           <h1 className="font-display text-2xl font-extrabold tracking-tight text-[#111318] sm:text-3xl">
@@ -531,6 +533,22 @@ export function CatalogClient() {
             </button>
           </div>
         </div>
+      </div>
+
+      {/* Quick SEO Guide Links Strip */}
+      <div className="mt-3 flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar sm:flex-wrap">
+        <span className="shrink-0 font-mono text-[9.5px] font-bold uppercase tracking-wider text-[#64748B]">
+          Panduan:
+        </span>
+        {RUNNING_GUIDES.map((guide) => (
+          <Link
+            key={guide.slug}
+            href={`/panduan/${guide.slug}`}
+            className="inline-flex shrink-0 items-center rounded-full border border-[#E5E7EB] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#334155] transition-colors hover:border-[#FF4D1C]/50 hover:bg-[#FFF1ED] hover:text-[#FF4D1C]"
+          >
+            {guide.shortTitle}
+          </Link>
+        ))}
       </div>
 
       {/* Active filter pills */}

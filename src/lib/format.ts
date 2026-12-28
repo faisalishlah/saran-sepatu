@@ -13,6 +13,9 @@ import type {
 export const PRICE_DISCLAIMER_SHORT = 'Kisaran pasaran · harga promo berubah tiap hari';
 export const PRICE_DISCLAIMER_FULL =
   'Kisaran harga berdasarkan pantauan ritel & marketplace Indonesia. Harga bisa berubah setiap hari tergantung promo, voucher, dan ukuran — cek harga live di Shopee, Tokopedia, atau TikTok Shop.';
+export const DATA_LAST_UPDATED_ID = 'Desember 2026';
+export const PRICE_SOURCE_LABEL = 'Pantauan Official Store & Ritel ID';
+export const WEIGHT_REFERENCE_SIZE = 'Acuan bobot: US 9 / EU 42,5 pria';
 
 type PriceInput = Pick<RunningShoe, 'priceIdr' | 'priceMinIdr' | 'priceMaxIdr'>;
 

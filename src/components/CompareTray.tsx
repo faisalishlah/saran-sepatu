@@ -21,7 +21,7 @@ export function CompareTray() {
 
   return (
     <div
-      className="fixed bottom-[calc(4.25rem+env(safe-area-inset-bottom))] left-1/2 z-40 w-[calc(100%-1.5rem)] max-w-4xl -translate-x-1/2 animate-modal-in md:bottom-4"
+      className="fixed bottom-4 left-1/2 z-40 hidden w-[calc(100%-1.5rem)] max-w-4xl -translate-x-1/2 animate-modal-in md:block"
       role="region"
       aria-label="Daftar perbandingan sepatu"
     >
@@ -33,10 +33,10 @@ export function CompareTray() {
           {compareShoes.map((shoe) => (
             <div
               key={shoe.slug}
-              className="group relative flex shrink-0 items-center gap-2 rounded-xl border border-[#E5E7EB] bg-[#F1F5F9] py-1 pl-1.5 pr-2"
+              className="group relative flex shrink-0 items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-[#F1F5F9] py-1 pl-1.5 pr-2 lg:gap-2"
             >
-              <ShoeVisual shoe={shoe} showShadow={false} className="h-7 w-11" />
-              <div className="max-w-[92px] truncate text-xs font-medium text-[#111318]">
+              <ShoeVisual shoe={shoe} showShadow={false} className="h-7 w-10 lg:w-11" />
+              <div className="max-w-[74px] truncate text-xs font-medium text-[#111318] lg:max-w-[92px]">
                 {shoe.name}
               </div>
               <button
@@ -55,7 +55,7 @@ export function CompareTray() {
           <button
             type="button"
             onClick={clearCompare}
-            className="hidden rounded-lg px-2 py-1.5 text-xs font-medium text-[#64748B] transition-colors hover:bg-[#F1F5F9] hover:text-[#111318] sm:inline-flex"
+            className="hidden rounded-lg px-2 py-1.5 text-xs font-medium text-[#64748B] transition-colors hover:bg-[#F1F5F9] hover:text-[#111318] lg:inline-flex"
           >
             Reset
           </button>

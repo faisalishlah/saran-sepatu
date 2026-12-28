@@ -2,6 +2,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft, ShieldCheck, Layers, HeartHandshake } from 'lucide-react';
+import { DATA_LAST_UPDATED_ID, WEIGHT_REFERENCE_SIZE } from '@/lib/format';
 
 export const metadata: Metadata = {
   title: 'Tentang & Transparansi Afiliasi',
@@ -38,10 +39,13 @@ export default function AboutPage() {
             </h2>
           </div>
           <p className="mt-3 text-sm leading-relaxed text-[#334155]">
-            Spesifikasi teknis (berat, heel-to-toe drop, stack height, tipe plat, karakter busa, <strong>panduan ukuran</strong>, serta catatan <strong>kekurangan jujur</strong>) dikurasi dari publikasi resmi brand dan pengujian komunitas lari. Mesin pencocokan kami menggabungkan <strong>filter wajib</strong> (medan lari dan anggaran) dengan <strong>skor tertimbang</strong> pada tujuan lari, kebutuhan proteksi sendi (<strong>BB &gt; 80 kg</strong>), stabilitas, lebar kaki, bantalan, tipe plat, dan asal brand.
+            Spesifikasi teknis (berat, heel-to-toe drop, stack height, tipe plat, karakter busa, <strong>panduan ukuran</strong>, serta catatan <strong>kekurangan jujur</strong>) dikurasi dari publikasi resmi brand dan pengujian komunitas lari. <strong>{WEIGHT_REFERENCE_SIZE}.</strong> Update data terakhir: <strong>{DATA_LAST_UPDATED_ID}</strong>.
           </p>
           <p className="mt-2 text-sm leading-relaxed text-[#334155]">
-            Karena harga sepatu di marketplace berubah setiap hari mengikuti promo, flash sale, dan voucher, SaranSepatu menampilkan <strong>Kisaran Harga Pasaran</strong>. Sepatu yang harga normalnya sedikit di atas budget namun bisa turun masuk anggaran saat promo tetap ditampilkan dengan label <strong>&ldquo;Masuk saat Promo&rdquo;</strong>. Kamu juga bisa menyusun kombinasi 2 sepatu sekaligus di fitur <Link href="/rotasi" className="font-semibold text-[#FF4D1C] hover:underline">Rotasi Sepatu</Link>.
+            Mesin pencocokan menggabungkan <strong>filter wajib</strong> (medan lari dan anggaran) dengan <strong>skor tertimbang</strong> pada tujuan lari, kebutuhan proteksi sendi (<strong>BB &gt; 80 kg</strong>), stabilitas, lebar kaki, bantalan, tipe plat, asal brand, serta penyesuaian jujur untuk model yang baru masuk budget saat promo.
+          </p>
+          <p className="mt-2 text-sm leading-relaxed text-[#334155]">
+            Karena harga sepatu di marketplace berubah setiap hari mengikuti promo, flash sale, dan voucher, SaranSepatu menampilkan <strong>Kisaran Harga Pasaran</strong>. Sepatu yang harga normalnya sedikit di atas budget namun bisa turun masuk anggaran saat promo tetap ditampilkan dengan label <strong>&ldquo;Masuk saat Promo&rdquo;</strong>. Pelajari tips pemilihan di <Link href="/panduan" className="font-semibold text-[#FF4D1C] hover:underline">Panduan Sepatu Lari</Link> atau susun kombinasi 2 sepatu di fitur <Link href="/rotasi" className="font-semibold text-[#FF4D1C] hover:underline">Rotasi Sepatu</Link>.
           </p>
         </section>
 

@@ -34,6 +34,8 @@ import {
   getEstimatedPriceRange,
   getPriceTier,
 } from '@/lib/format';
+import { buildWhatsAppShareUrl } from '@/lib/share-card';
+import { RUNNING_GUIDES, getGuideCuratedShoes } from '@/data/guides';
 
 describe('Dataset integrity', () => {
   it('validates 120+ running shoes with consId, sizingAdvice, heavyRunnerFriendly, and explicit price ranges', () => {
@@ -351,5 +353,65 @@ describe('Spatial Value Map layout engine', () => {
         expect(n.yPct).toBeLessThanOrEqual(85);
       }
     }
+  });
+});
+
+describe('Score differentiation, WhatsApp sharing, and SEO guides', () => {
+  it('differentiates top 10 scores for Pemula <= 500rb and keeps scores monotonically non-increasing', () => {
+    const output = matchRunningShoes(RUNNING_SHOES, {
+      budgetMax: 500_000,
+      use: 'daily',
+      terrain: 'road',
+      plate: 'none',
+    });
+    const top10 = output.results.slice(0, 10);
+    expect(top10.length).toBe(10);
+
+    const uniqueScores = new Set(top10.map((r) => r.score));
+    expect(uniqueScores.size).toBeGreaterThanOrEqual(3);
+
+    for (let i = 1; i < output.results.length; i += 1) {
+      expect(output.results[i].score).toBeLessThanOrEqual(output.results[i - 1].score);
+    }
+  });
+
+  it('penalizes promo-only shoes directly in displayed score compared to #1 strictly-in-budget shoe', () => {
+    const output = matchRunningShoes(RUNNING_SHOES, {
+      budgetMax: 500_000,
+      terrain: 'road',
+    });
+    const firstNormal = output.results.find((r) => !r.promoInBudget);
+    const firstPromo = output.results.find((r) => r.promoInBudget);
+    expect(firstNormal).toBeDefined();
+    expect(firstPromo).toBeDefined();
+    expect(firstPromo!.score).toBeLessThan(firstNormal!.score);
+  });
+
+  it('builds a valid wa.me WhatsApp share URL containing top shoe names and criteria', () => {
+    const answers = { budgetMax: 500_000, use: 'daily' as const, terrain: 'road' as const };
+    const output = matchRunningShoes(RUNNING_SHOES, answers);
+    const url = buildWhatsAppShareUrl(output.results, answers);
+    expect(url.startsWith('https://wa.me/?text=')).toBe(true);
+    const decoded = decodeURIComponent(url.replace('https://wa.me/?text=', ''));
+    expect(decoded).toContain(output.results[0].shoe.name);
+    expect(decoded).toContain('Budget ≤ Rp 500rb');
+    expect(decoded).toContain('Lari Harian');
+  });
+
+  it('validates all 5 SEO guides and enforces strict budget cap on budget 500rb guide', () => {
+    expect(RUNNING_GUIDES.length).toBe(5);
+    const slugs = new Set(RUNNING_GUIDES.map((g) => g.slug));
+    expect(slugs.size).toBe(5);
+
+    for (const guide of RUNNING_GUIDES) {
+      expect(guide.buyingTips.length).toBeGreaterThanOrEqual(3);
+      expect(guide.faqs.length).toBeGreaterThanOrEqual(3);
+      const curated = getGuideCuratedShoes(guide, RUNNING_SHOES);
+      expect(curated.length).toBeGreaterThanOrEqual(5);
+    }
+
+    const budgetGuide = RUNNING_GUIDES.find((g) => g.slug === 'sepatu-lari-budget-500-ribu')!;
+    const budgetShoes = getGuideCuratedShoes(budgetGuide, RUNNING_SHOES);
+    expect(budgetShoes.every((item) => item.shoe.priceIdr <= 500_000)).toBe(true);
   });
 });

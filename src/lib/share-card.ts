@@ -298,3 +298,30 @@ export async function shareOrDownloadTop3Card(
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   return 'downloaded';
 }
+
+export function buildWhatsAppShareUrl(
+  topResults: MatchResult[],
+  answers: FinderAnswers
+): string {
+  const pills = buildFilterPills(answers);
+  const criteria = pills.length > 0 ? pills.join(', ') : 'Semua Kriteria';
+  const lines = topResults.slice(0, 3).map((item, idx) => {
+    const reason = item.reasons[0] ? ` — ${item.reasons[0]}` : '';
+    return `${idx + 1}. ${item.shoe.brand} ${item.shoe.name} (${item.score}% cocok · ${formatPriceRange(item.shoe)})${reason}`;
+  });
+  const shareUrl =
+    typeof window !== 'undefined'
+      ? `${window.location.origin}${window.location.pathname}${serializeAnswersToHash(answers)}`
+      : `https://faisalishlah.github.io/saran-sepatu/${serializeAnswersToHash(answers)}`;
+
+  const message = [
+    '*Top 3 Rekomendasi Sepatu Lari — SaranSepatu*',
+    `Kriteria: ${criteria}`,
+    '',
+    ...lines,
+    '',
+    `Lihat & bandingkan lengkap: ${shareUrl}`,
+  ].join('\n');
+
+  return `https://wa.me/?text=${encodeURIComponent(message)}`;
+}

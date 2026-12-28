@@ -11,6 +11,7 @@ import {
   CUSHIONING_LABELS,
   FOOT_WIDTH_LABELS,
   PLATE_LABELS,
+  SIZING_FIT_SHORT,
   TERRAIN_LABELS,
   USE_CASE_LABELS,
   formatIdrShort,
@@ -77,10 +78,17 @@ function buildReasons(
   if (promoInBudget && answers.budgetMax) {
     const { min } = getEstimatedPriceRange(shoe);
     reasons.push(`Masuk budget saat promo (mulai ${formatIdrShort(min)})`);
+  } else if (
+    reasons.length < 2 &&
+    answers.budgetMax &&
+    answers.budgetMax > 0 &&
+    !overBudget
+  ) {
+    reasons.push(`Masuk budget (${formatPriceApprox(shoe)})`);
   }
 
   if (
-    reasons.length < 3 &&
+    reasons.length < 2 &&
     answers.archSupport &&
     answers.archSupport !== 'any' &&
     shoe.archSupport === answers.archSupport
@@ -93,7 +101,7 @@ function buildReasons(
   }
 
   if (
-    reasons.length < 3 &&
+    reasons.length < 2 &&
     answers.footWidth &&
     answers.footWidth !== 'any' &&
     shoe.footWidth.includes(answers.footWidth)
@@ -102,7 +110,7 @@ function buildReasons(
   }
 
   if (
-    reasons.length < 3 &&
+    reasons.length < 2 &&
     answers.cushioning &&
     answers.cushioning !== 'any' &&
     shoe.cushioning === answers.cushioning
@@ -110,24 +118,28 @@ function buildReasons(
     reasons.push(`Bantalan ${CUSHIONING_LABELS[answers.cushioning].toLowerCase()}`);
   }
 
-  if (reasons.length < 3 && answers.plate && answers.plate !== 'any' && shoe.plate === answers.plate) {
+  if (reasons.length < 2 && answers.plate && answers.plate !== 'any' && shoe.plate === answers.plate) {
     reasons.push(PLATE_LABELS[answers.plate]);
   }
 
   if (reasons.length < 3) {
     if (overBudget && answers.budgetMax) {
       reasons.push(`Sedikit di atas kisaran ${formatIdrShort(answers.budgetMax)}`);
-    } else if (shoe.brandOrigin === 'local') {
-      reasons.push(`Brand lokal bernilai tinggi (${formatPriceApprox(shoe)})`);
+    } else if (shoe.sizingAdvice.fit !== 'tts') {
+      reasons.push(`${shoe.weightGrams} g · Drop ${shoe.dropMm} mm · ${SIZING_FIT_SHORT[shoe.sizingAdvice.fit]}`);
     } else {
-      reasons.push(`Bobot ${shoe.weightGrams} g · Drop ${shoe.dropMm} mm`);
+      reasons.push(`${shoe.foamTech} · ${shoe.weightGrams} g · Drop ${shoe.dropMm} mm`);
     }
   }
 
   return reasons.slice(0, 3);
 }
 
-export function scoreShoe(shoe: RunningShoe, answers: FinderAnswers): number {
+export function scoreShoe(
+  shoe: RunningShoe,
+  answers: FinderAnswers,
+  options?: { budgetStatus?: 'normal' | 'promo' | 'over' }
+): number {
   let earned = 0;
   let totalWeight = 0;
 
@@ -199,11 +211,46 @@ export function scoreShoe(shoe: RunningShoe, answers: FinderAnswers): number {
     }
   }
 
-  if (totalWeight === 0) {
-    return Math.min(98, Math.round(70 + (shoe.popularityScore / 100) * 28));
+  const budgetStatus =
+    options?.budgetStatus ??
+    (answers.budgetMax && answers.budgetMax > 0
+      ? getBudgetMatchStatus(shoe, answers.budgetMax)
+      : 'normal');
+
+  const popBonus = Math.max(0, Math.min(8, ((shoe.popularityScore - 60) / 40) * 8));
+
+  let specBonus: number;
+  if (answers.use === 'race' || answers.use === 'tempo') {
+    specBonus = Math.max(0, Math.min(3.5, ((280 - shoe.weightGrams) / 90) * 3.5));
+  } else if (answers.use === 'recovery' || answers.runnerWeight === 'heavy') {
+    specBonus = Math.max(0, Math.min(3.5, ((shoe.stackHeelMm - 30) / 14) * 3.5));
+  } else {
+    specBonus = Math.max(
+      0,
+      Math.min(
+        3.5,
+        ((305 - shoe.weightGrams) / 100) * 2 + ((shoe.stackHeelMm - 28) / 16) * 1.5
+      )
+    );
   }
 
-  const raw = (earned / totalWeight) * 100;
+  if (totalWeight === 0) {
+    const budgetPenalty = budgetStatus === 'promo' ? -6 : budgetStatus === 'over' ? -12 : 0;
+    const raw = 72 + (shoe.popularityScore / 100) * 20 + specBonus + budgetPenalty;
+    return Math.max(20, Math.min(98, Math.round(raw)));
+  }
+
+  const budgetBonus =
+    answers.budgetMax && answers.budgetMax > 0
+      ? budgetStatus === 'normal'
+        ? 3.5
+        : budgetStatus === 'promo'
+        ? -5
+        : -12
+      : 3.5;
+
+  const prefScore = (earned / totalWeight) * 84;
+  const raw = prefScore + popBonus + specBonus + budgetBonus;
   return Math.max(20, Math.min(99, Math.round(raw)));
 }
 
@@ -231,7 +278,7 @@ export function matchRunningShoes(shoes: RunningShoe[], answers: FinderAnswers):
     }
   }
 
-  // 3. Soft score & rank
+  // 3. Soft score & rank (promo/over-budget penalties already baked into displayed score)
   const scored: MatchResult[] = pool
     .map((shoe) => {
       const budgetStatus =
@@ -251,7 +298,7 @@ export function matchRunningShoes(shoes: RunningShoe[], answers: FinderAnswers):
 
       return {
         shoe,
-        score: scoreShoe(shoe, answers),
+        score: scoreShoe(shoe, answers, { budgetStatus }),
         badges,
         reasons: buildReasons(shoe, answers, overBudget, promoInBudget),
         overBudget,
@@ -263,11 +310,8 @@ export function matchRunningShoes(shoes: RunningShoe[], answers: FinderAnswers):
         if (Math.abs(a.score - b.score) >= 12) return b.score - a.score;
         return a.shoe.priceIdr - b.shoe.priceIdr;
       }
-      // Subtle tie-breaker favoring strictly-in-budget over promo-only
-      const effA = a.score - (a.promoInBudget ? 4 : 0);
-      const effB = b.score - (b.promoInBudget ? 4 : 0);
-      if (effB !== effA) return effB - effA;
       if (b.score !== a.score) return b.score - a.score;
+      if (a.promoInBudget !== b.promoInBudget) return a.promoInBudget ? 1 : -1;
       if (b.shoe.popularityScore !== a.shoe.popularityScore) {
         return b.shoe.popularityScore - a.shoe.popularityScore;
       }

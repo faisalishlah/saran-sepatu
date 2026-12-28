@@ -35,6 +35,7 @@ import {
   Shield,
   ChevronDown,
   ChevronUp,
+  MessageCircle,
 } from 'lucide-react';
 import {
   BUDGET_MAX,
@@ -50,7 +51,11 @@ import type { FinderAnswers, FinderStepId, MatchResult } from '@/lib/types';
 import { formatIdrShort } from '@/lib/format';
 import { answersToCatalogQuery } from '@/lib/url-state';
 import { getShopeeLink, getTikTokShopLink, getTokopediaLink } from '@/lib/affiliate';
-import { copyFinderResultLink, shareOrDownloadTop3Card } from '@/lib/share-card';
+import {
+  buildWhatsAppShareUrl,
+  copyFinderResultLink,
+  shareOrDownloadTop3Card,
+} from '@/lib/share-card';
 import { trackEvent } from '@/lib/analytics';
 import { useCompare } from '@/context/CompareContext';
 import { ShoeVisual } from './ShoeVisual';
@@ -559,6 +564,16 @@ export function KineticQuizBar({
                   {generatingCard ? <Loader2 className="h-3 w-3 animate-spin" /> : <Download className="h-3 w-3" />}
                   Kartu Top 3
                 </button>
+                <a
+                  href={buildWhatsAppShareUrl(topResults, answers)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackEvent('share_whatsapp', { source: 'kinetic_complete' })}
+                  className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-[#10B981]/40 bg-[#10B981]/15 px-2.5 text-[11px] font-semibold text-[#A7F3D0] transition-colors hover:bg-[#10B981]/25 sm:h-auto sm:py-1.5"
+                >
+                  <MessageCircle className="h-3 w-3" />
+                  Simpan ke WA
+                </a>
                 <button
                   type="button"
                   onClick={handleCompareTop3}

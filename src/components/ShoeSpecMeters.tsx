@@ -1,6 +1,11 @@
 import React from 'react';
 import type { RunningShoe } from '@/lib/types';
-import { CUSHIONING_LABELS, getPriceTier } from '@/lib/format';
+import {
+  CUSHIONING_LABELS,
+  DATA_LAST_UPDATED_ID,
+  WEIGHT_REFERENCE_SIZE,
+  getPriceTier,
+} from '@/lib/format';
 
 interface ShoeSpecMetersProps {
   shoe: RunningShoe;
@@ -126,6 +131,10 @@ export function ShoeSpecMeters({ shoe }: ShoeSpecMetersProps) {
           <span className="text-[#64748B]">Upper: </span>
           <span className="font-medium text-[#E2E8F0]">{shoe.upperMaterial}</span>
         </div>
+      </div>
+
+      <div className="mt-2 font-mono text-[9.5px] text-[#64748B]">
+        {WEIGHT_REFERENCE_SIZE} · Update: {DATA_LAST_UPDATED_ID}
       </div>
     </div>
   );

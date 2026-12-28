@@ -19,6 +19,7 @@ export function TopNav() {
     { href: '/katalog', label: 'Katalog', matchPath: '/katalog' },
     { href: '/rotasi', label: 'Rotasi', matchPath: '/rotasi' },
     { href: '/mirip', label: 'Cari Mirip', matchPath: '/mirip' },
+    { href: '/panduan', label: 'Panduan', matchPath: '/panduan' },
     {
       href: compareSlugs.length > 0 ? `/bandingkan/?ids=${compareSlugs.join(',')}` : '/bandingkan',
       label: 'Bandingkan',
@@ -36,7 +37,7 @@ export function TopNav() {
     <header className="fixed inset-x-0 top-0 z-40 border-b border-[#E5E7EB] bg-white/92 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         {/* Left: Brand Mark + Nav */}
-        <div className="flex min-w-0 items-center gap-7">
+        <div className="flex min-w-0 items-center gap-5 lg:gap-7">
           <Link
             href="/"
             className="flex shrink-0 items-center gap-2 text-[#111318] transition-opacity hover:opacity-80"
@@ -80,7 +81,7 @@ export function TopNav() {
 
           <nav
             aria-label="Navigasi utama"
-            className="hidden h-14 items-stretch gap-5 md:flex"
+            className="hidden h-14 items-stretch gap-3 md:flex lg:gap-5"
           >
             {navItems.map((item) => {
               const active = isActive(item.matchPath);
@@ -88,13 +89,21 @@ export function TopNav() {
                 <Link
                   key={item.label}
                   href={item.href}
-                  className={`relative inline-flex items-center gap-1.5 border-b-2 px-0.5 text-[13px] font-semibold transition-colors ${
+                  className={`relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-0.5 text-[12.5px] font-semibold transition-colors lg:text-[13px] ${
                     active
                       ? 'border-[#FF4D1C] text-[#111318]'
                       : 'border-transparent text-[#64748B] hover:text-[#111318]'
                   }`}
                 >
-                  <span>{item.label}</span>
+                  <span>
+                    {item.matchPath === '/mirip' ? (
+                      <>
+                        <span className="hidden lg:inline">Cari </span>Mirip
+                      </>
+                    ) : (
+                      item.label
+                    )}
+                  </span>
                   {item.badge !== undefined && (
                     <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#FF4D1C] px-1 font-mono text-[10px] font-bold text-white">
                       {item.badge}
@@ -111,11 +120,11 @@ export function TopNav() {
           <button
             type="button"
             onClick={openSearch}
-            className="inline-flex h-9 w-9 items-center justify-center gap-2 rounded-lg border border-[#E5E7EB] bg-[#F8F9FB] text-xs font-medium text-[#334155] transition-colors hover:border-[#CBD5E1] hover:bg-white hover:text-[#111318] sm:h-8 sm:w-auto sm:px-3"
+            className="inline-flex h-9 w-9 items-center justify-center gap-2 rounded-lg border border-[#E5E7EB] bg-[#F8F9FB] text-xs font-medium text-[#334155] transition-colors hover:border-[#CBD5E1] hover:bg-white hover:text-[#111318] lg:h-8 lg:w-auto lg:px-3"
             aria-label="Cari sepatu (Ctrl+K)"
           >
-            <Search className="h-4 w-4 text-[#64748B] sm:h-3.5 sm:w-3.5" />
-            <span className="hidden sm:inline">Cari...</span>
+            <Search className="h-4 w-4 text-[#64748B] lg:h-3.5 lg:w-3.5" />
+            <span className="hidden lg:inline">Cari...</span>
             <kbd className="hidden rounded bg-[#E2E8F0] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#475569] lg:inline">
               ⌘K
             </kbd>

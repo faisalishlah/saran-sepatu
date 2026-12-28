@@ -14,6 +14,7 @@ import {
   Download,
   CheckCircle2,
   Loader2,
+  MessageCircle,
 } from 'lucide-react';
 import type { FinderAnswers, MatchResult, RunningShoe } from '@/lib/types';
 import {
@@ -26,7 +27,11 @@ import {
 } from '@/lib/matching/map-layout';
 import { answersToCatalogQuery } from '@/lib/url-state';
 import { getShopeeLink, getTikTokShopLink, getTokopediaLink } from '@/lib/affiliate';
-import { copyFinderResultLink, shareOrDownloadTop3Card } from '@/lib/share-card';
+import {
+  buildWhatsAppShareUrl,
+  copyFinderResultLink,
+  shareOrDownloadTop3Card,
+} from '@/lib/share-card';
 import { trackEvent } from '@/lib/analytics';
 import { useCompare } from '@/context/CompareContext';
 import {
@@ -396,6 +401,18 @@ export function SpatialValueMap({
                       {generatingCard ? <Loader2 className="h-3 w-3 animate-spin" /> : <Download className="h-3 w-3" />}
                       Kartu Top 3
                     </button>
+                    {hasAnyAnswer && (
+                      <a
+                        href={buildWhatsAppShareUrl(results, answers)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => trackEvent('share_whatsapp', { source: 'ranking_header' })}
+                        className="inline-flex h-9 items-center gap-1 rounded-lg border border-[#10B981]/35 bg-[#ECFDF5] px-2.5 text-[11px] font-semibold text-[#047857] hover:bg-[#D1FAE5] sm:h-auto sm:py-1.5"
+                      >
+                        <MessageCircle className="h-3 w-3" />
+                        <span>Simpan WA</span>
+                      </a>
+                    )}
                   </>
                 )}
                 <button
@@ -444,7 +461,7 @@ export function SpatialValueMap({
               {visibleListResults.map((item, idx) => {
                 const compared = isInCompare(item.shoe.slug);
                 const tier = getPriceTier(item.shoe.priceIdr);
-                const showReasons = hasAnyAnswer && (idx < 6 || item.promoInBudget) && item.reasons.length > 0;
+                const showReasons = hasAnyAnswer && item.reasons.length > 0;
                 return (
                   <article
                     key={item.shoe.id}
@@ -517,7 +534,7 @@ export function SpatialValueMap({
                           </div>
                         )}
 
-                        {/* Direct Match Reasons on Card (1 line on mobile, 2 on sm+) */}
+                        {/* Direct Match Reasons on Card (clear 2-line wrap on mobile, 2 reasons on sm+) */}
                         {showReasons && (
                           <ul className="mt-1 space-y-0.5 rounded-lg bg-[#F8F9FB] px-2 py-1 text-[10px] text-[#334155] sm:mt-2 sm:space-y-1 sm:rounded-xl sm:px-2.5 sm:py-2 sm:text-[10.5px]">
                             {item.reasons.slice(0, 2).map((reason, rIdx) => (
@@ -526,7 +543,7 @@ export function SpatialValueMap({
                                 className={`${rIdx > 0 ? 'hidden sm:flex' : 'flex'} items-start gap-1`}
                               >
                                 <CheckCircle2 className="mt-0.5 h-2.5 w-2.5 shrink-0 text-[#10B981] sm:h-3 sm:w-3" />
-                                <span className="line-clamp-1 leading-snug sm:line-clamp-2">{reason}</span>
+                                <span className="line-clamp-2 leading-snug">{reason}</span>
                               </li>
                             ))}
                           </ul>
@@ -799,6 +816,11 @@ export function SpatialValueMap({
                     {formatPriceRange(hoveredNode.shoe)}
                   </span>
                 </div>
+                {hasAnyAnswer && hoveredNode.isMatched && hoveredNode.reasons.length > 0 && (
+                  <div className="mt-1.5 rounded-lg bg-[#FFF1ED]/80 px-2 py-1 text-[10px] leading-snug text-[#334155]">
+                    {hoveredNode.reasons.slice(0, 2).join(' · ')}
+                  </div>
+                )}
                 <div className="mt-1.5 grid grid-cols-3 gap-1 border-t border-[#F1F5F9] pt-1.5 text-center font-mono-nums text-[10px]">
                   <div>
                     <div className="text-[#94A3B8]">Berat</div>
@@ -841,6 +863,8 @@ export function SpatialValueMap({
                     onMouseLeave={() => setHoveredId((prev) => (prev === shoe.id ? null : prev))}
                     style={getNodeStyle(xPct, yPct, isHovered ? 1.8 : 1)}
                     className={`${nodeMotionClass} absolute h-2 w-2 rounded-full ${
+                      hasAnyAnswer ? 'hidden sm:block' : ''
+                    } ${
                       isHovered
                         ? 'z-40 bg-slate-600 opacity-100 ring-2 ring-white'
                         : isDimmed
@@ -862,7 +886,7 @@ export function SpatialValueMap({
                     onMouseEnter={() => setHoveredId(shoe.id)}
                     onMouseLeave={() => setHoveredId((prev) => (prev === shoe.id ? null : prev))}
                     style={getNodeStyle(xPct, yPct, isHovered ? 1.65 : 1)}
-                    className={`${nodeMotionClass} absolute h-3 w-3 rounded-full border-2 border-white shadow-sm ${
+                    className={`${nodeMotionClass} absolute h-2.5 w-2.5 rounded-full border-[1.5px] border-white shadow-xs sm:h-3 sm:w-3 sm:border-2 sm:shadow-sm ${
                       isHovered
                         ? 'z-40 bg-[#FF4D1C] opacity-100 ring-2 ring-[#FF4D1C]/30'
                         : shoe.brandOrigin === 'local'
@@ -896,7 +920,13 @@ export function SpatialValueMap({
                     }`}
                     aria-label={`${shoe.brand} ${shoe.name} — ${score}% cocok, ${formatPriceApprox(shoe)}`}
                   >
-                    <div className="h-9 w-16 sm:h-11 sm:w-[82px]">
+                    {/* Crisp compact dot on mobile so Top-3 heroes remain uncluttered */}
+                    <span
+                      className={`block h-2.5 w-2.5 rounded-full border-[1.5px] border-white shadow-xs sm:hidden ${
+                        shoe.brandOrigin === 'local' ? 'bg-[#059669]' : 'bg-[#111318]/70'
+                      }`}
+                    />
+                    <div className="hidden h-11 w-[82px] sm:block">
                       <ShoeVisual shoe={shoe} showShadow={false} className="h-full w-full" />
                     </div>
                     <div className="mt-0.5 hidden items-center gap-1 whitespace-nowrap rounded-md border border-[#E5E7EB]/90 bg-white/92 px-1.5 py-0.5 shadow-[0_1px_4px_rgba(15,23,42,0.06)] backdrop-blur-xs sm:flex">

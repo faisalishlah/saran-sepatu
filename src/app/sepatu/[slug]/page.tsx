@@ -8,9 +8,11 @@ import { findSimilarShoes } from '@/lib/matching/similarity';
 import {
   ARCH_SUPPORT_LABELS,
   CUSHIONING_LABELS,
+  DATA_LAST_UPDATED_ID,
   FOOT_WIDTH_LABELS,
   PLATE_LABELS,
   PRICE_DISCLAIMER_FULL,
+  PRICE_SOURCE_LABEL,
   SIZING_FIT_LABELS,
   TERRAIN_LABELS,
   USE_CASE_LABELS,
@@ -88,6 +90,7 @@ export default async function ShoeDetailPage({
   const specs = [
     { label: 'Asal Brand', value: shoe.brandOrigin === 'local' ? 'Brand Lokal Indonesia' : 'Brand Global' },
     { label: 'Kelas Harga', value: `${priceTier.label} (${formatPriceRange(shoe)})` },
+    { label: 'Acuan Bobot', value: 'Ukuran standar US 9 / EU 42,5 pria' },
     { label: 'Medan', value: shoe.terrain.map((t) => TERRAIN_LABELS[t]).join(', ') },
     { label: 'Tujuan Lari', value: shoe.useCases.map((u) => USE_CASE_LABELS[u]).join(', ') },
     { label: 'Lebar Kaki', value: shoe.footWidth.map((w) => FOOT_WIDTH_LABELS[w]).join(', ') },
@@ -102,7 +105,7 @@ export default async function ShoeDetailPage({
   ];
 
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-36 pt-6 sm:px-6 md:pb-24">
+    <main className="mx-auto max-w-6xl px-4 pb-24 pt-6 sm:px-6">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
@@ -180,9 +183,12 @@ export default async function ShoeDetailPage({
             <div className="font-mono-nums text-2xl font-bold text-[#111318]">
               {formatPriceRange(shoe)}
             </div>
-            <p className="mt-1.5 rounded-xl border border-[#E5E7EB] bg-[#F8F9FB] px-3 py-2 text-[11px] leading-relaxed text-[#64748B]">
-              {PRICE_DISCLAIMER_FULL}
-            </p>
+            <div className="mt-1.5 rounded-xl border border-[#E5E7EB] bg-[#F8F9FB] px-3 py-2 text-[11px] leading-relaxed text-[#64748B]">
+              <p>{PRICE_DISCLAIMER_FULL}</p>
+              <p className="mt-1 font-mono text-[10px] text-[#475569]">
+                Update {DATA_LAST_UPDATED_ID} · {PRICE_SOURCE_LABEL}
+              </p>
+            </div>
           </div>
 
           <p className="mt-4 text-sm leading-relaxed text-[#334155]">{shoe.summaryId}</p>

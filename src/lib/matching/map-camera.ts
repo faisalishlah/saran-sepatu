@@ -14,8 +14,18 @@ export const DEFAULT_MAP_CAMERA: MapCamera = {
 };
 
 export function clampCamera(camera: MapCamera, width: number, height: number): MapCamera {
+  if (
+    !Number.isFinite(camera.scale) ||
+    !Number.isFinite(camera.tx) ||
+    !Number.isFinite(camera.ty) ||
+    width <= 0 ||
+    height <= 0
+  ) {
+    return DEFAULT_MAP_CAMERA;
+  }
+
   const scale = Math.max(MAP_MIN_ZOOM, Math.min(MAP_MAX_ZOOM, camera.scale));
-  if (scale <= 1.001 || width <= 0 || height <= 0) {
+  if (scale <= 1.001) {
     return DEFAULT_MAP_CAMERA;
   }
 
@@ -37,11 +47,18 @@ export function zoomCameraAtPoint(
   width: number,
   height: number
 ): MapCamera {
-  const targetScale = Math.max(MAP_MIN_ZOOM, Math.min(MAP_MAX_ZOOM, nextScale));
-  if (camera.scale <= 0 || width <= 0 || height <= 0) {
-    return DEFAULT_MAP_CAMERA;
+  if (
+    !Number.isFinite(nextScale) ||
+    !Number.isFinite(focalX) ||
+    !Number.isFinite(focalY) ||
+    camera.scale <= 0 ||
+    width <= 0 ||
+    height <= 0
+  ) {
+    return clampCamera(camera, width, height);
   }
 
+  const targetScale = Math.max(MAP_MIN_ZOOM, Math.min(MAP_MAX_ZOOM, nextScale));
   const wx = (focalX - camera.tx) / camera.scale;
   const wy = (focalY - camera.ty) / camera.scale;
 
@@ -63,6 +80,10 @@ export function panCamera(
   width: number,
   height: number
 ): MapCamera {
+  if (!Number.isFinite(dx) || !Number.isFinite(dy)) {
+    return clampCamera(camera, width, height);
+  }
+
   return clampCamera(
     {
       scale: camera.scale,
@@ -85,12 +106,22 @@ export function pinchCamera(
   width: number,
   height: number
 ): MapCamera {
-  const ratio = startDist > 1 ? currDist / startDist : 1;
-  const targetScale = Math.max(MAP_MIN_ZOOM, Math.min(MAP_MAX_ZOOM, startCamera.scale * ratio));
-
-  if (startCamera.scale <= 0 || width <= 0 || height <= 0) {
-    return DEFAULT_MAP_CAMERA;
+  if (
+    !Number.isFinite(startMidX) ||
+    !Number.isFinite(startMidY) ||
+    !Number.isFinite(currMidX) ||
+    !Number.isFinite(currMidY) ||
+    !Number.isFinite(startDist) ||
+    !Number.isFinite(currDist) ||
+    startCamera.scale <= 0 ||
+    width <= 0 ||
+    height <= 0
+  ) {
+    return clampCamera(startCamera, width, height);
   }
+
+  const ratio = startDist > 1 && currDist > 0 ? currDist / startDist : 1;
+  const targetScale = Math.max(MAP_MIN_ZOOM, Math.min(MAP_MAX_ZOOM, startCamera.scale * ratio));
 
   const wx = (startMidX - startCamera.tx) / startCamera.scale;
   const wy = (startMidY - startCamera.ty) / startCamera.scale;

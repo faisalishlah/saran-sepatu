@@ -357,8 +357,8 @@ export function computeMapLayout(
         const bIsHero = nb.displayMode === 'hero';
 
         // Account for horizontal floating callout card footprint on hero nodes
-        const offsetAx = aIsHero ? (na.xPct > 58 ? -6 : 6) : 0;
-        const offsetBx = bIsHero ? (nb.xPct > 58 ? -6 : 6) : 0;
+        const offsetAx = aIsHero ? (na.xPct > 58 ? -9 : 9) : 0;
+        const offsetBx = bIsHero ? (nb.xPct > 58 ? -9 : 9) : 0;
 
         const dx = na.xPct + offsetAx - (nb.xPct + offsetBx);
         const dy = na.yPct - nb.yPct;
@@ -366,8 +366,8 @@ export function computeMapLayout(
         const eitherHero = aIsHero || bIsHero;
         const bothHero = aIsHero && bIsHero;
 
-        const minX = bothHero ? 25 : eitherHero ? 20.5 : 11.5;
-        const minY = bothHero ? 19.5 : eitherHero ? 15.5 : 12;
+        const minX = bothHero ? 28 : eitherHero ? 24 : 12;
+        const minY = bothHero ? 20 : eitherHero ? 16 : 12.5;
 
         const nx = dx / minX;
         const ny = dy / minY;
@@ -402,8 +402,13 @@ export function computeMapLayout(
       n.xPct += (n.rawXPct - n.xPct) * pull;
       n.yPct += (n.rawYPct - n.yPct) * pull;
 
-      n.xPct = Math.max(8, Math.min(91, n.xPct));
-      n.yPct = Math.max(13, Math.min(82, n.yPct));
+      if (n.displayMode === 'hero') {
+        n.xPct = Math.max(10, Math.min(89, n.xPct));
+        n.yPct = Math.max(13, Math.min(76, n.yPct));
+      } else {
+        n.xPct = Math.max(8, Math.min(91, n.xPct));
+        n.yPct = Math.max(13, Math.min(82, n.yPct));
+      }
     }
   }
 

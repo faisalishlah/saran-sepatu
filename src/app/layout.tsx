@@ -105,7 +105,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="id"
       className={`${inter.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-dvh bg-white text-[#1D1D1F] antialiased">
+      <body className="min-h-dvh overflow-x-clip bg-white text-[#1D1D1F] antialiased">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -142,8 +142,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         )}
 
         <CompareProvider>
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-[#1D1D1F] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white focus:shadow-lg focus:outline-none"
+          >
+            Langsung ke konten utama
+          </a>
           <TopNav />
-          <div className="pt-14">{children}</div>
+          <div id="main-content" className="pt-14">{children}</div>
           <GlobalSearchModal />
           <CompareTray />
           <MobileBottomNav />

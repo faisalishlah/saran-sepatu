@@ -12,6 +12,43 @@ import {
 import { trackEvent } from '@/lib/analytics';
 import { useCompare } from '@/context/CompareContext';
 
+export function TrackedShopeeLink({
+  href,
+  slug,
+  source,
+  marketplace = 'shopee',
+  className,
+  ariaLabel,
+  children,
+}: {
+  href: string;
+  slug: string;
+  source: string;
+  marketplace?: 'shopee' | 'shopee_official_store';
+  className?: string;
+  ariaLabel?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer sponsored"
+      aria-label={ariaLabel}
+      onClick={() =>
+        trackEvent('affiliate_click', {
+          marketplace,
+          slug,
+          source,
+        })
+      }
+      className={className}
+    >
+      {children}
+    </a>
+  );
+}
+
 export function ShoePageActions({ shoe }: { shoe: RunningShoe }) {
   const { isInCompare, toggleCompare } = useCompare();
   const compared = isInCompare(shoe.slug);
@@ -25,59 +62,39 @@ export function ShoePageActions({ shoe }: { shoe: RunningShoe }) {
     <div className="space-y-2.5">
       {shopeeOfficialStoreUrl ? (
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <a
+          <TrackedShopeeLink
             href={shopeeOfficialStoreUrl}
-            target="_blank"
-            rel="noopener noreferrer sponsored"
-            onClick={() =>
-              trackEvent('affiliate_click', {
-                marketplace: 'shopee_official_store',
-                slug: shoe.slug,
-                source: 'detail_page',
-              })
-            }
+            slug={shoe.slug}
+            source="detail_page"
+            marketplace="shopee_official_store"
             className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-[#FF4D1C] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#E53E10]"
           >
             Official Store Shopee
             <ExternalLink className="h-3.5 w-3.5" />
-          </a>
-          <a
+          </TrackedShopeeLink>
+          <TrackedShopeeLink
             href={shopeeUrl}
-            target="_blank"
-            rel="noopener noreferrer sponsored"
-            onClick={() =>
-              trackEvent('affiliate_click', {
-                marketplace: 'shopee',
-                slug: shoe.slug,
-                source: 'detail_page',
-              })
-            }
+            slug={shoe.slug}
+            source="detail_page"
             className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-[#F5F5F7] px-4 text-xs font-semibold text-[#1D1D1F] transition-colors hover:bg-[#E8E8ED]"
           >
             Cari Model di Shopee
-            <ExternalLink className="h-3.5 w-3.5 text-[#86868B]" />
-          </a>
+            <ExternalLink className="h-3.5 w-3.5 text-[#6E6E73]" />
+          </TrackedShopeeLink>
         </div>
       ) : (
-        <a
+        <TrackedShopeeLink
           href={shopeeUrl}
-          target="_blank"
-          rel="noopener noreferrer sponsored"
-          onClick={() =>
-            trackEvent('affiliate_click', {
-              marketplace: 'shopee',
-              slug: shoe.slug,
-              source: 'detail_page',
-            })
-          }
+          slug={shoe.slug}
+          source="detail_page"
           className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-[#FF4D1C] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#E53E10]"
         >
           {hasDirectShopeeProduct ? 'Beli di Shopee' : 'Cari di Shopee'}
           <ExternalLink className="h-3.5 w-3.5" />
-        </a>
+        </TrackedShopeeLink>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-[#86868B]">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-[#6E6E73]">
         <span className="inline-flex items-center gap-1.5">
           <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#059669]" />
           {MARKETPLACE_SAFETY_TIP}
@@ -95,10 +112,10 @@ export function ShoePageActions({ shoe }: { shoe: RunningShoe }) {
           }`}
         >
           {compared ? <Check className="h-3.5 w-3.5" /> : <Scale className="h-3.5 w-3.5" />}
-          {compared ? 'Di Bandingkan' : 'Bandingkan'}
+          {compared ? 'Dibandingkan' : 'Bandingkan'}
         </button>
         <Link
-          href={`/mirip?shoe=${shoe.slug}`}
+          href={`/mirip/?shoe=${shoe.slug}`}
           className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#F5F5F7] px-4 text-xs font-semibold text-[#1D1D1F] transition-colors hover:bg-[#E8E8ED]"
         >
           <Shuffle className="h-3.5 w-3.5" />

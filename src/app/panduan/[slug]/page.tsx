@@ -32,6 +32,7 @@ import {
 import { getShopeeLink } from '@/lib/affiliate';
 import { answersToCatalogQuery, serializeAnswersToHash } from '@/lib/url-state';
 import { ShoeVisual } from '@/components/ShoeVisual';
+import { TrackedShopeeLink } from '@/components/ShoePageActions';
 
 export function generateStaticParams() {
   return RUNNING_GUIDES.map((guide) => ({ slug: guide.slug }));
@@ -99,7 +100,7 @@ export default async function GuideDetailPage({
   };
 
   return (
-    <main className="mx-auto max-w-6xl bg-white px-4 pb-24 pt-6 sm:px-6">
+    <main className="mx-auto max-w-6xl bg-white px-4 pb-28 pt-6 sm:px-6 md:pb-24">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }}
@@ -110,7 +111,7 @@ export default async function GuideDetailPage({
       />
 
       {/* Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-[#86868B]">
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-[#6E6E73]">
         <Link
           href="/panduan"
           className="inline-flex items-center gap-1 rounded-full bg-[#F5F5F7] px-3 py-1 font-medium text-[#424245] hover:bg-[#E8E8ED] hover:text-[#1D1D1F]"
@@ -125,7 +126,7 @@ export default async function GuideDetailPage({
       {/* Hero */}
       <header className="mt-4 border-b border-black/[0.06] pb-6">
         <div className="mb-2 text-[11px] font-semibold text-[#FF4D1C]">
-          {guide.badge} · <span className="text-[#86868B]">{DATA_LAST_UPDATED_ID}</span>
+          {guide.badge} · <span className="text-[#6E6E73]">{DATA_LAST_UPDATED_ID}</span>
         </div>
         <h1 className="font-display text-2xl font-bold tracking-[-0.03em] text-[#1D1D1F] sm:text-4xl">
           {guide.title}
@@ -152,7 +153,7 @@ export default async function GuideDetailPage({
           </Link>
         </div>
 
-        <p className="mt-3 text-[11px] text-[#86868B]">
+        <p className="mt-3 text-[11px] text-[#6E6E73]">
           {PRICE_DISCLAIMER_SHORT} · {PRICE_SOURCE_LABEL} · {WEIGHT_REFERENCE_SIZE}.
         </p>
       </header>
@@ -217,7 +218,7 @@ export default async function GuideDetailPage({
                   </Link>
 
                   <div className="flex min-w-0 flex-1 flex-col p-4">
-                    <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#86868B]">
+                    <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#6E6E73]">
                       <span>{shoe.brand}</span>
                       {shoe.brandOrigin === 'local' && (
                         <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" />
@@ -232,7 +233,7 @@ export default async function GuideDetailPage({
                       {formatPriceRange(shoe)}
                     </div>
 
-                    <div className="mt-1.5 font-mono-nums text-[10.5px] text-[#86868B]">
+                    <div className="mt-1.5 font-mono-nums text-[10.5px] text-[#6E6E73]">
                       {formatWeight(shoe.weightGrams)} · {formatMm(shoe.dropMm)} ·{' '}
                       {formatMm(shoe.stackHeelMm)} · {CUSHIONING_LABELS[shoe.cushioning].split(' ')[0]} ·{' '}
                       {SIZING_FIT_SHORT[shoe.sizingAdvice.fit]}
@@ -260,19 +261,19 @@ export default async function GuideDetailPage({
                 <div className="mt-auto grid grid-cols-2 gap-1.5 border-t border-black/[0.05] px-3 py-2.5">
                   <Link
                     href={`/sepatu/${shoe.slug}`}
-                    className="inline-flex h-8 items-center justify-center rounded-full bg-[#F5F5F7] px-2 text-[11px] font-semibold text-[#1D1D1F] hover:bg-[#E8E8ED]"
+                    className="inline-flex h-9 items-center justify-center rounded-full bg-[#F5F5F7] px-2 text-xs font-semibold text-[#1D1D1F] hover:bg-[#E8E8ED]"
                   >
                     Detail
                   </Link>
-                  <a
+                  <TrackedShopeeLink
                     href={getShopeeLink(shoe)}
-                    target="_blank"
-                    rel="noopener noreferrer sponsored"
-                    className="inline-flex h-8 items-center justify-center gap-1 rounded-full bg-[#FF4D1C] px-2 text-[11px] font-semibold text-white hover:bg-[#E53E10]"
+                    slug={shoe.slug}
+                    source="guide_page"
+                    className="inline-flex h-9 items-center justify-center gap-1 rounded-full bg-[#FF4D1C] px-2 text-xs font-semibold text-white hover:bg-[#E53E10]"
                   >
                     Shopee
-                    <ExternalLink className="h-2.5 w-2.5" />
-                  </a>
+                    <ExternalLink className="h-3 w-3" />
+                  </TrackedShopeeLink>
                 </div>
               </article>
             );

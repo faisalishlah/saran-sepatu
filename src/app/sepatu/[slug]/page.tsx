@@ -107,7 +107,7 @@ export default async function ShoeDetailPage({
   ];
 
   return (
-    <main className="mx-auto max-w-6xl bg-white px-4 pb-24 pt-6 sm:px-6">
+    <main className="mx-auto max-w-6xl bg-white px-4 pb-28 pt-6 sm:px-6 md:pb-24">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
@@ -124,7 +124,7 @@ export default async function ShoeDetailPage({
       {/* Hero Split */}
       <div className="mt-5 grid grid-cols-1 gap-8 lg:grid-cols-12">
         <div className="relative flex items-center justify-center rounded-[28px] bg-[#F5F5F7] px-6 pb-12 pt-12 sm:p-12 lg:col-span-7">
-          <div className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1 font-mono-nums text-[10.5px] font-semibold text-[#424245] backdrop-blur-xs">
+          <div className="absolute left-4 top-4 inline-flex max-w-[calc(100%-2rem)] flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-full bg-white/85 px-3 py-1 font-mono-nums text-[10.5px] font-semibold text-[#424245] backdrop-blur-xs">
             <span>{shoe.weightGrams}g</span>
             <span className="opacity-35">·</span>
             <span>Drop {shoe.dropMm}mm</span>
@@ -205,7 +205,7 @@ export default async function ShoeDetailPage({
             <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-[#1D1D1F] shadow-xs">
               <Ruler className="h-3.5 w-3.5" />
             </span>
-            <div>
+            <div className="min-w-0 flex-1">
               <div className="text-[11px] font-semibold text-[#1D1D1F]">
                 {SIZING_FIT_LABELS[shoe.sizingAdvice.fit]}
               </div>
@@ -215,19 +215,19 @@ export default async function ShoeDetailPage({
 
           <div className="mt-4 grid grid-cols-3 gap-2">
             <div className="rounded-[18px] bg-[#F5F5F7] p-3">
-              <div className="text-[10.5px] text-[#86868B]">Berat</div>
+              <div className="text-[10.5px] text-[#6E6E73]">Berat</div>
               <div className="font-mono-nums text-sm font-bold text-[#1D1D1F]">
                 {formatWeight(shoe.weightGrams)}
               </div>
             </div>
             <div className="rounded-[18px] bg-[#F5F5F7] p-3">
-              <div className="text-[10.5px] text-[#86868B]">Drop</div>
+              <div className="text-[10.5px] text-[#6E6E73]">Drop</div>
               <div className="font-mono-nums text-sm font-bold text-[#1D1D1F]">
                 {formatMm(shoe.dropMm)}
               </div>
             </div>
             <div className="rounded-[18px] bg-[#F5F5F7] p-3">
-              <div className="text-[10.5px] text-[#86868B]">Stack</div>
+              <div className="text-[10.5px] text-[#6E6E73]">Stack</div>
               <div className="font-mono-nums text-sm font-bold text-[#1D1D1F]">
                 {formatMm(shoe.stackHeelMm)}
               </div>
@@ -251,7 +251,7 @@ export default async function ShoeDetailPage({
       <ShoeDetailTabs
         overview={
           <div className="space-y-4">
-            <section className="rounded-[24px] bg-[#F5F5F7] p-6">
+            <section className="rounded-[24px] bg-[#F5F5F7] p-5 sm:p-6">
               <h2 className="flex items-center gap-2 font-display text-base font-bold text-[#047857]">
                 <CheckCircle2 className="h-4 w-4" />
                 Kelebihan
@@ -266,7 +266,7 @@ export default async function ShoeDetailPage({
               </ul>
             </section>
 
-            <section className="rounded-[24px] bg-[#F5F5F7] p-6">
+            <section className="rounded-[24px] bg-[#F5F5F7] p-5 sm:p-6">
               <h2 className="flex items-center gap-2 font-display text-base font-bold text-amber-800">
                 <AlertTriangle className="h-4 w-4" />
                 Catatan
@@ -285,13 +285,13 @@ export default async function ShoeDetailPage({
         specs={
           <div className="space-y-4">
             <ShoeSpecMeters shoe={shoe} />
-            <section className="rounded-[24px] bg-[#F5F5F7] p-6">
+            <section className="rounded-[24px] bg-[#F5F5F7] p-5 sm:p-6">
               <h2 className="font-display text-base font-bold text-[#1D1D1F]">Spesifikasi</h2>
               <dl className="mt-3 divide-y divide-black/[0.06]">
                 {specs.map((row) => (
-                  <div key={row.label} className="flex items-center justify-between gap-4 py-2.5 text-sm">
-                    <dt className="text-[#86868B]">{row.label}</dt>
-                    <dd className="text-right font-semibold text-[#1D1D1F]">{row.value}</dd>
+                  <div key={row.label} className="flex items-start justify-between gap-4 py-2.5 text-sm">
+                    <dt className="shrink-0 text-[#6E6E73]">{row.label}</dt>
+                    <dd className="min-w-0 text-right font-semibold text-[#1D1D1F]">{row.value}</dd>
                   </div>
                 ))}
               </dl>
@@ -374,8 +374,8 @@ export default async function ShoeDetailPage({
                 </span>
                 <ShoeVisual shoe={item} className="h-24 w-full transition-transform duration-300 group-hover:scale-105" />
               </div>
-              <div className="p-4">
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-[#86868B]">
+              <div className="min-w-0 p-4">
+                <div className="truncate text-[10px] font-semibold uppercase tracking-wider text-[#6E6E73]">
                   {item.brand}
                 </div>
                 <div className="truncate font-display text-sm font-bold text-[#1D1D1F] group-hover:text-[#FF4D1C]">

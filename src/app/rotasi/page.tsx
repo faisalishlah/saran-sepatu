@@ -15,7 +15,7 @@ export default function RotationPage() {
   return (
     <Suspense
       fallback={
-        <main className="mx-auto max-w-6xl px-4 py-12 text-center text-sm text-[#64748B]">
+        <main className="mx-auto max-w-6xl bg-white px-4 py-12 text-center text-sm text-[#6E6E73]">
           Memuat Builder Rotasi Sepatu...
         </main>
       }

@@ -18,13 +18,13 @@ export const metadata: Metadata = {
 
 export default function GuidesHubPage() {
   return (
-    <main className="mx-auto max-w-6xl bg-white px-4 pb-24 pt-6 sm:px-6">
+    <main className="mx-auto max-w-6xl bg-white px-4 pb-28 pt-6 sm:px-6 md:pb-24">
       {/* Header */}
       <div className="flex items-baseline gap-3 border-b border-black/[0.06] pb-5">
         <h1 className="font-display text-3xl font-bold tracking-[-0.03em] text-[#1D1D1F] sm:text-4xl">
           Panduan
         </h1>
-        <span className="font-mono-nums text-sm font-medium text-[#86868B]">
+        <span className="font-mono-nums text-sm font-medium text-[#6E6E73]">
           {DATA_LAST_UPDATED_ID}
         </span>
       </div>
@@ -41,7 +41,7 @@ export default function GuidesHubPage() {
             >
               <div className="flex items-center justify-between gap-2 text-[11px] font-semibold">
                 <span className="text-[#FF4D1C]">{guide.badge}</span>
-                <span className="font-mono-nums text-[#86868B]">
+                <span className="font-mono-nums text-[#6E6E73]">
                   Top {curated.length}
                 </span>
               </div>

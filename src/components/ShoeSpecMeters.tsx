@@ -82,7 +82,7 @@ export function ShoeSpecMeters({ shoe }: ShoeSpecMetersProps) {
   return (
     <div className="rounded-[24px] bg-[#161618] p-5 text-white ring-1 ring-white/[0.08]">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
-        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-white/50">
+        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-white/60">
           Telemetri
         </span>
         <span
@@ -91,7 +91,7 @@ export function ShoeSpecMeters({ shoe }: ShoeSpecMetersProps) {
               ? 'bg-[#FF4D1C]/20 text-[#FF8A66]'
               : shoe.plate === 'nylon'
               ? 'bg-[#38BDF8]/15 text-[#7DD3FC]'
-              : 'bg-white/[0.08] text-white/75'
+              : 'bg-white/[0.08] text-white/80'
           }`}
         >
           {plateLabel}
@@ -102,38 +102,41 @@ export function ShoeSpecMeters({ shoe }: ShoeSpecMetersProps) {
         {meters.map((meter) => (
           <div key={meter.label}>
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-[11px] font-medium text-white/70">
+              <span className="text-[11px] font-medium text-white/75">
                 {meter.label}
               </span>
               <span className="shrink-0 font-mono-nums text-xs font-bold text-white">
                 {meter.value}
               </span>
             </div>
-            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+            <div
+              className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10"
+              aria-hidden="true"
+            >
               <div
                 className={`h-full rounded-full ${meter.barClass}`}
                 style={{ width: `${meter.pct}%` }}
               />
             </div>
-            <div className="mt-1 text-[10px] text-white/45">
+            <div className="mt-1 text-[10px] text-white/60">
               {meter.descriptor}
             </div>
           </div>
         ))}
       </div>
 
-      <div className="mt-4 grid grid-cols-1 gap-1.5 border-t border-white/[0.08] pt-3 text-[11px] text-white/60 sm:grid-cols-2 sm:gap-3">
-        <div className="truncate">
-          <span className="text-white/40">Busa · </span>
-          <span className="font-medium text-white/90">{shoe.foamTech}</span>
+      <div className="mt-4 grid grid-cols-1 gap-1.5 border-t border-white/[0.08] pt-3 text-[11px] text-white/70 sm:grid-cols-2 sm:gap-3">
+        <div className="sm:truncate" title={shoe.foamTech}>
+          <span className="text-white/50">Busa · </span>
+          <span className="font-medium text-white/95">{shoe.foamTech}</span>
         </div>
-        <div className="truncate sm:text-right">
-          <span className="text-white/40">Upper · </span>
-          <span className="font-medium text-white/90">{shoe.upperMaterial}</span>
+        <div className="sm:truncate sm:text-right" title={shoe.upperMaterial}>
+          <span className="text-white/50">Upper · </span>
+          <span className="font-medium text-white/95">{shoe.upperMaterial}</span>
         </div>
       </div>
 
-      <div className="mt-2 font-mono text-[9.5px] text-white/35">
+      <div className="mt-2 font-mono text-[9.5px] text-white/50">
         {WEIGHT_REFERENCE_SIZE} · {DATA_LAST_UPDATED_ID}
       </div>
     </div>

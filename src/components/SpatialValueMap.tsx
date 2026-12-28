@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -16,6 +16,7 @@ import {
   MessageCircle,
   Plus,
   Minus,
+  X,
 } from 'lucide-react';
 import type { FinderAnswers, MatchResult, RunningShoe } from '@/lib/types';
 import {
@@ -69,6 +70,7 @@ interface SpatialValueMapProps {
   mapMode: MapMode;
   onChangeMapMode: (mode: MapMode) => void;
   onSelectShoe: (shoe: RunningShoe, match?: MatchResult) => void;
+  onRemoveExtraFilter?: (filter: 'darkColorOnly' | 'standingGymOnly') => void;
   onListScrollCollapse?: () => void;
 }
 
@@ -82,6 +84,14 @@ function isButtonTarget(target: EventTarget | null): boolean {
   return target instanceof Element && Boolean(target.closest('button, a'));
 }
 
+function shouldUseTouchPreview(): boolean {
+  if (typeof window === 'undefined') return false;
+  return (
+    window.matchMedia('(max-width: 639px)').matches ||
+    window.matchMedia('(hover: none)').matches
+  );
+}
+
 export function SpatialValueMap({
   allShoes,
   results,
@@ -92,15 +102,18 @@ export function SpatialValueMap({
   mapMode,
   onChangeMapMode,
   onSelectShoe,
+  onRemoveExtraFilter,
   onListScrollCollapse,
 }: SpatialValueMapProps) {
   const { isInCompare, toggleCompare } = useCompare();
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [selectedMobileId, setSelectedMobileId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'map' | 'list'>('map');
   const [listVisibleCount, setListVisibleCount] = useState(LIST_PAGE_SIZE);
   const [copiedLink, setCopiedLink] = useState(false);
   const [generatingCard, setGeneratingCard] = useState(false);
   const lastScrollTopRef = useRef(0);
+  const modeTabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   // Semantic 2D camera state for zoom, pan, and mobile pinch-to-zoom
   const [camera, setCamera] = useState<MapCamera>(DEFAULT_MAP_CAMERA);
@@ -115,6 +128,14 @@ export function SpatialValueMap({
   const stageSizeRef = useRef<{ width: number; height: number } | null>(null);
   const [motionReady, setMotionReady] = useState(false);
 
+  const extraFilters: Array<{ key: 'darkColorOnly' | 'standingGymOnly'; label: string }> = [];
+  if (answers.standingGymOnly) {
+    extraFilters.push({ key: 'standingGymOnly', label: 'Berdiri Lama / Gym' });
+  }
+  if (answers.darkColorOnly) {
+    extraFilters.push({ key: 'darkColorOnly', label: 'Warna Gelap / Hitam' });
+  }
+
   // Keep refs synchronized for native non-passive gesture handlers
   useEffect(() => {
     cameraRef.current = camera;
@@ -124,14 +145,34 @@ export function SpatialValueMap({
     stageSizeRef.current = stageSize;
   }, [stageSize]);
 
+  // Keep active map mode tab scrolled into view on narrow screens
+  useEffect(() => {
+    if (viewMode !== 'map') return;
+    const btn = modeTabRefs.current[mapMode];
+    btn?.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+  }, [mapMode, viewMode]);
+
   const applyCamera = (next: MapCamera) => {
     cameraRef.current = next;
     setCamera(next);
   };
 
+  const handlePinPointerEnter = useCallback((shoeId: string, e: React.PointerEvent) => {
+    if (e.pointerType === 'mouse') {
+      setHoveredId(shoeId);
+    }
+  }, []);
+
+  const handlePinPointerLeave = useCallback((shoeId: string, e: React.PointerEvent) => {
+    if (e.pointerType === 'mouse') {
+      setHoveredId((prev) => (prev === shoeId ? null : prev));
+    }
+  }, []);
+
   const switchViewMode = (mode: 'map' | 'list') => {
     if (mode !== viewMode) {
       setHoveredId(null);
+      setSelectedMobileId(null);
       setViewMode(mode);
       trackEvent('view_mode_switch', { mode });
     }
@@ -195,9 +236,11 @@ export function SpatialValueMap({
     return () => cancelAnimationFrame(raf);
   }, [stageSize, motionReady]);
 
-  // Reset camera when switching visualization axis or toggling view
+  // Reset camera and selection when switching visualization axis or toggling view
   useEffect(() => {
     applyCamera(DEFAULT_MAP_CAMERA);
+    setHoveredId(null);
+    setSelectedMobileId(null);
     setIsInteracting(false);
     setIsDraggingMouse(false);
   }, [mapMode, viewMode]);
@@ -277,6 +320,7 @@ export function SpatialValueMap({
         touchPanState = null;
         didGesture = true;
         setHoveredId(null);
+        setSelectedMobileId(null);
         setIsInteracting(true);
       } else if (e.touches.length === 1) {
         const touch = e.touches[0];
@@ -323,6 +367,7 @@ export function SpatialValueMap({
             touchPanState.moved = true;
             didGesture = true;
             setHoveredId(null);
+            setSelectedMobileId(null);
             setIsInteracting(true);
           }
           if (touchPanState.moved) {
@@ -453,6 +498,7 @@ export function SpatialValueMap({
       if (!mouseDrag.moved && totalDist > 5) {
         mouseDrag.moved = true;
         setHoveredId(null);
+        setSelectedMobileId(null);
         setIsInteracting(true);
         setIsDraggingMouse(true);
       }
@@ -515,7 +561,8 @@ export function SpatialValueMap({
         (target.tagName === 'INPUT' ||
           target.tagName === 'SELECT' ||
           target.tagName === 'TEXTAREA' ||
-          target.isContentEditable)
+          target.isContentEditable ||
+          target.closest('[role="dialog"]'))
       ) {
         return;
       }
@@ -586,11 +633,32 @@ export function SpatialValueMap({
     [hoveredId, nodes]
   );
 
+  const selectedMobileNode: MapNode | null = useMemo(
+    () =>
+      selectedMobileId ? nodes.find((n) => n.shoe.id === selectedMobileId) ?? null : null,
+    [selectedMobileId, nodes]
+  );
+
+  const activePreviewNode: MapNode | null = hoveredNode ?? selectedMobileNode;
+
   const catalogHref = `/katalog${answersToCatalogQuery(answers)}`;
 
   const handleOpenNode = (node: MapNode) => {
     if (Date.now() < suppressClickUntilRef.current) return;
+    if (shouldUseTouchPreview() && selectedMobileId !== node.shoe.id) {
+      setSelectedMobileId(node.shoe.id);
+      return;
+    }
+    setSelectedMobileId(null);
     onSelectShoe(node.shoe, matchById.get(node.shoe.id));
+  };
+
+  const handleStageClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (Date.now() < suppressClickUntilRef.current) return;
+    if (isButtonTarget(e.target) || isControlTarget(e.target)) return;
+    if (selectedMobileId !== null) {
+      setSelectedMobileId(null);
+    }
   };
 
   const handleStageDoubleClick = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -602,6 +670,7 @@ export function SpatialValueMap({
     const fx = e.clientX - rect.left;
     const fy = e.clientY - rect.top;
     setIsInteracting(false);
+    setSelectedMobileId(null);
     if (cameraRef.current.scale > 1.2) {
       applyCamera(DEFAULT_MAP_CAMERA);
     } else {
@@ -682,6 +751,19 @@ export function SpatialValueMap({
       ? projectPercentToPx(hoveredNode.xPct, hoveredNode.yPct, stageSize.width, stageSize.height, camera)
       : null;
 
+  const selectedMobileScreen =
+    selectedMobileNode && stageSize
+      ? projectPercentToPx(
+          selectedMobileNode.xPct,
+          selectedMobileNode.yPct,
+          stageSize.width,
+          stageSize.height,
+          camera
+        )
+      : null;
+
+  const activePreviewScreen = hoveredScreen ?? selectedMobileScreen;
+
   const visibleListResults = useMemo(
     () => results.slice(0, listVisibleCount),
     [results, listVisibleCount]
@@ -690,99 +772,14 @@ export function SpatialValueMap({
   return (
     <div className="relative flex h-full w-full flex-col overflow-hidden bg-white">
       {/* Frosted Apple Sporty Map Toolbar */}
-      <div className="apple-glass relative z-30 flex items-center justify-between gap-2 border-b border-black/[0.06] px-3 py-2 sm:px-6">
-        <div className="relative min-w-0 flex-1">
-          <div className="flex items-center gap-2 overflow-x-auto pr-4 no-scrollbar sm:pr-0">
-            {viewMode === 'list' && (
-              <span
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 font-mono-nums text-[11px] font-semibold sm:hidden ${
-                  overBudgetFallback
-                    ? 'bg-amber-50 text-amber-800'
-                    : 'bg-[#F5F5F7] text-[#1D1D1F]'
-                }`}
-              >
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    overBudgetFallback ? 'bg-amber-500' : 'bg-[#059669]'
-                  }`}
-                />
-                {overBudgetFallback ? 'Terdekat' : totalMatched}
-              </span>
-            )}
-
-            {/* 5-Axis Segmented Pill */}
-            <div
-              className={`${
-                viewMode === 'list' ? 'hidden sm:inline-flex' : 'inline-flex'
-              } shrink-0 items-center rounded-full bg-[#F5F5F7] p-0.5`}
-              role="tablist"
-              aria-label="Mode visualisasi peta"
-            >
-              {MAP_MODES.map((m) => {
-                const active = m.id === mapMode && viewMode === 'map';
-                return (
-                  <button
-                    key={m.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => {
-                      onChangeMapMode(m.id);
-                      switchViewMode('map');
-                    }}
-                    title={m.description}
-                    className={`whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-semibold transition-all sm:py-1 ${
-                      active
-                        ? 'bg-white text-[#1D1D1F] shadow-[0_1px_4px_rgba(0,0,0,0.08)]'
-                        : 'text-[#6E6E73] hover:text-[#1D1D1F]'
-                    }`}
-                  >
-                    <span className="hidden lg:inline">{m.label}</span>
-                    <span className="lg:hidden">{m.shortLabel}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-          {viewMode === 'map' && (
-            <div className="pointer-events-none absolute inset-y-0 right-0 w-7 bg-gradient-to-l from-white via-white/85 to-transparent sm:hidden" />
-          )}
-        </div>
-
-        <div className="flex shrink-0 items-center gap-2">
-          {/* Peta | Peringkat Segmented Pill */}
-          <div className="inline-flex shrink-0 items-center rounded-full bg-[#F5F5F7] p-0.5">
-            <button
-              type="button"
-              onClick={() => switchViewMode('map')}
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition-all sm:px-3 sm:py-1 ${
-                viewMode === 'map'
-                  ? 'bg-[#FF4D1C] text-white shadow-xs'
-                  : 'text-[#6E6E73] hover:text-[#1D1D1F]'
-              }`}
-              aria-label="Mode peta koordinat"
-            >
-              <MapIcon className="h-3 w-3" />
-              <span>Peta</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => switchViewMode('list')}
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition-all sm:px-3 sm:py-1 ${
-                viewMode === 'list'
-                  ? 'bg-[#FF4D1C] text-white shadow-xs'
-                  : 'text-[#6E6E73] hover:text-[#1D1D1F]'
-              }`}
-              aria-label="Mode peringkat rekomendasi"
-            >
-              <List className="h-3 w-3" />
-              <span>Peringkat</span>
-            </button>
-          </div>
-
+      <div className="apple-glass relative z-30 border-b border-black/[0.06] px-2 py-2 sm:px-4 lg:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:flex-nowrap">
+          {/* Mobile live match count badge */}
           <span
-            className={`hidden items-center gap-1.5 rounded-full bg-[#F5F5F7] px-2.5 py-1 font-mono-nums text-[11px] font-semibold sm:inline-flex ${
-              overBudgetFallback ? 'text-amber-700' : 'text-[#1D1D1F]'
+            className={`order-1 inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 font-mono-nums text-[11px] font-semibold sm:hidden ${
+              overBudgetFallback
+                ? 'bg-amber-50 text-amber-800'
+                : 'bg-[#F5F5F7] text-[#1D1D1F]'
             }`}
           >
             <span
@@ -790,17 +787,132 @@ export function SpatialValueMap({
                 overBudgetFallback ? 'bg-amber-500' : 'bg-[#059669]'
               }`}
             />
-            {overBudgetFallback ? 'Terdekat' : `${totalMatched}`}
+            {overBudgetFallback ? 'Terdekat' : `${totalMatched} cocok`}
           </span>
 
-          <Link
-            href={catalogHref}
-            className="hidden items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold text-[#6E6E73] transition-colors hover:bg-[#F5F5F7] hover:text-[#1D1D1F] md:inline-flex"
+          {/* 5-Axis Segmented Pill (full-width row 2 on mobile so tabs fit unclipped) */}
+          <div
+            className={`order-3 w-full sm:order-1 sm:w-auto sm:min-w-0 sm:flex-1 ${
+              viewMode === 'list' ? 'hidden sm:block' : 'block'
+            }`}
           >
-            Katalog
-            <ArrowRight className="h-3 w-3" />
-          </Link>
+            <div className="flex items-center overflow-x-auto no-scrollbar">
+              <div
+                className="inline-flex w-full shrink-0 items-center justify-between rounded-full bg-[#F5F5F7] p-0.5 sm:w-auto sm:justify-start"
+                role="tablist"
+                aria-label="Mode visualisasi peta"
+              >
+                {MAP_MODES.map((m) => {
+                  const active = m.id === mapMode && viewMode === 'map';
+                  return (
+                    <button
+                      key={m.id}
+                      ref={(el) => {
+                        modeTabRefs.current[m.id] = el;
+                      }}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => {
+                        onChangeMapMode(m.id);
+                        switchViewMode('map');
+                      }}
+                      title={m.description}
+                      className={`flex-1 whitespace-nowrap rounded-full px-1.5 py-1.5 text-center text-[10px] font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D1C] min-[385px]:px-2 min-[385px]:text-[10.5px] sm:flex-none sm:px-2 sm:py-1 sm:text-[10.5px] md:px-2.5 lg:px-3 lg:text-[11px] ${
+                        active
+                          ? 'bg-white text-[#1D1D1F] shadow-[0_1px_4px_rgba(0,0,0,0.08)]'
+                          : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                      }`}
+                    >
+                      <span className="hidden lg:inline">{m.label}</span>
+                      <span className="lg:hidden">{m.shortLabel}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          <div className="order-2 flex shrink-0 items-center gap-2 sm:order-2">
+            {/* Peta | Peringkat Segmented Pill */}
+            <div className="inline-flex shrink-0 items-center rounded-full bg-[#F5F5F7] p-0.5">
+              <button
+                type="button"
+                aria-pressed={viewMode === 'map'}
+                onClick={() => switchViewMode('map')}
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D1C] sm:px-3 sm:py-1 ${
+                  viewMode === 'map'
+                    ? 'bg-[#FF4D1C] text-white shadow-xs'
+                    : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                }`}
+                aria-label="Mode peta koordinat"
+              >
+                <MapIcon className="h-3 w-3" />
+                <span>Peta</span>
+              </button>
+              <button
+                type="button"
+                aria-pressed={viewMode === 'list'}
+                onClick={() => switchViewMode('list')}
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D1C] sm:px-3 sm:py-1 ${
+                  viewMode === 'list'
+                    ? 'bg-[#FF4D1C] text-white shadow-xs'
+                    : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                }`}
+                aria-label="Mode peringkat rekomendasi"
+              >
+                <List className="h-3 w-3" />
+                <span>Peringkat</span>
+              </button>
+            </div>
+
+            <span
+              className={`hidden items-center gap-1.5 rounded-full bg-[#F5F5F7] px-2.5 py-1 font-mono-nums text-[11px] font-semibold sm:inline-flex ${
+                overBudgetFallback ? 'text-amber-700' : 'text-[#1D1D1F]'
+              }`}
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  overBudgetFallback ? 'bg-amber-500' : 'bg-[#059669]'
+                }`}
+              />
+              {overBudgetFallback ? 'Terdekat' : `${totalMatched}`}
+            </span>
+
+            <Link
+              href={catalogHref}
+              className="hidden items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold text-[#6E6E73] transition-colors hover:bg-[#F5F5F7] hover:text-[#1D1D1F] md:inline-flex"
+            >
+              Katalog
+              <ArrowRight className="h-3 w-3" />
+            </Link>
+          </div>
         </div>
+
+        {/* Removable Non-Step Active Filter Strip in Map View (visible even when mobile dock is collapsed) */}
+        {viewMode === 'map' && extraFilters.length > 0 && (
+          <div className="mt-2 flex flex-wrap items-center gap-1.5 border-t border-black/[0.06] pt-2">
+            <span className="text-[10.5px] font-medium text-[#6E6E73]">Filter aktif:</span>
+            {extraFilters.map((filter) => (
+              <span
+                key={filter.key}
+                className="inline-flex h-7 items-center gap-1 rounded-full bg-[#FFF1ED] pl-2.5 pr-1 text-[11px] font-semibold text-[#C8350E] ring-1 ring-[#FF4D1C]/25 sm:h-6"
+              >
+                <span>{filter.label}</span>
+                {onRemoveExtraFilter ? (
+                  <button
+                    type="button"
+                    onClick={() => onRemoveExtraFilter(filter.key)}
+                    aria-label={`Hapus filter ${filter.label}`}
+                    className="inline-flex h-5 w-5 items-center justify-center rounded-full text-[#C8350E] transition-colors hover:bg-[#FF4D1C] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D1C] sm:h-4 sm:w-4"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                ) : null}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* RANKED VIEW (Peringkat) */}
@@ -859,167 +971,230 @@ export function SpatialValueMap({
               </div>
             </div>
 
-            {/* Active Finder criteria chips */}
+            {/* Active Finder criteria chips (removable non-step filters listed first) */}
             {hasAnyAnswer && (() => {
-              const activeChips: string[] = [];
-              if (answers.budgetMax) activeChips.push(`≤ ~${formatIdrShort(answers.budgetMax)}`);
-              if (answers.use && answers.use !== 'any') activeChips.push(USE_CASE_LABELS[answers.use]);
-              if (answers.terrain && answers.terrain !== 'any') activeChips.push(TERRAIN_LABELS[answers.terrain]);
-              if (answers.runnerWeight === 'heavy') activeChips.push('BB > 80 kg');
-              if (answers.footWidth && answers.footWidth !== 'any') activeChips.push(FOOT_WIDTH_LABELS[answers.footWidth]);
-              if (answers.archSupport && answers.archSupport !== 'any') activeChips.push(ARCH_SUPPORT_LABELS[answers.archSupport]);
-              if (answers.cushioning && answers.cushioning !== 'any') activeChips.push(CUSHIONING_LABELS[answers.cushioning].split(' ')[0]);
-              if (answers.plate && answers.plate !== 'any') activeChips.push(PLATE_LABELS[answers.plate]);
+              const activeChips: Array<{
+                key: string;
+                label: string;
+                filterKey?: 'darkColorOnly' | 'standingGymOnly';
+              }> = [];
+              for (const filter of extraFilters) {
+                activeChips.push({
+                  key: filter.key,
+                  label: filter.label,
+                  filterKey: filter.key,
+                });
+              }
+              if (answers.budgetMax) {
+                activeChips.push({ key: 'budget', label: `≤ ~${formatIdrShort(answers.budgetMax)}` });
+              }
+              if (answers.use && answers.use !== 'any') {
+                activeChips.push({ key: 'use', label: USE_CASE_LABELS[answers.use] });
+              }
+              if (answers.terrain && answers.terrain !== 'any') {
+                activeChips.push({ key: 'terrain', label: TERRAIN_LABELS[answers.terrain] });
+              }
+              if (answers.runnerWeight === 'heavy') {
+                activeChips.push({ key: 'heavy', label: 'BB > 80 kg' });
+              }
+              if (answers.footWidth && answers.footWidth !== 'any') {
+                activeChips.push({ key: 'width', label: FOOT_WIDTH_LABELS[answers.footWidth] });
+              }
+              if (answers.archSupport && answers.archSupport !== 'any') {
+                activeChips.push({ key: 'arch', label: ARCH_SUPPORT_LABELS[answers.archSupport] });
+              }
+              if (answers.cushioning && answers.cushioning !== 'any') {
+                activeChips.push({
+                  key: 'cushion',
+                  label: CUSHIONING_LABELS[answers.cushioning].split(' ')[0],
+                });
+              }
+              if (answers.plate && answers.plate !== 'any') {
+                activeChips.push({ key: 'plate', label: PLATE_LABELS[answers.plate] });
+              }
               if (answers.brandOrigin && answers.brandOrigin !== 'any') {
-                activeChips.push(answers.brandOrigin === 'local' ? 'Lokal ID' : 'Global');
+                activeChips.push({
+                  key: 'origin',
+                  label: answers.brandOrigin === 'local' ? 'Lokal ID' : 'Global',
+                });
               }
               if (activeChips.length === 0) return null;
               return (
-                <div className="mb-3.5 flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar sm:flex-wrap">
-                  {activeChips.map((chip) => (
-                    <span
-                      key={chip}
-                      className="inline-flex shrink-0 items-center rounded-full bg-[#F5F5F7] px-2.5 py-1 text-[10.5px] font-medium text-[#424245]"
-                    >
-                      {chip}
-                    </span>
-                  ))}
+                <div className="mb-3.5 flex flex-wrap items-center gap-1.5">
+                  {activeChips.map((chip) =>
+                    chip.filterKey ? (
+                      <span
+                        key={chip.key}
+                        className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full bg-[#FFF1ED] pl-2.5 pr-1 text-[10.5px] font-semibold text-[#C8350E] ring-1 ring-[#FF4D1C]/25 sm:h-6"
+                      >
+                        <span>{chip.label}</span>
+                        {onRemoveExtraFilter ? (
+                          <button
+                            type="button"
+                            onClick={() => onRemoveExtraFilter(chip.filterKey!)}
+                            aria-label={`Hapus filter ${chip.label}`}
+                            className="inline-flex h-5 w-5 items-center justify-center rounded-full text-[#C8350E] transition-colors hover:bg-[#FF4D1C] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D1C] sm:h-4 sm:w-4"
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        ) : null}
+                      </span>
+                    ) : (
+                      <span
+                        key={chip.key}
+                        className="inline-flex shrink-0 items-center rounded-full bg-[#F5F5F7] px-2.5 py-1 text-[10.5px] font-medium text-[#424245]"
+                      >
+                        {chip.label}
+                      </span>
+                    )
+                  )}
                 </div>
               );
             })()}
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-              {visibleListResults.map((item, idx) => {
-                const compared = isInCompare(item.shoe.slug);
-                const primaryReason = hasAnyAnswer ? item.reasons[0] : null;
-                return (
-                  <article
-                    key={item.shoe.id}
-                    className={`group flex flex-col overflow-hidden rounded-[24px] bg-white transition-all hover:shadow-[0_14px_34px_rgba(0,0,0,0.08)] ${
-                      idx === 0
-                        ? 'ring-[1.5px] ring-[#FF4D1C]/50 shadow-[0_8px_24px_rgba(255,77,28,0.08)]'
-                        : 'ring-1 ring-black/[0.06]'
-                    }`}
-                  >
-                    <div className="flex flex-row sm:flex-col">
-                      <button
-                        type="button"
-                        onClick={() => onSelectShoe(item.shoe, item)}
-                        className="relative flex h-28 w-[112px] shrink-0 flex-col items-center justify-center bg-[#F5F5F7] p-3 focus:outline-none sm:h-40 sm:w-full sm:p-4"
-                      >
-                        <span
-                          className={`absolute left-2 top-2 rounded-full px-2 py-0.5 font-mono-nums text-[9.5px] font-bold sm:left-3 sm:top-3 sm:text-[10px] ${
-                            idx === 0
-                              ? 'bg-[#FF4D1C] text-white'
-                              : 'bg-white/90 text-[#1D1D1F] shadow-xs'
-                          }`}
-                        >
-                          #{idx + 1}
-                          {hasAnyAnswer ? ` · ${item.score}%` : ''}
-                        </span>
-                        <ShoeVisual
-                          shoe={item.shoe}
-                          className="h-18 w-full transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-105 sm:h-28"
-                        />
-                        <div className="mt-1 hidden items-center gap-1 sm:flex" aria-hidden="true">
-                          <span
-                            className="h-1.5 w-1.5 rounded-full ring-1 ring-black/10"
-                            style={{ backgroundColor: item.shoe.colorway.primary }}
-                          />
-                          <span
-                            className="h-1.5 w-1.5 rounded-full ring-1 ring-black/10"
-                            style={{ backgroundColor: item.shoe.colorway.accent }}
-                          />
-                          <span
-                            className="h-1.5 w-1.5 rounded-full ring-1 ring-black/10"
-                            style={{ backgroundColor: item.shoe.colorway.outsole }}
-                          />
-                        </div>
-                      </button>
-
-                      <div className="flex min-w-0 flex-1 flex-col justify-center p-3 sm:justify-start sm:p-4 sm:pb-0">
-                        <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#86868B]">
-                          <span className="truncate">{item.shoe.brand}</span>
-                          {item.shoe.brandOrigin === 'local' && (
-                            <span
-                              className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#059669]"
-                              title="Brand Lokal Indonesia"
-                            />
-                          )}
-                        </div>
+            {results.length === 0 ? (
+              <div className="rounded-[24px] bg-[#F5F5F7] px-6 py-12 text-center">
+                <p className="font-display text-base font-bold text-[#1D1D1F]">
+                  Belum ada sepatu yang cocok
+                </p>
+                <p className="mt-1 text-xs text-[#6E6E73]">
+                  Coba hapus salah satu filter atau ubah batas budget di panel bawah.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+                {visibleListResults.map((item, idx) => {
+                  const compared = isInCompare(item.shoe.slug);
+                  const primaryReason = hasAnyAnswer ? item.reasons[0] : null;
+                  return (
+                    <article
+                      key={item.shoe.id}
+                      className={`group flex flex-col overflow-hidden rounded-[24px] bg-white transition-all hover:shadow-[0_14px_34px_rgba(0,0,0,0.08)] ${
+                        idx === 0
+                          ? 'ring-[1.5px] ring-[#FF4D1C]/50 shadow-[0_8px_24px_rgba(255,77,28,0.08)]'
+                          : 'ring-1 ring-black/[0.06]'
+                      }`}
+                    >
+                      <div className="flex flex-row sm:flex-col">
                         <button
                           type="button"
                           onClick={() => onSelectShoe(item.shoe, item)}
-                          className="block max-w-full truncate text-left font-display text-[14px] font-bold tracking-tight text-[#1D1D1F] transition-colors hover:text-[#FF4D1C] sm:text-[15px]"
+                          className="relative flex h-28 w-[112px] shrink-0 flex-col items-center justify-center bg-[#F5F5F7] p-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4D1C] sm:h-40 sm:w-full sm:p-4"
                         >
-                          {item.shoe.name}
+                          <span
+                            className={`absolute left-2 top-2 rounded-full px-2 py-0.5 font-mono-nums text-[9.5px] font-bold sm:left-3 sm:top-3 sm:text-[10px] ${
+                              idx === 0
+                                ? 'bg-[#FF4D1C] text-white'
+                                : 'bg-white/90 text-[#1D1D1F] shadow-xs'
+                            }`}
+                          >
+                            #{idx + 1}
+                            {hasAnyAnswer ? ` · ${item.score}%` : ''}
+                          </span>
+                          <ShoeVisual
+                            shoe={item.shoe}
+                            className="h-18 w-full transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-105 sm:h-28"
+                          />
+                          <div className="mt-1 hidden items-center gap-1 sm:flex" aria-hidden="true">
+                            <span
+                              className="h-1.5 w-1.5 rounded-full ring-1 ring-black/10"
+                              style={{ backgroundColor: item.shoe.colorway.primary }}
+                            />
+                            <span
+                              className="h-1.5 w-1.5 rounded-full ring-1 ring-black/10"
+                              style={{ backgroundColor: item.shoe.colorway.accent }}
+                            />
+                            <span
+                              className="h-1.5 w-1.5 rounded-full ring-1 ring-black/10"
+                              style={{ backgroundColor: item.shoe.colorway.outsole }}
+                            />
+                          </div>
                         </button>
 
-                        <div className="mt-1 flex items-baseline justify-between gap-2">
-                          <span className="font-mono-nums text-[12.5px] font-bold text-[#1D1D1F]">
-                            {formatPriceRange(item.shoe)}
-                          </span>
-                          {item.promoInBudget && (
-                            <span className="text-[10px] font-semibold text-amber-700">
-                              Promo
+                        <div className="flex min-w-0 flex-1 flex-col justify-center p-3 sm:justify-start sm:p-4 sm:pb-0">
+                          <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#86868B]">
+                            <span className="truncate">{item.shoe.brand}</span>
+                            {item.shoe.brandOrigin === 'local' && (
+                              <span
+                                className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#059669]"
+                                title="Brand Lokal Indonesia"
+                              />
+                            )}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => onSelectShoe(item.shoe, item)}
+                            className="block max-w-full truncate text-left font-display text-[14px] font-bold tracking-tight text-[#1D1D1F] transition-colors hover:text-[#FF4D1C] sm:text-[15px]"
+                          >
+                            {item.shoe.name}
+                          </button>
+
+                          <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                            <span className="font-mono-nums text-[12.5px] font-bold text-[#1D1D1F]">
+                              {formatPriceRange(item.shoe)}
                             </span>
+                            {item.promoInBudget && (
+                              <span className="whitespace-nowrap text-[10px] font-semibold text-amber-700">
+                                Promo
+                              </span>
+                            )}
+                          </div>
+
+                          {primaryReason && (
+                            <p className="mt-1.5 line-clamp-1 text-[11px] text-[#6E6E73]">
+                              {primaryReason}
+                            </p>
                           )}
-                        </div>
 
-                        {primaryReason && (
-                          <p className="mt-1.5 line-clamp-1 text-[11px] text-[#6E6E73]">
-                            {primaryReason}
-                          </p>
-                        )}
-
-                        <div className="mt-1.5 font-mono-nums text-[10.5px] font-medium text-[#86868B]">
-                          {item.shoe.weightGrams}g · {item.shoe.dropMm}mm ·{' '}
-                          {CUSHIONING_LABELS[item.shoe.cushioning].split(' ')[0]}
+                          <div className="mt-1.5 font-mono-nums text-[10.5px] font-medium text-[#86868B]">
+                            {item.shoe.weightGrams}g · {item.shoe.dropMm}mm ·{' '}
+                            {CUSHIONING_LABELS[item.shoe.cushioning].split(' ')[0]}
+                          </div>
                         </div>
                       </div>
-                    </div>
 
-                    <div className="mt-auto flex items-center gap-1.5 px-3 pb-3 pt-2 sm:px-4 sm:pb-4 sm:pt-3.5">
-                      <a
-                        href={getShopeeLink(item.shoe)}
-                        target="_blank"
-                        rel="noopener noreferrer sponsored"
-                        onClick={() =>
-                          trackEvent('affiliate_click', {
-                            marketplace: 'shopee',
-                            slug: item.shoe.slug,
-                            source: 'map_list_view',
-                          })
-                        }
-                        className="inline-flex h-8 flex-1 items-center justify-center gap-1 rounded-full bg-[#FF4D1C] px-3 text-[11px] font-semibold text-white transition-colors hover:bg-[#E53E10]"
-                      >
-                        Cek di Shopee
-                        <ExternalLink className="h-2.5 w-2.5" />
-                      </a>
-                      <button
-                        type="button"
-                        onClick={() => toggleCompare(item.shoe.slug)}
-                        className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors ${
-                          compared
-                            ? 'bg-[#1D1D1F] text-white'
-                            : 'bg-[#F5F5F7] text-[#424245] hover:bg-[#E8E8ED]'
-                        }`}
-                        aria-label={`Bandingkan ${item.shoe.name}`}
-                      >
-                        {compared ? <Check className="h-3.5 w-3.5" /> : <Scale className="h-3.5 w-3.5" />}
-                      </button>
-                      <Link
-                        href={`/mirip/?shoe=${item.shoe.slug}`}
-                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F5F5F7] text-[#424245] transition-colors hover:bg-[#E8E8ED] hover:text-[#FF4D1C]"
-                        aria-label={`Cari mirip ${item.shoe.name}`}
-                      >
-                        <Shuffle className="h-3.5 w-3.5" />
-                      </Link>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
+                      <div className="mt-auto flex items-center gap-1.5 px-3 pb-3 pt-2 sm:px-4 sm:pb-4 sm:pt-3.5">
+                        <a
+                          href={getShopeeLink(item.shoe)}
+                          target="_blank"
+                          rel="noopener noreferrer sponsored"
+                          onClick={() =>
+                            trackEvent('affiliate_click', {
+                              marketplace: 'shopee',
+                              slug: item.shoe.slug,
+                              source: 'map_list_view',
+                            })
+                          }
+                          className="inline-flex h-8 flex-1 items-center justify-center gap-1 rounded-full bg-[#FF4D1C] px-3 text-[11px] font-semibold text-white transition-colors hover:bg-[#E53E10]"
+                        >
+                          Cek di Shopee
+                          <ExternalLink className="h-2.5 w-2.5" />
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => toggleCompare(item.shoe.slug)}
+                          className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors ${
+                            compared
+                              ? 'bg-[#1D1D1F] text-white'
+                              : 'bg-[#F5F5F7] text-[#424245] hover:bg-[#E8E8ED]'
+                          }`}
+                          aria-label={`Bandingkan ${item.shoe.name}`}
+                        >
+                          {compared ? <Check className="h-3.5 w-3.5" /> : <Scale className="h-3.5 w-3.5" />}
+                        </button>
+                        <Link
+                          href={`/mirip/?shoe=${item.shoe.slug}`}
+                          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F5F5F7] text-[#424245] transition-colors hover:bg-[#E8E8ED] hover:text-[#FF4D1C]"
+                          aria-label={`Cari mirip ${item.shoe.name}`}
+                        >
+                          <Shuffle className="h-3.5 w-3.5" />
+                        </Link>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
 
             {listVisibleCount < results.length && (
               <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
@@ -1045,6 +1220,7 @@ export function SpatialValueMap({
         /* 2D INTERACTIVE SPATIAL MAP (Zoom + Pan + Mobile Pinch-to-Zoom) */
         <div
           ref={stageRef}
+          onClick={handleStageClick}
           onDoubleClick={handleStageDoubleClick}
           className={`relative min-h-0 flex-1 overflow-hidden bg-white touch-none select-none lab-grid-bg ${
             isDraggingMouse ? 'cursor-grabbing' : isZoomed ? 'cursor-grab' : 'cursor-default'
@@ -1067,7 +1243,9 @@ export function SpatialValueMap({
             const py = stageSize
               ? projectPercentToPx(0, tick.pct, stageSize.width, stageSize.height, camera).y
               : null;
-            if (py !== null && (py < -8 || py > stageSize!.height + 8)) return null;
+            if (stageSize !== null && py !== null && (py < -8 || py > stageSize.height + 8)) {
+              return null;
+            }
             return (
               <div
                 key={`${mapMode}-y-${tick.value}`}
@@ -1086,9 +1264,14 @@ export function SpatialValueMap({
             const px = stageSize
               ? projectPercentToPx(tick.pct, 0, stageSize.width, stageSize.height, camera).x
               : null;
-            if (px !== null && (px < -8 || px > stageSize!.width + 8)) return null;
-            const nearRightControls = stageSize !== null && px !== null && px > stageSize.width - 135;
-            const nearLeftEdge = px !== null && px < 42;
+            if (stageSize !== null && px !== null && (px < -8 || px > stageSize.width + 8)) {
+              return null;
+            }
+            const rightGuardPx = isZoomed ? 168 : 124;
+            const leftGuardPx = stageSize && stageSize.width >= 640 ? 64 : 48;
+            const nearRightControls =
+              stageSize !== null && px !== null && px > stageSize.width - rightGuardPx;
+            const nearLeftEdge = px !== null && px < leftGuardPx;
             return (
               <div
                 key={`${mapMode}-x-${tick.value}`}
@@ -1109,32 +1292,42 @@ export function SpatialValueMap({
           })}
 
           {/* Projected Mode Highlight Zone */}
-          <div
-            className={`pointer-events-none absolute rounded-[24px] ${zoneStyles.box}`}
-            style={
-              projectedZone
-                ? {
-                    left: `${projectedZone.left.toFixed(1)}px`,
-                    top: `${projectedZone.top.toFixed(1)}px`,
-                    width: `${projectedZone.width.toFixed(1)}px`,
-                    height: `${projectedZone.height.toFixed(1)}px`,
-                  }
-                : {
-                    left: `${zone.leftPct}%`,
-                    top: `${zone.topPct}%`,
-                    width: `${zone.widthPct}%`,
-                    height: `${zone.heightPct}%`,
-                  }
-            }
-          >
-            <div className="py-2 pl-10 pr-2 sm:p-3">
-              <span
-                className={`inline-block rounded-full px-2 py-0.5 font-mono text-[8.5px] font-semibold uppercase tracking-[0.08em] shadow-xs backdrop-blur-xs sm:text-[9px] ${zoneStyles.badge}`}
+          {(() => {
+            const avoidBudgetPill =
+              budgetLinePct !== null && budgetLinePct < zone.leftPct + zone.widthPct + 14;
+            return (
+              <div
+                className={`pointer-events-none absolute rounded-[24px] ${zoneStyles.box}`}
+                style={
+                  projectedZone
+                    ? {
+                        left: `${projectedZone.left.toFixed(1)}px`,
+                        top: `${projectedZone.top.toFixed(1)}px`,
+                        width: `${projectedZone.width.toFixed(1)}px`,
+                        height: `${projectedZone.height.toFixed(1)}px`,
+                      }
+                    : {
+                        left: `${zone.leftPct}%`,
+                        top: `${zone.topPct}%`,
+                        width: `${zone.widthPct}%`,
+                        height: `${zone.heightPct}%`,
+                      }
+                }
               >
-                {zone.label}
-              </span>
-            </div>
-          </div>
+                <div
+                  className={`pl-10 pr-2 sm:pl-3 ${
+                    avoidBudgetPill ? 'pt-8 sm:pt-9' : 'py-2 sm:pt-3'
+                  }`}
+                >
+                  <span
+                    className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 font-mono text-[8.5px] font-semibold uppercase tracking-[0.08em] shadow-xs backdrop-blur-xs sm:text-[9px] ${zoneStyles.badge}`}
+                  >
+                    {zone.label}
+                  </span>
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Projected Dynamic Budget Cutoff Overlay */}
           {budgetLinePct !== null && (
@@ -1150,38 +1343,47 @@ export function SpatialValueMap({
                 }}
               />
               {(budgetPx === null || (budgetPx >= -4 && budgetPx <= (stageSize?.width ?? 9999) + 4)) && (
-                <div
-                  className="pointer-events-none absolute inset-y-0 z-10 border-l-[1.5px] border-dashed border-[#FF4D1C]/65"
-                  style={{
-                    left: budgetPx !== null ? `${budgetPx.toFixed(1)}px` : `${budgetLinePct}%`,
-                  }}
-                >
-                  <span className="absolute left-0 top-2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#FF4D1C] px-2 py-0.5 font-mono-nums text-[9px] font-bold text-white shadow-sm">
+                <>
+                  <div
+                    className="pointer-events-none absolute inset-y-0 z-10 border-l-[1.5px] border-dashed border-[#FF4D1C]/65"
+                    style={{
+                      left: budgetPx !== null ? `${budgetPx.toFixed(1)}px` : `${budgetLinePct}%`,
+                    }}
+                  />
+                  <span
+                    className="pointer-events-none absolute top-2 z-[22] -translate-x-1/2 whitespace-nowrap rounded-full bg-[#FF4D1C] px-2 py-0.5 font-mono-nums text-[9px] font-bold text-white shadow-sm"
+                    style={{
+                      left:
+                        budgetPx !== null && stageSize !== null
+                          ? `${Math.max(44, Math.min(stageSize.width - 44, budgetPx)).toFixed(1)}px`
+                          : `${Math.max(12, Math.min(88, budgetLinePct))}%`,
+                    }}
+                  >
                     ≤ {formatIdrShort(deferredBudgetMax as number)}
                   </span>
-                </div>
+                </>
               )}
             </>
           )}
 
-          {/* Hover Crosshair Guides */}
-          {hoveredNode && hoveredScreen && (
+          {/* Hover / Touch Selection Crosshair Guides */}
+          {activePreviewNode && activePreviewScreen && (
             <>
               <div
                 className="pointer-events-none absolute inset-x-0 z-[18] border-t border-dashed border-[#FF4D1C]/40"
-                style={{ top: `${hoveredScreen.y.toFixed(1)}px` }}
+                style={{ top: `${activePreviewScreen.y.toFixed(1)}px` }}
               />
               <div
                 className="pointer-events-none absolute inset-y-0 z-[18] border-l border-dashed border-[#FF4D1C]/40"
-                style={{ left: `${hoveredScreen.x.toFixed(1)}px` }}
+                style={{ left: `${activePreviewScreen.x.toFixed(1)}px` }}
               />
             </>
           )}
 
-          {/* Auto-flipping Apple Frosted Hover Preview Card */}
+          {/* Auto-flipping Apple Frosted Hover Preview Card (Desktop) */}
           {hoveredNode && hoveredNode.displayMode !== 'hero' && hoveredScreen && (
             <div
-              className={`pointer-events-none absolute top-3 z-40 hidden w-68 rounded-[22px] bg-white/94 p-3 shadow-[0_16px_44px_rgba(0,0,0,0.12)] ring-1 ring-black/[0.06] backdrop-blur-xl animate-modal-in sm:block ${
+              className={`pointer-events-none absolute top-3 z-[42] hidden w-68 rounded-[22px] bg-white/94 p-3 shadow-[0_16px_44px_rgba(0,0,0,0.12)] ring-1 ring-black/[0.06] backdrop-blur-xl animate-modal-in sm:block ${
                 hoveredScreen.x > (stageSize?.width ?? 1000) * 0.55 ? 'left-3' : 'right-3'
               }`}
             >
@@ -1220,11 +1422,92 @@ export function SpatialValueMap({
             </div>
           )}
 
+          {/* Mobile Touch-Selection Preview Card (First tap previews, second tap or Detail opens modal) */}
+          {selectedMobileNode && selectedMobileScreen && (
+            <div
+              data-map-control="true"
+              className={`absolute inset-x-3 z-[42] rounded-[20px] bg-white/95 p-2.5 shadow-[0_14px_38px_rgba(0,0,0,0.16)] ring-1 ring-black/[0.08] backdrop-blur-xl animate-modal-in sm:hidden ${
+                selectedMobileScreen.y > (stageSize?.height ?? 440) * 0.52
+                  ? 'top-2.5'
+                  : 'bottom-[62px]'
+              }`}
+            >
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const node = selectedMobileNode;
+                    setSelectedMobileId(null);
+                    onSelectShoe(node.shoe, matchById.get(node.shoe.id));
+                  }}
+                  className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+                >
+                  <div className="flex h-13 w-[68px] shrink-0 items-center justify-center rounded-2xl bg-[#F5F5F7] p-1">
+                    <ShoeVisual
+                      shoe={selectedMobileNode.shoe}
+                      showShadow={false}
+                      className="h-full w-full"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5 text-[9.5px] font-semibold uppercase tracking-wider text-[#86868B]">
+                      <span className="truncate">{selectedMobileNode.shoe.brand}</span>
+                      {selectedMobileNode.isMatched && (
+                        <span className="shrink-0 font-mono-nums font-bold text-[#FF4D1C]">
+                          #{selectedMobileNode.rank + 1} · {selectedMobileNode.score}%
+                        </span>
+                      )}
+                    </div>
+                    <div className="truncate text-[13px] font-bold tracking-tight text-[#1D1D1F]">
+                      {selectedMobileNode.shoe.name}
+                    </div>
+                    <div className="mt-0.5 flex flex-wrap items-baseline gap-x-2 font-mono-nums text-[10.5px]">
+                      <span className="font-bold text-[#1D1D1F]">
+                        {formatPriceRange(selectedMobileNode.shoe)}
+                      </span>
+                      <span className="text-[9.5px] text-[#86868B]">
+                        {selectedMobileNode.shoe.weightGrams}g · {selectedMobileNode.shoe.dropMm}mm
+                      </span>
+                    </div>
+                  </div>
+                </button>
+                <div className="flex shrink-0 items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const node = selectedMobileNode;
+                      setSelectedMobileId(null);
+                      onSelectShoe(node.shoe, matchById.get(node.shoe.id));
+                    }}
+                    className="inline-flex h-8 items-center rounded-full bg-[#FF4D1C] px-3 text-[11px] font-semibold text-white"
+                  >
+                    Detail
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedMobileId(null)}
+                    aria-label="Tutup pratinjau sepatu"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#F5F5F7] text-[#424245]"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+              {hasAnyAnswer && selectedMobileNode.isMatched && selectedMobileNode.reasons[0] && (
+                <div className="mt-1.5 line-clamp-1 border-t border-black/[0.05] pt-1.5 text-[10.5px] text-[#6E6E73]">
+                  {selectedMobileNode.reasons[0]}
+                </div>
+              )}
+            </div>
+          )}
+
           {/* ALL SHOE NODES (Semantic GPU-composited translate3d) */}
           {nodes.map((node) => {
             const { shoe, isMatched, rank, score, displayMode, xPct, yPct } = node;
             const isHovered = hoveredId === shoe.id;
-            const isDimmed = hoveredId !== null && !isHovered;
+            const isSelectedMobile = selectedMobileId === shoe.id;
+            const isActive = isHovered || isSelectedMobile;
+            const isDimmed = activePreviewNode !== null && !isActive;
             const nodeScreen = getScreenPoint(xPct, yPct);
             const flipLeft =
               stageSize && nodeScreen ? nodeScreen.x > stageSize.width * 0.58 : node.calloutSide === 'left';
@@ -1235,13 +1518,13 @@ export function SpatialValueMap({
                   key={shoe.id}
                   type="button"
                   onClick={() => handleOpenNode(node)}
-                  onMouseEnter={() => setHoveredId(shoe.id)}
-                  onMouseLeave={() => setHoveredId((prev) => (prev === shoe.id ? null : prev))}
-                  style={getNodeStyle(xPct, yPct, isHovered ? 1.85 : 1)}
-                  className={`${nodeMotionClass} absolute h-2 w-2 rounded-full ${
-                    hasAnyAnswer && !isZoomed ? 'hidden sm:block' : ''
+                  onPointerEnter={(e) => handlePinPointerEnter(shoe.id, e)}
+                  onPointerLeave={(e) => handlePinPointerLeave(shoe.id, e)}
+                  style={getNodeStyle(xPct, yPct, isActive ? 1.85 : 1)}
+                  className={`${nodeMotionClass} absolute h-2 w-2 rounded-full after:absolute after:-inset-1.5 after:content-[''] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D1C] sm:after:hidden ${
+                    hasAnyAnswer && !isZoomed && !isSelectedMobile ? 'hidden sm:block' : ''
                   } ${
-                    isHovered
+                    isActive
                       ? 'z-40 bg-[#424245] opacity-100 ring-2 ring-white'
                       : isDimmed
                       ? 'z-[5] bg-black/15 opacity-20'
@@ -1259,11 +1542,11 @@ export function SpatialValueMap({
                   key={shoe.id}
                   type="button"
                   onClick={() => handleOpenNode(node)}
-                  onMouseEnter={() => setHoveredId(shoe.id)}
-                  onMouseLeave={() => setHoveredId((prev) => (prev === shoe.id ? null : prev))}
-                  style={getNodeStyle(xPct, yPct, isHovered ? 1.65 : zoomBoost)}
-                  className={`${nodeMotionClass} absolute h-2.5 w-2.5 rounded-full border-[1.5px] border-white shadow-xs sm:h-3 sm:w-3 sm:border-2 ${
-                    isHovered
+                  onPointerEnter={(e) => handlePinPointerEnter(shoe.id, e)}
+                  onPointerLeave={(e) => handlePinPointerLeave(shoe.id, e)}
+                  style={getNodeStyle(xPct, yPct, isActive ? 1.65 : zoomBoost)}
+                  className={`${nodeMotionClass} absolute h-2.5 w-2.5 rounded-full border-[1.5px] border-white shadow-xs after:absolute after:-inset-2.5 after:content-[''] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D1C] sm:h-3 sm:w-3 sm:border-2 sm:after:hidden ${
+                    isActive
                       ? 'z-40 bg-[#FF4D1C] opacity-100 ring-2 ring-[#FF4D1C]/30'
                       : shoe.brandOrigin === 'local'
                       ? isDimmed
@@ -1284,11 +1567,11 @@ export function SpatialValueMap({
                   key={shoe.id}
                   type="button"
                   onClick={() => handleOpenNode(node)}
-                  onMouseEnter={() => setHoveredId(shoe.id)}
-                  onMouseLeave={() => setHoveredId((prev) => (prev === shoe.id ? null : prev))}
-                  style={getNodeStyle(xPct, yPct, isHovered ? zoomBoost * 1.14 : zoomBoost)}
-                  className={`${nodeMotionClass} group absolute flex flex-col items-center focus:outline-none ${
-                    isHovered
+                  onPointerEnter={(e) => handlePinPointerEnter(shoe.id, e)}
+                  onPointerLeave={(e) => handlePinPointerLeave(shoe.id, e)}
+                  style={getNodeStyle(xPct, yPct, isActive ? zoomBoost * 1.14 : zoomBoost)}
+                  className={`${nodeMotionClass} group absolute flex flex-col items-center focus:outline-none focus-visible:rounded-xl focus-visible:ring-2 focus-visible:ring-[#FF4D1C] ${
+                    isActive
                       ? 'z-40 opacity-100'
                       : isDimmed
                       ? 'z-15 opacity-30'
@@ -1296,11 +1579,17 @@ export function SpatialValueMap({
                   }`}
                   aria-label={`${shoe.brand} ${shoe.name} — ${score}%, ${formatPriceApprox(shoe)}`}
                 >
-                  {/* Mobile dot when zoomed out; automatically reveals mini shoe sprite when pinched in */}
+                  {/* Mobile dot when zoomed out; reveals ring when selected and mini shoe sprite when pinched in */}
                   <span
-                    className={`block h-2.5 w-2.5 rounded-full border-[1.5px] border-white shadow-xs sm:hidden ${
+                    className={`relative block h-2.5 w-2.5 rounded-full border-[1.5px] border-white shadow-xs after:absolute after:-inset-2.5 after:content-[''] sm:hidden ${
                       showMobileZoomSprites ? 'hidden' : ''
-                    } ${shoe.brandOrigin === 'local' ? 'bg-[#059669]' : 'bg-[#1D1D1F]/70'}`}
+                    } ${
+                      isSelectedMobile
+                        ? 'scale-150 bg-[#FF4D1C] ring-2 ring-[#FF4D1C]/35'
+                        : shoe.brandOrigin === 'local'
+                        ? 'bg-[#059669]'
+                        : 'bg-[#1D1D1F]/70'
+                    }`}
                   />
                   <div
                     className={`${
@@ -1330,14 +1619,39 @@ export function SpatialValueMap({
             const isFirst = rank === 0;
             const ringClass = isFirst
               ? 'ring-[2.5px] ring-[#FF4D1C] shadow-[0_12px_32px_rgba(255,77,28,0.28)]'
+              : isSelectedMobile
+              ? 'ring-[2px] ring-[#FF4D1C] shadow-[0_10px_28px_rgba(255,77,28,0.22)]'
               : 'ring-[1.5px] ring-black/[0.12] shadow-[0_10px_28px_rgba(0,0,0,0.12)]';
+            const mobileBadgeAlignClass =
+              stageSize && nodeScreen
+                ? nodeScreen.x < 56
+                  ? 'left-0'
+                  : nodeScreen.x > stageSize.width - 56
+                  ? 'right-0'
+                  : 'left-1/2 -translate-x-1/2'
+                : 'left-1/2 -translate-x-1/2';
+            const blockedBelowOnMobile =
+              stageSize !== null &&
+              nodeScreen !== null &&
+              nodes.some((other) => {
+                if (other.displayMode !== 'hero' || other.shoe.id === shoe.id) return false;
+                const os = getScreenPoint(other.xPct, other.yPct);
+                if (!os) return false;
+                const dy = os.y - nodeScreen.y;
+                return dy > 0 && dy < 72 && Math.abs(os.x - nodeScreen.x) < 68;
+              });
+            const mobileBadgePosClass = blockedBelowOnMobile
+              ? stageSize && nodeScreen && nodeScreen.x > stageSize.width * 0.45
+                ? 'right-[calc(100%+5px)] top-1/2 -translate-y-1/2'
+                : 'left-[calc(100%+5px)] top-1/2 -translate-y-1/2'
+              : `top-[calc(100%+3px)] ${mobileBadgeAlignClass}`;
 
             return (
               <div
                 key={shoe.id}
-                style={getNodeStyle(xPct, yPct, isHovered ? zoomBoost * 1.04 : zoomBoost)}
+                style={getNodeStyle(xPct, yPct, isActive ? zoomBoost * 1.04 : zoomBoost)}
                 className={`${nodeMotionClass} absolute ${
-                  isHovered
+                  isActive
                     ? 'z-40 opacity-100'
                     : isDimmed
                     ? 'z-[24] opacity-40'
@@ -1347,13 +1661,13 @@ export function SpatialValueMap({
                     ? 'z-[25] opacity-100'
                     : 'z-20 opacity-100'
                 }`}
-                onMouseEnter={() => setHoveredId(shoe.id)}
-                onMouseLeave={() => setHoveredId((prev) => (prev === shoe.id ? null : prev))}
+                onPointerEnter={(e) => handlePinPointerEnter(shoe.id, e)}
+                onPointerLeave={(e) => handlePinPointerLeave(shoe.id, e)}
               >
                 <button
                   type="button"
                   onClick={() => handleOpenNode(node)}
-                  className={`group relative flex items-center justify-center rounded-full bg-white transition-transform duration-200 hover:scale-106 focus:outline-none ${ringClass} ${
+                  className={`group relative flex items-center justify-center rounded-full bg-white transition-transform duration-200 hover:scale-106 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D1C] focus-visible:ring-offset-2 ${ringClass} ${
                     isFirst
                       ? 'h-12 w-12 p-1.5 sm:h-[78px] sm:w-[78px] sm:p-2'
                       : 'h-10 w-10 p-1 sm:h-[66px] sm:w-[66px] sm:p-2'
@@ -1367,12 +1681,12 @@ export function SpatialValueMap({
                 <button
                   type="button"
                   onClick={() => handleOpenNode(node)}
-                  className={`absolute top-1/2 hidden -translate-y-1/2 flex-col items-start whitespace-nowrap rounded-2xl px-2.5 py-1.5 text-left transition-transform duration-200 hover:scale-[1.03] focus:outline-none sm:flex ${
+                  className={`absolute top-1/2 hidden -translate-y-1/2 flex-col items-start whitespace-nowrap rounded-2xl px-2.5 py-1.5 text-left transition-transform duration-200 hover:scale-[1.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D1C] sm:flex ${
                     flipLeft ? 'right-[calc(100%+8px)]' : 'left-[calc(100%+8px)]'
                   } ${
                     isFirst
                       ? 'bg-[#FF4D1C] text-white shadow-[0_8px_24px_rgba(255,77,28,0.28)]'
-                      : 'bg-white/95 text-[#1D1D1F] shadow-[0_8px_24px_rgba(0,0,0,0.1)] ring-1 ring-black/[0.06] backdrop-blur-md'
+                      : 'bg-white text-[#1D1D1F] shadow-[0_8px_24px_rgba(0,0,0,0.12)] ring-1 ring-black/[0.08]'
                   }`}
                 >
                   <div className="flex items-center gap-1 font-mono-nums text-[9px] font-bold">
@@ -1393,12 +1707,12 @@ export function SpatialValueMap({
                   </div>
                 </button>
 
-                {/* Mobile compact rank badge */}
+                {/* Mobile compact rank badge (collision- & edge-aware) */}
                 <div
-                  className={`pointer-events-none absolute left-1/2 top-[calc(100%+3px)] -translate-x-1/2 whitespace-nowrap rounded-full px-1.5 py-0.5 font-mono-nums text-[8px] font-bold shadow-xs sm:hidden ${
+                  className={`pointer-events-none absolute whitespace-nowrap rounded-full px-1.5 py-0.5 font-mono-nums text-[8px] font-bold shadow-xs sm:hidden ${mobileBadgePosClass} ${
                     isFirst
                       ? 'bg-[#FF4D1C] text-white'
-                      : 'bg-white/95 text-[#1D1D1F] ring-1 ring-black/[0.08]'
+                      : 'bg-white text-[#1D1D1F] ring-1 ring-black/[0.08]'
                   }`}
                 >
                   #{rank + 1} {shoe.name.split(' ')[0]}

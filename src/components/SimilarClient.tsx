@@ -45,6 +45,7 @@ export function SimilarClient() {
   const [widerOnly, setWiderOnly] = useState(false);
 
   const [activeDetail, setActiveDetail] = useState<RunningShoe | null>(null);
+  const pickerRef = React.useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const paramSlug = searchParams.get('shoe');
@@ -52,6 +53,17 @@ export function SimilarClient() {
       setSelectedSlug(paramSlug);
     }
   }, [searchParams]);
+
+  useEffect(() => {
+    if (!dropdownOpen) return;
+    function handlePointerDown(e: MouseEvent) {
+      if (pickerRef.current && !pickerRef.current.contains(e.target as Node)) {
+        setDropdownOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handlePointerDown);
+    return () => document.removeEventListener('mousedown', handlePointerDown);
+  }, [dropdownOpen]);
 
   const baseShoe = useMemo(
     () => getShoeBySlug(selectedSlug) ?? RUNNING_SHOES[0],
@@ -62,7 +74,9 @@ export function SimilarClient() {
     const q = searchText.trim().toLowerCase();
     if (!q) return RUNNING_SHOES.slice(0, 10);
     return RUNNING_SHOES.filter((s) =>
-      `${s.brand} ${s.name}`.toLowerCase().includes(q)
+      `${s.brand} ${s.name} ${s.colorway.label} ${s.brandOrigin === 'local' ? 'lokal indonesia' : 'global'}`
+        .toLowerCase()
+        .includes(q)
     ).slice(0, 10);
   }, [searchText]);
 
@@ -82,12 +96,12 @@ export function SimilarClient() {
     setSelectedSlug(slug);
     setDropdownOpen(false);
     setSearchText('');
-    router.replace(`/mirip?shoe=${slug}`, { scroll: false });
+    router.replace(`/mirip/?shoe=${slug}`, { scroll: false });
     trackEvent('similar_search', { baseSlug: slug });
   };
 
   return (
-    <main className="mx-auto max-w-6xl bg-white px-4 pb-24 pt-6 sm:px-6">
+    <main className="mx-auto max-w-6xl bg-white px-4 pb-28 pt-6 sm:px-6 md:pb-24">
       {/* Clean Header */}
       <div>
         <h1 className="font-display text-3xl font-bold tracking-[-0.03em] text-[#1D1D1F] sm:text-4xl">
@@ -97,44 +111,84 @@ export function SimilarClient() {
 
       {/* Reference Shoe Picker Studio Panel */}
       <div className="mt-5 rounded-[28px] bg-[#F5F5F7] p-5 sm:p-6">
-        <div className="relative max-w-xl">
+        <div ref={pickerRef} className="relative max-w-xl">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#86868B]" />
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E6E73]" />
             <input
               id="similar-picker"
               type="text"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-controls="similar-shoe-listbox"
               value={searchText}
               onFocus={() => setDropdownOpen(true)}
-              onBlur={() => setTimeout(() => setDropdownOpen(false), 180)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  setDropdownOpen(false);
+                  (e.currentTarget as HTMLInputElement).blur();
+                } else if (e.key === 'Enter' && dropdownOpen && pickerMatches[0]) {
+                  e.preventDefault();
+                  handleChooseShoe(pickerMatches[0].slug);
+                }
+              }}
               onChange={(e) => {
                 setSearchText(e.target.value);
                 setDropdownOpen(true);
               }}
               placeholder={`Ganti acuan (${baseShoe.brand} ${baseShoe.name})`}
-              className="h-11 w-full rounded-full bg-white pl-10 pr-4 text-sm text-[#1D1D1F] placeholder:text-[#86868B] shadow-xs focus:outline-none focus:ring-2 focus:ring-[#FF4D1C]/25"
+              aria-label="Cari sepatu acuan"
+              aria-expanded={dropdownOpen}
+              className="h-11 w-full rounded-full bg-white pl-10 pr-10 text-sm text-[#1D1D1F] placeholder:text-[#6E6E73] shadow-xs focus:outline-none focus:ring-2 focus:ring-[#FF4D1C]/25"
             />
+            {searchText && (
+              <button
+                type="button"
+                onClick={() => setSearchText('')}
+                aria-label="Hapus pencarian"
+                className="absolute right-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#6E6E73] hover:bg-[#F5F5F7] hover:text-[#1D1D1F]"
+              >
+                <span className="sr-only">Hapus</span>
+                ×
+              </button>
+            )}
           </div>
 
           {dropdownOpen && (
-            <div className="absolute inset-x-0 top-full z-20 mt-2 max-h-72 overflow-y-auto rounded-[22px] bg-white p-1.5 shadow-[0_16px_44px_rgba(0,0,0,0.12)] ring-1 ring-black/[0.06] subtle-scroll">
-              {pickerMatches.map((shoe) => (
-                <button
-                  key={shoe.slug}
-                  type="button"
-                  onMouseDown={() => handleChooseShoe(shoe.slug)}
-                  className="flex w-full items-center gap-3 rounded-2xl px-2.5 py-2 text-left transition-colors hover:bg-[#F5F5F7]"
-                >
-                  <ShoeVisual shoe={shoe} showShadow={false} className="h-8 w-14 shrink-0" />
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-xs font-bold text-[#1D1D1F]">
-                      {shoe.brand} {shoe.name}
+            <div
+              id="similar-shoe-listbox"
+              role="listbox"
+              aria-label="Pilih sepatu acuan"
+              className="absolute inset-x-0 top-full z-50 mt-2 max-h-[min(18rem,45dvh)] overflow-y-auto rounded-[22px] bg-white p-1.5 shadow-[0_16px_44px_rgba(0,0,0,0.14)] ring-1 ring-black/[0.06] subtle-scroll"
+            >
+              {pickerMatches.length === 0 ? (
+                <div className="px-3 py-4 text-center text-xs text-[#6E6E73]">
+                  Tidak ada sepatu yang cocok
+                </div>
+              ) : (
+                pickerMatches.map((shoe) => (
+                  <button
+                    key={shoe.slug}
+                    type="button"
+                    role="option"
+                    aria-selected={shoe.slug === baseShoe.slug}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      handleChooseShoe(shoe.slug);
+                    }}
+                    className="flex w-full items-center gap-3 rounded-2xl px-2.5 py-2 text-left transition-colors hover:bg-[#F5F5F7]"
+                  >
+                    <ShoeVisual shoe={shoe} showShadow={false} className="h-8 w-14 shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-xs font-bold text-[#1D1D1F]">
+                        {shoe.brand} {shoe.name}
+                      </div>
+                      <div className="font-mono-nums text-[11px] text-[#6E6E73]">
+                        {formatPriceApprox(shoe)} · {formatWeight(shoe.weightGrams)}
+                      </div>
                     </div>
-                    <div className="font-mono-nums text-[11px] text-[#86868B]">
-                      {formatPriceApprox(shoe)} · {formatWeight(shoe.weightGrams)}
-                    </div>
-                  </div>
-                </button>
-              ))}
+                  </button>
+                ))
+              )}
             </div>
           )}
         </div>
@@ -150,7 +204,7 @@ export function SimilarClient() {
                 key={slug}
                 type="button"
                 onClick={() => handleChooseShoe(slug)}
-                className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                className={`inline-flex min-h-[34px] items-center rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
                   active
                     ? 'bg-[#1D1D1F] text-white'
                     : 'bg-white text-[#424245] hover:bg-black/[0.06]'
@@ -168,7 +222,7 @@ export function SimilarClient() {
             <ShoeVisual shoe={baseShoe} priority className="h-full w-full" />
           </div>
           <div className="w-full flex-1 text-center sm:text-left">
-            <div className="flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#86868B] sm:justify-start">
+            <div className="flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#6E6E73] sm:justify-start">
               <span>{baseShoe.brand}</span>
               {baseShoe.brandOrigin === 'local' && (
                 <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" />
@@ -179,7 +233,7 @@ export function SimilarClient() {
             </h2>
             <div className="mt-2 font-mono-nums text-sm font-bold text-[#1D1D1F]">
               {formatPriceRange(baseShoe)}
-              <span className="ml-2 text-xs font-medium text-[#86868B]">
+              <span className="ml-2 text-xs font-medium text-[#6E6E73]">
                 · {formatWeight(baseShoe.weightGrams)} · {formatMm(baseShoe.dropMm)} ·{' '}
                 {CUSHIONING_LABELS[baseShoe.cushioning].split(' ')[0]} · {PLATE_LABELS[baseShoe.plate]}
               </span>
@@ -192,7 +246,7 @@ export function SimilarClient() {
           <button
             type="button"
             onClick={() => setCheaperOnly((p) => !p)}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+            className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
               cheaperOnly
                 ? 'bg-[#FF4D1C] text-white'
                 : 'bg-white text-[#424245] hover:bg-black/[0.06]'
@@ -204,7 +258,7 @@ export function SimilarClient() {
           <button
             type="button"
             onClick={() => setLocalOnly((p) => !p)}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+            className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
               localOnly
                 ? 'bg-[#059669] text-white'
                 : 'bg-white text-[#424245] hover:bg-black/[0.06]'
@@ -216,7 +270,7 @@ export function SimilarClient() {
           <button
             type="button"
             onClick={() => setLighterOnly((p) => !p)}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+            className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
               lighterOnly
                 ? 'bg-[#FF4D1C] text-white'
                 : 'bg-white text-[#424245] hover:bg-black/[0.06]'
@@ -228,7 +282,7 @@ export function SimilarClient() {
           <button
             type="button"
             onClick={() => setWiderOnly((p) => !p)}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+            className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
               widerOnly
                 ? 'bg-[#FF4D1C] text-white'
                 : 'bg-white text-[#424245] hover:bg-black/[0.06]'
@@ -246,7 +300,7 @@ export function SimilarClient() {
           <h2 className="font-display text-xl font-bold tracking-tight text-[#1D1D1F]">
             Alternatif
           </h2>
-          <span className="font-mono-nums text-sm font-medium text-[#86868B]">
+          <span className="font-mono-nums text-sm font-medium text-[#6E6E73]">
             {similarResults.length}
           </span>
         </div>
@@ -264,7 +318,7 @@ export function SimilarClient() {
                 setLighterOnly(false);
                 setWiderOnly(false);
               }}
-              className="mt-4 rounded-full bg-[#1D1D1F] px-5 py-2 text-xs font-semibold text-white"
+              className="mt-4 rounded-full bg-[#1D1D1F] px-5 py-2 text-xs font-semibold text-white hover:bg-[#FF4D1C]"
             >
               Reset Filter
             </button>
@@ -274,11 +328,12 @@ export function SimilarClient() {
             {similarResults.map(({ shoe, similarity, deltas }) => (
               <article
                 key={shoe.id}
-                className="group flex flex-col overflow-hidden rounded-[24px] bg-white ring-1 ring-black/[0.06] transition-all hover:shadow-[0_14px_34px_rgba(0,0,0,0.08)]"
+                className="group flex min-w-0 flex-col overflow-hidden rounded-[24px] bg-white ring-1 ring-black/[0.06] transition-all hover:shadow-[0_14px_34px_rgba(0,0,0,0.08)]"
               >
                 <button
                   type="button"
                   onClick={() => setActiveDetail(shoe)}
+                  aria-label={`Lihat detail ${shoe.brand} ${shoe.name}`}
                   className="relative flex h-44 w-full items-center justify-center bg-[#F5F5F7] p-5 focus:outline-none"
                 >
                   <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-0.5 font-mono-nums text-[10.5px] font-bold text-[#FF4D1C] shadow-xs">
@@ -290,11 +345,11 @@ export function SimilarClient() {
                   />
                 </button>
 
-                <div className="flex flex-1 flex-col p-4">
-                  <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#86868B]">
-                    <span>{shoe.brand}</span>
+                <div className="flex min-w-0 flex-1 flex-col p-4">
+                  <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#6E6E73]">
+                    <span className="truncate">{shoe.brand}</span>
                     {shoe.brandOrigin === 'local' && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" />
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#059669]" />
                     )}
                   </div>
                   <button

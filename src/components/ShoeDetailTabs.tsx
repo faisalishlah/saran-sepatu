@@ -24,7 +24,7 @@ export function ShoeDetailTabs({ overview, specs }: ShoeDetailTabsProps) {
             role="tab"
             aria-selected={activeTab === 'overview'}
             onClick={() => setActiveTab('overview')}
-            className={`inline-flex h-8 items-center justify-center rounded-full text-xs font-semibold transition-all ${
+            className={`inline-flex h-9 items-center justify-center rounded-full text-xs font-semibold transition-all ${
               activeTab === 'overview'
                 ? 'bg-white text-[#1D1D1F] shadow-[0_1px_4px_rgba(0,0,0,0.08)]'
                 : 'text-[#6E6E73] hover:text-[#1D1D1F]'
@@ -37,13 +37,13 @@ export function ShoeDetailTabs({ overview, specs }: ShoeDetailTabsProps) {
             role="tab"
             aria-selected={activeTab === 'specs'}
             onClick={() => setActiveTab('specs')}
-            className={`inline-flex h-8 items-center justify-center rounded-full text-xs font-semibold transition-all ${
+            className={`inline-flex h-9 items-center justify-center rounded-full text-xs font-semibold transition-all ${
               activeTab === 'specs'
                 ? 'bg-white text-[#1D1D1F] shadow-[0_1px_4px_rgba(0,0,0,0.08)]'
                 : 'text-[#6E6E73] hover:text-[#1D1D1F]'
             }`}
           >
-            Spek
+            Spesifikasi
           </button>
         </div>
       </div>

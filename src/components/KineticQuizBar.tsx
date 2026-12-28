@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -34,8 +34,11 @@ import {
   Loader2,
   Shield,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   MessageCircle,
+  X,
 } from 'lucide-react';
 import {
   BUDGET_MAX,
@@ -75,6 +78,7 @@ interface KineticQuizBarProps {
   onJumpToStep: (idx: number) => void;
   onSelectChoice: (stepId: FinderStepId, value: string) => void;
   onBudgetChange: (value: number | null) => void;
+  onRemoveExtraFilter?: (filter: 'darkColorOnly' | 'standingGymOnly') => void;
   onApplyPreset: (preset: QuickPreset) => void;
   onFinishEarly: () => void;
   onNext: () => void;
@@ -155,6 +159,7 @@ export function KineticQuizBar({
   onJumpToStep,
   onSelectChoice,
   onBudgetChange,
+  onRemoveExtraFilter,
   onApplyPreset,
   onFinishEarly,
   onNext,
@@ -166,6 +171,9 @@ export function KineticQuizBar({
   const [showInfo, setShowInfo] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [generatingCard, setGeneratingCard] = useState(false);
+  const presetScrollRef = useRef<HTMLDivElement>(null);
+  const [canScrollPresetsLeft, setCanScrollPresetsLeft] = useState(false);
+  const [canScrollPresetsRight, setCanScrollPresetsRight] = useState(false);
 
   const isComplete = stepIndex >= RUNNING_FINDER_STEPS.length;
   const currentStep = isComplete ? null : RUNNING_FINDER_STEPS[stepIndex];
@@ -173,6 +181,40 @@ export function KineticQuizBar({
   const sliderValue = activeBudget ?? BUDGET_MAX;
   const mobileStepTotal = stepIndex < CORE_STEPS_COUNT ? CORE_STEPS_COUNT : RUNNING_FINDER_STEPS.length;
   const progressPct = isComplete ? 100 : Math.min(100, Math.round(((stepIndex + 1) / mobileStepTotal) * 100));
+
+  const extraFilters: Array<{ key: 'darkColorOnly' | 'standingGymOnly'; label: string }> = [];
+  if (answers.standingGymOnly) {
+    extraFilters.push({ key: 'standingGymOnly', label: 'Berdiri Lama / Gym' });
+  }
+  if (answers.darkColorOnly) {
+    extraFilters.push({ key: 'darkColorOnly', label: 'Warna Gelap / Hitam' });
+  }
+  const showPresets = stepIndex === 0 && !hasAnyAnswer;
+
+  const updatePresetScrollState = useCallback(() => {
+    const el = presetScrollRef.current;
+    if (!el) {
+      setCanScrollPresetsLeft(false);
+      setCanScrollPresetsRight(false);
+      return;
+    }
+    setCanScrollPresetsLeft(el.scrollLeft > 4);
+    setCanScrollPresetsRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  }, []);
+
+  useEffect(() => {
+    if (!showPresets) return;
+    const el = presetScrollRef.current;
+    if (!el) return;
+    updatePresetScrollState();
+    const ro = new ResizeObserver(updatePresetScrollState);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [showPresets, mobileCollapsed, updatePresetScrollState]);
+
+  const scrollPresetsBy = (delta: number) => {
+    presetScrollRef.current?.scrollBy({ left: delta, behavior: 'smooth' });
+  };
 
   const isStepAnswered = (stepId: FinderStepId) => {
     if (stepId === 'budgetMax') return answers.budgetMax !== undefined;
@@ -263,9 +305,14 @@ export function KineticQuizBar({
             <button
               type="button"
               onClick={onToggleMobileCollapse}
-              className="inline-flex h-8 items-center gap-1 rounded-full bg-[#FF4D1C] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#E53E10]"
+              className="relative inline-flex h-8 items-center gap-1 rounded-full bg-[#FF4D1C] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#E53E10]"
             >
               <span>Filter</span>
+              {extraFilters.length > 0 && (
+                <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-white/25 px-1 font-mono-nums text-[9.5px] font-bold text-white">
+                  {extraFilters.length}
+                </span>
+              )}
               <ChevronUp className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -293,15 +340,26 @@ export function KineticQuizBar({
           <div className="flex items-center justify-between gap-2 pb-2">
             <div className="flex min-w-0 items-center gap-1.5">
               <span className="font-mono-nums text-[11px] font-bold text-[#FF4D1C]">
-                {isComplete ? 'Top' : `0${stepIndex + 1}/0${mobileStepTotal}`}
+                {isComplete
+                  ? 'Hasil'
+                  : `${String(stepIndex + 1).padStart(2, '0')}/${String(mobileStepTotal).padStart(2, '0')}`}
               </span>
-              {!isComplete && currentStep && (
+              {isComplete ? (
                 <>
                   <span className="text-white/25">·</span>
                   <span className="truncate text-xs font-semibold text-white">
-                    {SHORT_LABELS[currentStep.id]}
+                    {overBudgetFallback ? 'Terdekat' : `${totalMatched} cocok`}
                   </span>
                 </>
+              ) : (
+                currentStep && (
+                  <>
+                    <span className="text-white/25">·</span>
+                    <span className="truncate text-xs font-semibold text-white">
+                      {SHORT_LABELS[currentStep.id]}
+                    </span>
+                  </>
+                )
               )}
             </div>
 
@@ -310,7 +368,7 @@ export function KineticQuizBar({
                 <button
                   type="button"
                   onClick={onFinishEarly}
-                  className="inline-flex h-8 items-center gap-1 rounded-full bg-white/[0.12] px-3 text-[11px] font-semibold text-white"
+                  className="inline-flex h-9 items-center gap-1 rounded-full bg-white/[0.12] px-3 text-[11px] font-semibold text-white"
                 >
                   <span>Hasil</span>
                   <ArrowRight className="h-3 w-3" />
@@ -323,7 +381,7 @@ export function KineticQuizBar({
                   onBack();
                 }}
                 disabled={stepIndex === 0}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.08] text-white/80 disabled:cursor-not-allowed disabled:opacity-30"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.08] text-white/80 disabled:cursor-not-allowed disabled:opacity-30"
                 aria-label="Langkah sebelumnya"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
@@ -334,7 +392,7 @@ export function KineticQuizBar({
                   setShowInfo(false);
                   onReset();
                 }}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.08] text-white/80"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.08] text-white/80"
                 aria-label="Ulangi dari awal"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
@@ -342,7 +400,7 @@ export function KineticQuizBar({
               <button
                 type="button"
                 onClick={onToggleMobileCollapse}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.14] text-white"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.14] text-white"
                 aria-label="Sembunyikan filter"
               >
                 <ChevronDown className="h-4 w-4" />
@@ -359,7 +417,7 @@ export function KineticQuizBar({
 
         {/* Desktop Interactive Step Breadcrumb Strip */}
         <div className="mb-2.5 hidden items-center justify-between gap-2 border-b border-white/[0.08] pb-2 sm:flex">
-          <div className="flex min-w-0 items-center gap-1 overflow-x-auto no-scrollbar">
+          <div className="flex min-w-0 items-center gap-1 overflow-x-auto pr-2 no-scrollbar">
             {RUNNING_FINDER_STEPS.map((step, idx) => {
               const active = idx === stepIndex;
               const answered = isStepAnswered(step.id);
@@ -378,6 +436,9 @@ export function KineticQuizBar({
                       setShowInfo(false);
                       onJumpToStep(idx);
                     }}
+                    title={SHORT_LABELS[step.id]}
+                    aria-label={`Langkah ${idx + 1}: ${SHORT_LABELS[step.id]}`}
+                    aria-current={active ? 'step' : undefined}
                     className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
                       active
                         ? 'bg-[#FF4D1C] font-semibold text-white'
@@ -388,8 +449,10 @@ export function KineticQuizBar({
                         : 'text-white/60 hover:bg-white/[0.06] hover:text-white'
                     }`}
                   >
-                    <span className="font-mono text-[9.5px] opacity-80">0{idx + 1}</span>
-                    <span className="hidden md:inline">{SHORT_LABELS[step.id]}</span>
+                    <span className="font-mono text-[9.5px] opacity-80">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <span className="hidden lg:inline">{SHORT_LABELS[step.id]}</span>
                     {answered && !active && (
                       <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" />
                     )}
@@ -437,122 +500,205 @@ export function KineticQuizBar({
           </div>
         </div>
 
-        {/* One-Click Quick Presets Strip */}
-        {stepIndex === 0 && !hasAnyAnswer && (
-          <div className="mb-2.5 flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
-            {QUICK_PRESETS.map((preset) => (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => onApplyPreset(preset)}
-                className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-white/[0.07] px-3 text-[11px] font-medium text-white/90 transition-colors hover:bg-[#FF4D1C] hover:text-white sm:h-auto sm:py-1"
+        {/* Active Non-Step Filter Chips (darkColorOnly / standingGymOnly) */}
+        {extraFilters.length > 0 && (
+          <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
+            <span className="text-[10px] font-medium text-white/50">Filter aktif:</span>
+            {extraFilters.map((filter) => (
+              <span
+                key={filter.key}
+                className="inline-flex h-7 items-center gap-1 rounded-full bg-[#FF4D1C]/20 pl-2.5 pr-1 text-[11px] font-semibold text-[#FFD7CC] ring-1 ring-[#FF4D1C]/45 sm:h-6"
               >
-                <span>{preset.label}</span>
-              </button>
+                <span>{filter.label}</span>
+                {onRemoveExtraFilter ? (
+                  <button
+                    type="button"
+                    onClick={() => onRemoveExtraFilter(filter.key)}
+                    aria-label={`Hapus filter ${filter.label}`}
+                    className="inline-flex h-5 w-5 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-[#FF4D1C] hover:text-white sm:h-4 sm:w-4"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                ) : null}
+              </span>
             ))}
+          </div>
+        )}
+
+        {/* One-Click Quick Presets Strip with Horizontal Scroll Affordances */}
+        {showPresets && (
+          <div className="relative mb-2.5">
+            <div
+              ref={presetScrollRef}
+              onScroll={updatePresetScrollState}
+              className="flex items-center gap-1.5 overflow-x-auto pb-0.5 pr-6 no-scrollbar sm:pr-0"
+            >
+              {QUICK_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => onApplyPreset(preset)}
+                  className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-white/[0.07] px-3 text-[11px] font-medium text-white/90 transition-colors hover:bg-[#FF4D1C] hover:text-white sm:h-auto sm:py-1"
+                >
+                  <span>{preset.label}</span>
+                </button>
+              ))}
+            </div>
+
+            {canScrollPresetsLeft && (
+              <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center bg-gradient-to-r from-[#161618] via-[#161618]/85 to-transparent pr-5">
+                <button
+                  type="button"
+                  onClick={() => scrollPresetsBy(-220)}
+                  aria-label="Geser preset ke kiri"
+                  className="pointer-events-auto hidden h-6 w-6 items-center justify-center rounded-full bg-white/[0.14] text-white backdrop-blur-sm transition-colors hover:bg-white/[0.24] sm:inline-flex"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            )}
+
+            {canScrollPresetsRight && (
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center justify-end bg-gradient-to-l from-[#161618] via-[#161618]/85 to-transparent pl-6">
+                <button
+                  type="button"
+                  onClick={() => scrollPresetsBy(220)}
+                  aria-label="Geser preset ke kanan"
+                  className="pointer-events-auto hidden h-6 w-6 items-center justify-center rounded-full bg-white/[0.14] text-white backdrop-blur-sm transition-colors hover:bg-white/[0.24] sm:inline-flex"
+                >
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            )}
           </div>
         )}
 
         <div key={isComplete ? 'done' : currentStep?.id} className="animate-step-in">
           {/* Completed Summary Console */}
-          {isComplete && activeResult ? (
-            <div className="flex flex-col gap-3">
-              <div className="flex flex-col justify-between gap-2.5 md:flex-row md:items-center">
-                <div className="min-w-0">
-                  <div className="truncate font-display text-base font-bold tracking-tight text-white sm:text-lg">
-                    <span className="mr-2 font-mono-nums text-xs font-bold text-[#FF4D1C]">
-                      #1
-                    </span>
-                    {activeResult.shoe.brand} {activeResult.shoe.name}
-                    <span className="ml-2 font-mono-nums text-xs font-semibold text-[#FF4D1C]">
-                      {activeResult.score}%
-                    </span>
-                    {activeResult.promoInBudget && (
-                      <span className="ml-2 rounded-full bg-amber-500/20 px-2 py-0.5 font-mono text-[9.5px] font-semibold text-amber-300">
-                        Promo
+          {isComplete ? (
+            activeResult ? (
+              <div className="flex flex-col gap-3">
+                <div className="flex flex-col justify-between gap-2.5 md:flex-row md:items-center">
+                  <div className="min-w-0">
+                    <div className="flex min-w-0 items-center gap-1.5 font-display text-base font-bold tracking-tight text-white sm:text-lg">
+                      <span className="shrink-0 font-mono-nums text-xs font-bold text-[#FF4D1C]">
+                        #1
                       </span>
+                      <span className="min-w-0 truncate">
+                        {activeResult.shoe.brand} {activeResult.shoe.name}
+                      </span>
+                      <span className="shrink-0 font-mono-nums text-xs font-semibold text-[#FF4D1C]">
+                        {activeResult.score}%
+                      </span>
+                      {overBudgetFallback && (
+                        <span className="shrink-0 rounded-full bg-amber-500/20 px-2 py-0.5 font-mono text-[9.5px] font-semibold text-amber-300">
+                          Terdekat
+                        </span>
+                      )}
+                      {activeResult.promoInBudget && (
+                        <span className="shrink-0 rounded-full bg-amber-500/20 px-2 py-0.5 font-mono text-[9.5px] font-semibold text-amber-300">
+                          Promo
+                        </span>
+                      )}
+                    </div>
+                    {activeResult.reasons[0] && (
+                      <p className="mt-0.5 truncate text-xs text-white/60">
+                        {activeResult.reasons[0]}
+                      </p>
                     )}
                   </div>
-                  {activeResult.reasons[0] && (
-                    <p className="mt-0.5 truncate text-xs text-white/60">
-                      {activeResult.reasons[0]}
-                    </p>
-                  )}
+
+                  <div className="flex shrink-0 items-center">
+                    <a
+                      href={getShopeeLink(activeResult.shoe)}
+                      target="_blank"
+                      rel="noopener noreferrer sponsored"
+                      onClick={() =>
+                        trackEvent('affiliate_click', {
+                          marketplace: 'shopee',
+                          slug: activeResult.shoe.slug,
+                          source: 'kinetic_complete',
+                        })
+                      }
+                      className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-full bg-[#FF4D1C] px-4 text-[11.5px] font-semibold text-white transition-colors hover:bg-[#E53E10] sm:h-8 sm:w-auto"
+                    >
+                      Cek di Shopee
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </div>
                 </div>
 
-                <div className="flex shrink-0 items-center">
-                  <a
-                    href={getShopeeLink(activeResult.shoe)}
-                    target="_blank"
-                    rel="noopener noreferrer sponsored"
-                    onClick={() =>
-                      trackEvent('affiliate_click', {
-                        marketplace: 'shopee',
-                        slug: activeResult.shoe.slug,
-                        source: 'kinetic_complete',
-                      })
-                    }
-                    className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-full bg-[#FF4D1C] px-4 text-[11.5px] font-semibold text-white transition-colors hover:bg-[#E53E10] sm:h-8 sm:w-auto"
-                  >
-                    Cek di Shopee
-                    <ExternalLink className="h-3 w-3" />
-                  </a>
+                {/* Secondary Utility Row */}
+                <div className="relative border-t border-white/[0.08] pt-2.5">
+                  <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto pr-6 no-scrollbar sm:flex-wrap sm:pr-0">
+                    <button
+                      type="button"
+                      onClick={handleCopyShareLink}
+                      className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-white/[0.08] px-3 text-[11px] font-medium text-white/90 transition-colors hover:bg-white/[0.15]"
+                    >
+                      {copiedLink ? <Check className="h-3 w-3 text-[#34D399]" /> : <Share2 className="h-3 w-3" />}
+                      {copiedLink ? 'Tersalin' : 'Salin'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleDownloadShareCard}
+                      disabled={generatingCard}
+                      className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-white/[0.08] px-3 text-[11px] font-medium text-white/90 transition-colors hover:bg-white/[0.15] disabled:opacity-60"
+                    >
+                      {generatingCard ? <Loader2 className="h-3 w-3 animate-spin" /> : <Download className="h-3 w-3" />}
+                      Kartu
+                    </button>
+                    <a
+                      href={buildWhatsAppShareUrl(topResults, answers)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => trackEvent('share_whatsapp', { source: 'kinetic_complete' })}
+                      className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-white/[0.08] px-3 text-[11px] font-medium text-white/90 transition-colors hover:bg-white/[0.15]"
+                    >
+                      <MessageCircle className="h-3 w-3 text-[#34D399]" />
+                      WA
+                    </a>
+                    <button
+                      type="button"
+                      onClick={handleCompareTop3}
+                      className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-white/[0.08] px-3 text-[11px] font-medium text-white/80 transition-colors hover:bg-white/[0.15] hover:text-white"
+                    >
+                      <Scale className="h-3 w-3" />
+                      Bandingkan
+                    </button>
+                    <Link
+                      href={rotationHref}
+                      className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-white/[0.08] px-3 text-[11px] font-medium text-white/80 transition-colors hover:bg-white/[0.15] hover:text-white"
+                    >
+                      <Repeat2 className="h-3 w-3" />
+                      Rotasi
+                    </Link>
+                    <Link
+                      href={catalogHref}
+                      className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-white/[0.08] px-3 text-[11px] font-medium text-white/80 transition-colors hover:bg-white/[0.15] hover:text-white"
+                    >
+                      <Grid2X2 className="h-3 w-3" />
+                      Katalog
+                    </Link>
+                  </div>
+                  <div className="pointer-events-none absolute inset-y-0 right-0 w-7 bg-gradient-to-l from-[#161618] via-[#161618]/80 to-transparent sm:hidden" />
                 </div>
               </div>
-
-              {/* Secondary Utility Row */}
-              <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto border-t border-white/[0.08] pt-2.5 no-scrollbar sm:flex-wrap">
+            ) : (
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs text-white/75">
+                  Belum ada sepatu yang cocok dengan kombinasi filter ini.
+                </p>
                 <button
                   type="button"
-                  onClick={handleCopyShareLink}
-                  className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-white/[0.08] px-3 text-[11px] font-medium text-white/90 transition-colors hover:bg-white/[0.15]"
+                  onClick={onReset}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#FF4D1C] px-4 text-xs font-semibold text-white hover:bg-[#E53E10]"
                 >
-                  {copiedLink ? <Check className="h-3 w-3 text-[#34D399]" /> : <Share2 className="h-3 w-3" />}
-                  {copiedLink ? 'Tersalin' : 'Salin'}
+                  <RotateCcw className="h-3 w-3" />
+                  Reset Filter
                 </button>
-                <button
-                  type="button"
-                  onClick={handleDownloadShareCard}
-                  disabled={generatingCard}
-                  className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-white/[0.08] px-3 text-[11px] font-medium text-white/90 transition-colors hover:bg-white/[0.15] disabled:opacity-60"
-                >
-                  {generatingCard ? <Loader2 className="h-3 w-3 animate-spin" /> : <Download className="h-3 w-3" />}
-                  Kartu
-                </button>
-                <a
-                  href={buildWhatsAppShareUrl(topResults, answers)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => trackEvent('share_whatsapp', { source: 'kinetic_complete' })}
-                  className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-white/[0.08] px-3 text-[11px] font-medium text-white/90 transition-colors hover:bg-white/[0.15]"
-                >
-                  <MessageCircle className="h-3 w-3 text-[#34D399]" />
-                  WA
-                </a>
-                <button
-                  type="button"
-                  onClick={handleCompareTop3}
-                  className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-white/[0.08] px-3 text-[11px] font-medium text-white/80 transition-colors hover:bg-white/[0.15] hover:text-white"
-                >
-                  <Scale className="h-3 w-3" />
-                  Adu
-                </button>
-                <Link
-                  href={rotationHref}
-                  className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-white/[0.08] px-3 text-[11px] font-medium text-white/80 transition-colors hover:bg-white/[0.15] hover:text-white"
-                >
-                  <Repeat2 className="h-3 w-3" />
-                  Rotasi
-                </Link>
-                <Link
-                  href={catalogHref}
-                  className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-white/[0.08] px-3 text-[11px] font-medium text-white/80 transition-colors hover:bg-white/[0.15] hover:text-white"
-                >
-                  <Grid2X2 className="h-3 w-3" />
-                  Katalog
-                </Link>
               </div>
-            </div>
+            )
           ) : currentStep?.type === 'budget' ? (
             <div>
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -575,7 +721,7 @@ export function KineticQuizBar({
                 </div>
               </div>
 
-              <div className="flex flex-col gap-3 md:flex-row md:items-center">
+              <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
                 <div className="min-w-0 flex-1">
                   <input
                     type="range"
@@ -590,8 +736,8 @@ export function KineticQuizBar({
                     className="budget-slider-dark w-full"
                     aria-label="Batas kisaran budget maksimal dalam Rupiah"
                   />
-                  <div className="mt-2.5 min-w-0">
-                    <div className="flex flex-nowrap gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap">
+                  <div className="relative mt-2.5 min-w-0">
+                    <div className="flex flex-nowrap gap-1.5 overflow-x-auto pr-6 no-scrollbar sm:flex-wrap sm:pr-0">
                       {BUDGET_PRESETS.map((preset) => {
                         const selected = activeBudget === preset.value;
                         return (
@@ -599,7 +745,7 @@ export function KineticQuizBar({
                             key={preset.label}
                             type="button"
                             onClick={() => onBudgetChange(preset.value)}
-                            className={`h-8 shrink-0 rounded-full px-3 text-[11px] font-semibold transition-colors sm:h-auto sm:py-1 ${
+                            className={`h-8 shrink-0 rounded-full px-2.5 text-[11px] font-semibold transition-colors sm:h-auto sm:py-1 lg:px-3 ${
                               selected
                                 ? 'bg-[#FF4D1C] text-white'
                                 : 'bg-white/[0.08] text-white/80 hover:bg-white/[0.16] hover:text-white'
@@ -610,6 +756,7 @@ export function KineticQuizBar({
                         );
                       })}
                     </div>
+                    <div className="pointer-events-none absolute inset-y-0 right-0 w-7 bg-gradient-to-l from-[#161618] via-[#161618]/80 to-transparent sm:hidden" />
                   </div>
                 </div>
 
@@ -640,10 +787,11 @@ export function KineticQuizBar({
                       <button
                         type="button"
                         onClick={() => setShowInfo((p) => !p)}
-                        className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/[0.08] text-white/60 transition-colors hover:bg-white/[0.16] hover:text-white sm:h-5 sm:w-5"
+                        aria-expanded={showInfo}
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/[0.08] text-white/60 transition-colors hover:bg-white/[0.16] hover:text-white sm:h-5 sm:w-5"
                         aria-label="Penjelasan"
                       >
-                        <Info className="h-3 w-3" />
+                        <Info className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
                       </button>
                     )}
                   </div>
@@ -667,11 +815,15 @@ export function KineticQuizBar({
                       : 'grid-cols-2 sm:grid-cols-4'
                   }`}
                 >
-                  {currentStep.options?.map((option) => {
+                  {currentStep.options?.map((option, optIdx) => {
                     const selected = answers[currentStep.id] === option.value;
                     const count = availability[option.value] ?? 1;
                     const disabled = option.value !== 'any' && count === 0;
                     const isSuggested = recommendedValue === option.value && !disabled;
+                    const spanFullLastMobile =
+                      currentStep.options?.length === 5 && optIdx === 4
+                        ? 'col-span-2 sm:col-span-1'
+                        : '';
 
                     return (
                       <button
@@ -682,7 +834,7 @@ export function KineticQuizBar({
                           setShowInfo(false);
                           onSelectChoice(currentStep.id, option.value);
                         }}
-                        className={`group relative flex min-h-[44px] items-center gap-2 rounded-2xl px-3 py-2 text-left transition-all sm:gap-2.5 sm:py-2.5 ${
+                        className={`group relative flex min-h-[44px] items-center gap-2 rounded-2xl px-3 py-2 text-left transition-all sm:gap-2.5 sm:py-2.5 ${spanFullLastMobile} ${
                           disabled
                             ? 'cursor-not-allowed bg-white/[0.03] opacity-30'
                             : selected

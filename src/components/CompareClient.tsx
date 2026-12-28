@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Plus, X, Copy, Check, RotateCcw, Search } from 'lucide-react';
+import { Plus, X, Copy, Check, RotateCcw, Search, ArrowLeftRight } from 'lucide-react';
 import { RUNNING_SHOES, getShoeBySlug } from '@/data/categories/running';
 import { useCompare } from '@/context/CompareContext';
 import { getShopeeLink } from '@/lib/affiliate';
@@ -124,19 +124,60 @@ export function CompareClient() {
   const [pickerQuery, setPickerQuery] = useState('');
   const [pickerOpen, setPickerOpen] = useState(false);
 
-  // Sync URL ?ids=slug1,slug2 into CompareContext once mounted
+  const pickerRef = useRef<HTMLDivElement | null>(null);
+  const lastIdsParamRef = useRef<string | null | undefined>(undefined);
+  const pendingUrlSlugsRef = useRef<string[] | null>(null);
+
+  // Sync external URL ?ids=slug1,slug2 into CompareContext without resurrecting removed shoes
   useEffect(() => {
     const idsParam = searchParams.get('ids');
-    if (idsParam) {
-      const slugs = idsParam
-        .split(',')
-        .map((s) => s.trim())
-        .filter((s) => Boolean(getShoeBySlug(s)));
-      if (slugs.length > 0) {
-        setCompareList(slugs);
-      }
+    if (idsParam === lastIdsParamRef.current) return;
+    lastIdsParamRef.current = idsParam;
+
+    if (!idsParam) {
+      pendingUrlSlugsRef.current = null;
+      return;
+    }
+
+    const slugs = Array.from(
+      new Set(
+        idsParam
+          .split(',')
+          .map((s) => s.trim())
+          .filter((s) => Boolean(getShoeBySlug(s)))
+      )
+    ).slice(0, 6);
+
+    if (slugs.length > 0) {
+      pendingUrlSlugsRef.current = slugs;
+      setCompareList(slugs);
     }
   }, [searchParams, setCompareList]);
+
+  // Re-apply initial URL ?ids= once if parent CompareProvider's mount localStorage effect overwrote it
+  useEffect(() => {
+    const pending = pendingUrlSlugsRef.current;
+    if (!pending) return;
+    const matches =
+      pending.length === compareSlugs.length &&
+      pending.every((slug, idx) => compareSlugs[idx] === slug);
+    pendingUrlSlugsRef.current = null;
+    if (!matches) {
+      setCompareList(pending);
+    }
+  }, [compareSlugs, setCompareList]);
+
+  // Close picker on outside click
+  useEffect(() => {
+    if (!pickerOpen) return;
+    function handlePointerDown(e: MouseEvent) {
+      if (pickerRef.current && !pickerRef.current.contains(e.target as Node)) {
+        setPickerOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handlePointerDown);
+    return () => document.removeEventListener('mousedown', handlePointerDown);
+  }, [pickerOpen]);
 
   const shoes = useMemo(
     () =>
@@ -156,12 +197,23 @@ export function CompareClient() {
     if (!q) return availableToAdd.slice(0, 12);
     return availableToAdd
       .filter((s) =>
-        `${s.brand} ${s.name} ${s.brandOrigin === 'local' ? 'lokal indonesia' : 'global'}`
+        `${s.brand} ${s.name} ${s.colorway.label} ${
+          s.brandOrigin === 'local' ? 'lokal indonesia' : 'global'
+        }`
           .toLowerCase()
           .includes(q)
       )
       .slice(0, 12);
   }, [availableToAdd, pickerQuery]);
+
+  const syncUrlFromSlugs = (next: string[]) => {
+    pendingUrlSlugsRef.current = null;
+    const nextIds = next.length > 0 ? next.join(',') : null;
+    lastIdsParamRef.current = nextIds;
+    router.replace(nextIds ? `/bandingkan/?ids=${nextIds}` : '/bandingkan/', {
+      scroll: false,
+    });
+  };
 
   const handleAddFromPicker = (slug: string) => {
     if (!slug) return;
@@ -169,15 +221,24 @@ export function CompareClient() {
     setPickerQuery('');
     setPickerOpen(false);
     const next = Array.from(new Set([...compareSlugs, slug])).slice(0, 6);
-    router.replace(`/bandingkan/?ids=${next.join(',')}`, { scroll: false });
+    syncUrlFromSlugs(next);
   };
 
   const handleRemove = (slug: string) => {
     removeCompare(slug);
     const next = compareSlugs.filter((s) => s !== slug);
-    router.replace(next.length > 0 ? `/bandingkan/?ids=${next.join(',')}` : '/bandingkan', {
-      scroll: false,
-    });
+    syncUrlFromSlugs(next);
+  };
+
+  const handleReset = () => {
+    clearCompare();
+    syncUrlFromSlugs([]);
+  };
+
+  const handleLoadSample = () => {
+    const sample = ['asics-novablast-5', 'ortuseight-hyperblast-2-0', 'nike-pegasus-41'];
+    setCompareList(sample);
+    syncUrlFromSlugs(sample);
   };
 
   const handleCopyLink = async () => {
@@ -186,6 +247,7 @@ export function CompareClient() {
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
+      trackEvent('share_link', { source: 'compare_page', count: compareSlugs.length });
       setTimeout(() => setCopied(false), 2000);
     } catch {
       // Fallback no-op
@@ -201,24 +263,29 @@ export function CompareClient() {
   }, [onlyDiff, shoes]);
 
   return (
-    <main className="mx-auto max-w-7xl bg-white px-4 pb-24 pt-6 sm:px-6">
+    <main className="mx-auto max-w-7xl bg-white px-4 pb-28 pt-6 sm:px-6 md:pb-24">
       <div className="flex flex-col justify-between gap-4 border-b border-black/[0.06] pb-5 md:flex-row md:items-end">
         <div className="flex items-baseline gap-3">
           <h1 className="font-display text-3xl font-bold tracking-[-0.03em] text-[#1D1D1F] sm:text-4xl">
             Bandingkan
           </h1>
-          <span className="font-mono-nums text-lg font-medium text-[#86868B]">
+          <span className="font-mono-nums text-lg font-medium text-[#6E6E73]">
             {shoes.length}/6
           </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full bg-[#F5F5F7] px-3.5 text-xs font-medium text-[#1D1D1F]">
+          <label
+            className={`inline-flex h-9 items-center gap-2 rounded-full bg-[#F5F5F7] px-3.5 text-xs font-medium text-[#1D1D1F] ${
+              shoes.length < 2 ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
+            }`}
+          >
             <input
               type="checkbox"
               checked={onlyDiff}
+              disabled={shoes.length < 2}
               onChange={(e) => setOnlyDiff(e.target.checked)}
-              className="h-3.5 w-3.5 accent-[#FF4D1C]"
+              className="h-3.5 w-3.5 accent-[#FF4D1C] disabled:cursor-not-allowed"
             />
             Perbedaan saja
           </label>
@@ -235,11 +302,8 @@ export function CompareClient() {
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  clearCompare();
-                  router.replace('/bandingkan', { scroll: false });
-                }}
-                className="inline-flex h-9 items-center gap-1 rounded-full px-3 text-xs font-medium text-[#86868B] hover:bg-[#F5F5F7] hover:text-[#1D1D1F]"
+                onClick={handleReset}
+                className="inline-flex h-9 items-center gap-1 rounded-full px-3 text-xs font-medium text-[#6E6E73] hover:bg-[#F5F5F7] hover:text-[#1D1D1F]"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 Reset
@@ -252,25 +316,52 @@ export function CompareClient() {
       {/* Searchable shoe combobox */}
       {shoes.length < 6 && (
         <div className="mt-5 flex flex-wrap items-center gap-2">
-          <div className="relative flex-1 sm:max-w-md">
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#86868B]" />
+          <div ref={pickerRef} className="relative flex-1 sm:max-w-md">
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E6E73]" />
             <input
               type="text"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-controls="compare-shoe-listbox"
               value={pickerQuery}
               onFocus={() => setPickerOpen(true)}
-              onBlur={() => setTimeout(() => setPickerOpen(false), 180)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  setPickerOpen(false);
+                  (e.currentTarget as HTMLInputElement).blur();
+                } else if (e.key === 'Enter' && pickerOpen && filteredPickerShoes[0]) {
+                  e.preventDefault();
+                  handleAddFromPicker(filteredPickerShoes[0].slug);
+                }
+              }}
               onChange={(e) => {
                 setPickerQuery(e.target.value);
                 setPickerOpen(true);
               }}
               placeholder="Tambah sepatu..."
               aria-label="Cari dan tambah sepatu untuk dibandingkan"
-              className="h-10 w-full rounded-full bg-[#F5F5F7] pl-10 pr-4 text-sm font-medium text-[#1D1D1F] placeholder:text-[#86868B] focus:bg-[#EFEFF2] focus:outline-none focus:ring-2 focus:ring-[#FF4D1C]/25"
+              aria-expanded={pickerOpen}
+              className="h-10 w-full rounded-full bg-[#F5F5F7] pl-10 pr-10 text-sm font-medium text-[#1D1D1F] placeholder:text-[#6E6E73] focus:bg-[#EFEFF2] focus:outline-none focus:ring-2 focus:ring-[#FF4D1C]/25"
             />
+            {pickerQuery && (
+              <button
+                type="button"
+                onClick={() => setPickerQuery('')}
+                aria-label="Hapus pencarian"
+                className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#6E6E73] hover:bg-black/[0.06] hover:text-[#1D1D1F]"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
             {pickerOpen && (
-              <div className="absolute inset-x-0 top-full z-20 mt-2 max-h-72 overflow-y-auto rounded-[22px] bg-white p-1.5 shadow-[0_16px_44px_rgba(0,0,0,0.12)] ring-1 ring-black/[0.06] subtle-scroll">
+              <div
+                id="compare-shoe-listbox"
+                role="listbox"
+                aria-label="Pilih sepatu untuk dibandingkan"
+                className="absolute inset-x-0 top-full z-50 mt-2 max-h-[min(18rem,45dvh)] overflow-y-auto rounded-[22px] bg-white p-1.5 shadow-[0_16px_44px_rgba(0,0,0,0.14)] ring-1 ring-black/[0.06] subtle-scroll"
+              >
                 {filteredPickerShoes.length === 0 ? (
-                  <div className="px-3 py-4 text-center text-xs text-[#86868B]">
+                  <div className="px-3 py-4 text-center text-xs text-[#6E6E73]">
                     Tidak ada hasil
                   </div>
                 ) : (
@@ -278,7 +369,12 @@ export function CompareClient() {
                     <button
                       key={s.slug}
                       type="button"
-                      onMouseDown={() => handleAddFromPicker(s.slug)}
+                      role="option"
+                      aria-selected={false}
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        handleAddFromPicker(s.slug);
+                      }}
                       className="flex w-full items-center gap-3 rounded-2xl px-2.5 py-2 text-left transition-colors hover:bg-[#F5F5F7]"
                     >
                       <ShoeVisual shoe={s} showShadow={false} className="h-8 w-14 shrink-0" />
@@ -291,7 +387,7 @@ export function CompareClient() {
                             <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#059669]" />
                           )}
                         </div>
-                        <div className="font-mono-nums text-[11px] text-[#86868B]">
+                        <div className="font-mono-nums text-[11px] text-[#6E6E73]">
                           {formatPriceApprox(s)} · {formatWeight(s.weightGrams)}
                         </div>
                       </div>
@@ -304,11 +400,7 @@ export function CompareClient() {
           {shoes.length === 0 && (
             <button
               type="button"
-              onClick={() => {
-                const sample = ['asics-novablast-5', 'ortuseight-hyperblast-2-0', 'nike-pegasus-41'];
-                setCompareList(sample);
-                router.replace(`/bandingkan/?ids=${sample.join(',')}`, { scroll: false });
-              }}
+              onClick={handleLoadSample}
               className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#1D1D1F] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#FF4D1C]"
             >
               <Plus className="h-3.5 w-3.5" />
@@ -326,7 +418,7 @@ export function CompareClient() {
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             <Link
               href="/katalog"
-              className="rounded-full bg-[#1D1D1F] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#FF4D1C]"
+              className="rounded-full bg-[#1D1D1F] px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#FF4D1C]"
             >
               Katalog
             </Link>
@@ -340,30 +432,44 @@ export function CompareClient() {
         </div>
       ) : (
         <>
-          <div className="mt-5 overflow-x-auto rounded-[24px] bg-white ring-1 ring-black/[0.06] subtle-scroll sm:mt-6">
-            <table className="w-full min-w-[480px] border-collapse text-left sm:min-w-[640px]">
+          {shoes.length >= 2 && (
+            <div
+              className={`mt-4 flex items-center gap-1.5 text-[11px] font-medium text-[#6E6E73] ${
+                shoes.length <= 3 ? 'md:hidden' : ''
+              }`}
+            >
+              <ArrowLeftRight className="h-3.5 w-3.5 shrink-0 text-[#86868B]" />
+              <span>Geser tabel ke samping untuk membandingkan semua kolom</span>
+            </div>
+          )}
+          <div
+            className={`${
+              shoes.length >= 2 ? 'mt-2' : 'mt-5'
+            } overflow-x-auto rounded-[24px] bg-white ring-1 ring-black/[0.06] subtle-scroll sm:mt-3`}
+          >
+            <table className="w-full min-w-[440px] border-collapse text-left sm:min-w-[640px]">
               <thead>
                 <tr className="border-b border-black/[0.06] bg-[#F5F5F7]/70">
-                  <th className="sticky left-0 z-20 w-28 bg-[#F5F5F7] p-3 align-bottom text-[10.5px] font-semibold uppercase tracking-wider text-[#86868B] shadow-[4px_0_10px_rgba(0,0,0,0.04)] sm:static sm:w-44 sm:p-4 sm:text-[11px] sm:shadow-none">
+                  <th className="sticky left-0 z-20 w-[108px] min-w-[108px] max-w-[108px] border-r border-black/[0.06] bg-[#F5F5F7] p-3 align-bottom text-[10.5px] font-semibold uppercase tracking-wider text-[#6E6E73] shadow-[6px_0_14px_-4px_rgba(0,0,0,0.08)] sm:w-44 sm:min-w-[176px] sm:max-w-[176px] sm:p-4 sm:text-[11px]">
                     Spek
                   </th>
                   {shoes.map((shoe) => (
-                    <th key={shoe.slug} className="min-w-[165px] p-3 align-top sm:min-w-[180px] sm:p-4">
+                    <th key={shoe.slug} className="min-w-[156px] p-2.5 align-top sm:min-w-[180px] sm:p-4">
                       <div className="relative rounded-[20px] bg-white p-3 ring-1 ring-black/[0.05]">
                         <button
                           type="button"
                           onClick={() => handleRemove(shoe.slug)}
-                          className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-[#F5F5F7] text-[#86868B] hover:bg-[#E8E8ED] hover:text-[#1D1D1F]"
+                          className="absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-[#F5F5F7] text-[#6E6E73] transition-colors hover:bg-[#E8E8ED] hover:text-[#1D1D1F] sm:h-7 sm:w-7"
                           aria-label={`Hapus ${shoe.name}`}
                         >
                           <X className="h-3.5 w-3.5" />
                         </button>
-                        <Link href={`/sepatu/${shoe.slug}`} className="block">
+                        <Link href={`/sepatu/${shoe.slug}`} className="block pt-7 sm:pt-6">
                           <ShoeVisual shoe={shoe} showShadow={false} className="h-20 w-full sm:h-24" />
-                          <div className="mt-2 text-[10px] font-semibold uppercase tracking-wider text-[#86868B]">
+                          <div className="mt-2 truncate text-[10px] font-semibold uppercase tracking-wider text-[#6E6E73]">
                             {shoe.brand}
                           </div>
-                          <div className="font-display text-xs font-bold text-[#1D1D1F] hover:text-[#FF4D1C] sm:text-sm">
+                          <div className="font-display text-xs font-bold leading-snug text-[#1D1D1F] hover:text-[#FF4D1C] sm:text-sm">
                             {shoe.name}
                           </div>
                         </Link>
@@ -379,7 +485,7 @@ export function CompareClient() {
                                 source: 'compare_page',
                               })
                             }
-                            className="inline-flex h-7 w-full items-center justify-center gap-1 rounded-full bg-[#FF4D1C] px-2.5 text-[10px] font-semibold text-white transition-colors hover:bg-[#E53E10]"
+                            className="inline-flex h-9 w-full items-center justify-center gap-1 rounded-full bg-[#FF4D1C] px-2.5 text-[11px] font-semibold text-white transition-colors hover:bg-[#E53E10] sm:h-8"
                           >
                             Cek di Shopee
                           </a>
@@ -401,7 +507,7 @@ export function CompareClient() {
 
                   return (
                     <tr key={row.key} className="group hover:bg-[#F5F5F7]/60">
-                      <td className="sticky left-0 z-10 bg-white p-3 text-[11px] font-medium text-[#86868B] shadow-[4px_0_10px_rgba(0,0,0,0.03)] group-hover:bg-[#F5F5F7] sm:static sm:p-4 sm:text-xs sm:shadow-none">
+                      <td className="sticky left-0 z-10 w-[108px] min-w-[108px] max-w-[108px] border-r border-black/[0.06] bg-white p-3 text-[11px] font-semibold text-[#424245] shadow-[6px_0_14px_-4px_rgba(0,0,0,0.06)] group-hover:bg-[#F5F5F7] sm:w-44 sm:min-w-[176px] sm:max-w-[176px] sm:p-4 sm:text-xs">
                         {row.label}
                       </td>
                       {shoes.map((shoe) => {

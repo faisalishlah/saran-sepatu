@@ -37,18 +37,25 @@ export function ShoeVisual({
   const uid = useId().replace(/:/g, '');
   const hasWebp = AVAILABLE_IMAGE_SET.has(shoe.slug);
   const imgRef = useRef<HTMLImageElement>(null);
-  const [loaded, setLoaded] = useState(priority);
+  const [failedSlug, setFailedSlug] = useState<string | null>(null);
+  const [loadedSlug, setLoadedSlug] = useState<string | null>(null);
+
+  const imgError = failedSlug === shoe.slug;
+  const loaded = priority || loadedSlug === shoe.slug;
 
   useEffect(() => {
-    if (!hasWebp) return;
-    if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
-      setLoaded(true);
-    } else if (!priority) {
-      setLoaded(false);
+    if (!hasWebp || imgError) return;
+    const img = imgRef.current;
+    if (img?.complete && img.currentSrc) {
+      if (img.naturalWidth > 0) {
+        setLoadedSlug(shoe.slug);
+      } else {
+        setFailedSlug(shoe.slug);
+      }
     }
-  }, [hasWebp, priority, shoe.slug]);
+  }, [hasWebp, imgError, shoe.slug]);
 
-  if (hasWebp) {
+  if (hasWebp && !imgError) {
     const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
     return (
       <div className={`relative flex items-center justify-center select-none ${className}`}>
@@ -58,8 +65,8 @@ export function ShoeVisual({
           alt={`${shoe.brand} ${shoe.name}`}
           loading={priority ? 'eager' : 'lazy'}
           decoding="async"
-          onLoad={() => setLoaded(true)}
-          onError={() => setLoaded(true)}
+          onLoad={() => setLoadedSlug(shoe.slug)}
+          onError={() => setFailedSlug(shoe.slug)}
           className={`h-full w-full object-contain p-0.5 transition-opacity duration-200 ${
             showShadow
               ? 'drop-shadow-[0_10px_18px_rgba(0,0,0,0.13)]'
@@ -79,14 +86,14 @@ export function ShoeVisual({
   const isVeryLightUpper = ['#FFFFFF', '#F8FAFC', '#F1F5F9', '#E2E8F0', '#E5E7EB'].includes(
     primary.toUpperCase()
   );
-  const upperBase = isVeryDarkUpper ? '#222630' : isVeryLightUpper ? '#F1F5F9' : primary;
-  const upperShadow = isVeryDarkUpper ? '#12151B' : isVeryLightUpper ? '#CBD5E1' : primary;
+  const upperBase = isVeryDarkUpper ? '#222630' : isVeryLightUpper ? '#F5F5F7' : primary;
+  const upperShadow = isVeryDarkUpper ? '#12151B' : isVeryLightUpper ? '#D2D2D7' : primary;
   const midsoleTop = secondary === '#0F172A' ? '#252934' : '#FFFFFF';
-  const midsoleBot = secondary === '#0F172A' ? '#161922' : '#E2E8F0';
+  const midsoleBot = secondary === '#0F172A' ? '#161922' : '#E5E5EA';
   const outsoleColor = outsole === '#0F172A' ? '#171B24' : outsole;
-  const laceColor = isVeryLightUpper ? '#334155' : 'rgba(248,250,252,0.9)';
-  const plateColor = shoe.plate === 'carbon' ? '#111318' : '#64748B';
-  const meshStroke = isVeryLightUpper ? 'rgba(15,23,42,0.12)' : 'rgba(255,255,255,0.18)';
+  const laceColor = isVeryLightUpper ? '#424245' : 'rgba(248,250,252,0.9)';
+  const plateColor = shoe.plate === 'carbon' ? '#111318' : '#6E6E73';
+  const meshStroke = isVeryLightUpper ? 'rgba(29,29,31,0.12)' : 'rgba(255,255,255,0.18)';
 
   // Archetype geometry adjustments
   const heelStackBoost =

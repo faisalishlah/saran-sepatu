@@ -62,20 +62,21 @@ function buildFilterPills(answers: FinderAnswers): string[] {
   if (answers.terrain && answers.terrain !== 'any') {
     pills.push(TERRAIN_LABELS[answers.terrain].split(' / ')[0]);
   }
+  if (answers.standingGymOnly) pills.push('Berdiri Lama / Gym');
+  if (answers.darkColorOnly) pills.push('Warna Gelap');
   if (answers.runnerWeight === 'heavy') pills.push('BB ≥ 80 kg');
   if (answers.footWidth === 'wide') pills.push('Kaki Lebar');
   if (answers.archSupport === 'stability') pills.push('Flat Foot / Stabil');
   if (answers.plate === 'carbon') pills.push('Plat Karbon');
   if (answers.brandOrigin === 'local') pills.push('Brand Lokal ID');
-  if (answers.standingGymOnly) pills.push('Berdiri Lama / Gym');
-  if (answers.darkColorOnly) pills.push('Warna Gelap');
-  return pills.slice(0, 4);
+  return pills.slice(0, 5);
 }
 
 function truncateText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string {
+  if (maxWidth <= 0) return '';
   if (ctx.measureText(text).width <= maxWidth) return text;
   let clipped = text;
-  while (clipped.length > 4 && ctx.measureText(`${clipped}…`).width > maxWidth) {
+  while (clipped.length > 1 && ctx.measureText(`${clipped}…`).width > maxWidth) {
     clipped = clipped.slice(0, -1);
   }
   return `${clipped}…`;
@@ -93,12 +94,15 @@ export async function generateTop3ShareCardBlob(
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas 2D context tidak tersedia');
 
+  const items = topResults.slice(0, 3);
+  const displayCount = Math.max(1, items.length);
+
   // Background
-  ctx.fillStyle = '#F8F9FB';
+  ctx.fillStyle = '#F5F5F7';
   ctx.fillRect(0, 0, W, H);
 
   // Subtle top dark header
-  ctx.fillStyle = '#111318';
+  ctx.fillStyle = '#1D1D1F';
   ctx.fillRect(0, 0, W, 240);
 
   // Orange accent bar
@@ -110,49 +114,56 @@ export async function generateTop3ShareCardBlob(
   ctx.fillStyle = '#FF4D1C';
   ctx.fill();
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = '800 30px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText('S', 81, 90);
+  ctx.font = '800 30px Inter, system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('S', 91, 90);
+  ctx.textAlign = 'left';
 
   // Brand name
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = '800 28px "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.font = '800 28px Inter, system-ui, sans-serif';
   ctx.fillText('SaranSepatu', 134, 89);
 
-  ctx.fillStyle = '#94A3B8';
-  ctx.font = '600 20px "JetBrains Mono", monospace';
+  ctx.fillStyle = '#86868B';
+  ctx.font = '600 20px "JetBrains Mono", ui-monospace, monospace';
   ctx.textAlign = 'right';
   ctx.fillText('saransepatu.id', W - 64, 88);
   ctx.textAlign = 'left';
 
   // Main Headline
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = '800 44px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText('Top 3 Rekomendasi Sepatu Lari', 64, 162);
+  ctx.font = '800 44px Inter, system-ui, sans-serif';
+  ctx.fillText(
+    truncateText(ctx, `Top ${displayCount} Rekomendasi Sepatu Lari`, W - 128),
+    64,
+    162
+  );
 
   // Filter summary pills
   const pills = buildFilterPills(answers);
   const displayPills = pills.length > 0 ? pills : ['Semua Kriteria · Pilihan Terpopuler'];
   let px = 64;
-  ctx.font = '700 18px "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.font = '700 18px Inter, system-ui, sans-serif';
+  const maxHeaderRight = W - 64;
   for (const pill of displayPills) {
-    const tw = ctx.measureText(pill).width + 30;
-    if (px + tw > W - 64) break;
+    const safePill = px === 64 ? truncateText(ctx, pill, maxHeaderRight - px - 30) : pill;
+    const tw = ctx.measureText(safePill).width + 30;
+    if (px > 64 && px + tw > maxHeaderRight) break;
     drawRoundedRect(ctx, px, 184, tw, 36, 18);
     ctx.fillStyle = 'rgba(255,255,255,0.12)';
     ctx.fill();
-    ctx.fillStyle = '#F8FAFC';
-    ctx.fillText(pill, px + 15, 208);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillText(safePill, px + 15, 208);
     px += tw + 12;
   }
 
   // Load top 3 images concurrently
   const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
-  const items = topResults.slice(0, 3);
   const images = await Promise.all(
     items.map((item) => loadImage(`${basePath}/images/shoes/${item.shoe.slug}.webp`))
   );
 
-  // Draw 3 cards
+  // Draw cards
   const cardX = 64;
   const cardW = W - 128;
   const cardH = 296;
@@ -165,24 +176,26 @@ export async function generateTop3ShareCardBlob(
     ctx.fillStyle = '#FFFFFF';
     ctx.fill();
     ctx.lineWidth = isFirst ? 4 : 2;
-    ctx.strokeStyle = isFirst ? '#FF4D1C' : '#E5E7EB';
+    ctx.strokeStyle = isFirst ? '#FF4D1C' : '#E5E5EA';
     ctx.stroke();
 
     // Image stage
     drawRoundedRect(ctx, cardX + 24, cardY + 24, 300, cardH - 48, 20);
-    ctx.fillStyle = '#F1F5F9';
+    ctx.fillStyle = '#F5F5F7';
     ctx.fill();
 
-    // Rank badge inside image box
-    drawRoundedRect(ctx, cardX + 38, cardY + 38, 128, 36, 18);
-    ctx.fillStyle = isFirst ? '#FF4D1C' : '#111318';
+    // Rank badge inside image box (dynamically sized for 100% score)
+    const rankText = `#${idx + 1} · ${item.score}%`;
+    ctx.font = '800 18px "JetBrains Mono", ui-monospace, monospace';
+    const rw = Math.max(120, Math.min(268, ctx.measureText(rankText).width + 32));
+    drawRoundedRect(ctx, cardX + 38, cardY + 38, rw, 36, 18);
+    ctx.fillStyle = isFirst ? '#FF4D1C' : '#1D1D1F';
     ctx.fill();
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = '800 18px "JetBrains Mono", monospace';
-    ctx.fillText(`#${idx + 1} · ${item.score}%`, cardX + 54, cardY + 62);
+    ctx.fillText(rankText, cardX + 54, cardY + 62);
 
     const img = images[idx];
-    if (img) {
+    if (img && img.naturalWidth > 0 && img.naturalHeight > 0) {
       const boxW = 264;
       const boxH = 165;
       const scale = Math.min(boxW / img.naturalWidth, boxH / img.naturalHeight);
@@ -191,31 +204,46 @@ export async function generateTop3ShareCardBlob(
       const dx = cardX + 24 + (300 - dw) / 2;
       const dy = cardY + 76 + (190 - dh) / 2;
       ctx.drawImage(img, dx, dy, dw, dh);
+    } else {
+      // Clean fallback silhouette card when shoe photo is missing
+      drawRoundedRect(ctx, cardX + 74, cardY + 114, 200, 92, 18);
+      ctx.fillStyle = '#EBEBF0';
+      ctx.fill();
+      ctx.fillStyle = '#86868B';
+      ctx.font = '700 16px Inter, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(
+        truncateText(ctx, item.shoe.brand.toUpperCase(), 176),
+        cardX + 174,
+        cardY + 156
+      );
+      ctx.font = '600 13px "JetBrains Mono", ui-monospace, monospace';
+      ctx.fillStyle = '#6E6E73';
+      ctx.fillText('FOTO BELUM TERSEDIA', cardX + 174, cardY + 180);
+      ctx.textAlign = 'left';
     }
 
     // Details column
     const tx = cardX + 356;
     const maxTw = cardW - 384;
 
-    // Origin badge + Brand
+    // Origin badge
     const originText = item.shoe.brandOrigin === 'local' ? 'LOKAL ID' : 'GLOBAL';
-    ctx.font = '800 15px "JetBrains Mono", monospace';
+    ctx.font = '800 15px "JetBrains Mono", ui-monospace, monospace';
     const ow = ctx.measureText(originText).width + 20;
     drawRoundedRect(ctx, tx, cardY + 36, ow, 28, 14);
-    ctx.fillStyle = item.shoe.brandOrigin === 'local' ? '#ECFDF5' : '#F1F5F9';
+    ctx.fillStyle = item.shoe.brandOrigin === 'local' ? '#ECFDF5' : '#F5F5F7';
     ctx.fill();
-    ctx.fillStyle = item.shoe.brandOrigin === 'local' ? '#047857' : '#475569';
+    ctx.fillStyle = item.shoe.brandOrigin === 'local' ? '#047857' : '#424245';
     ctx.fillText(originText, tx + 10, cardY + 55);
 
-    ctx.fillStyle = '#64748B';
-    ctx.font = '700 18px "Plus Jakarta Sans", system-ui, sans-serif';
-    ctx.fillText(item.shoe.brand.toUpperCase(), tx + ow + 14, cardY + 56);
-
-    // Promo badge if promoInBudget
+    // Promo badge reservation before drawing brand text to avoid collisions
+    let promoReserve = 0;
     if (item.promoInBudget) {
       const promoLabel = 'MASUK SAAT PROMO';
-      ctx.font = '800 14px "JetBrains Mono", monospace';
+      ctx.font = '800 14px "JetBrains Mono", ui-monospace, monospace';
       const pw = ctx.measureText(promoLabel).width + 20;
+      promoReserve = pw + 16;
       drawRoundedRect(ctx, cardX + cardW - pw - 28, cardY + 36, pw, 28, 14);
       ctx.fillStyle = '#FEF3C7';
       ctx.fill();
@@ -223,38 +251,43 @@ export async function generateTop3ShareCardBlob(
       ctx.fillText(promoLabel, cardX + cardW - pw - 18, cardY + 55);
     }
 
+    ctx.fillStyle = '#6E6E73';
+    ctx.font = '700 18px Inter, system-ui, sans-serif';
+    const brandMaxW = Math.max(80, maxTw - ow - 14 - promoReserve);
+    ctx.fillText(truncateText(ctx, item.shoe.brand.toUpperCase(), brandMaxW), tx + ow + 14, cardY + 56);
+
     // Shoe name
-    ctx.fillStyle = '#111318';
-    ctx.font = '800 34px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.fillStyle = '#1D1D1F';
+    ctx.font = '800 34px Inter, system-ui, sans-serif';
     ctx.fillText(truncateText(ctx, item.shoe.name, maxTw), tx, cardY + 108);
 
     // Price range
     ctx.fillStyle = '#FF4D1C';
-    ctx.font = '700 26px "JetBrains Mono", monospace';
-    ctx.fillText(formatPriceRange(item.shoe), tx, cardY + 150);
+    ctx.font = '700 26px "JetBrains Mono", ui-monospace, monospace';
+    ctx.fillText(truncateText(ctx, formatPriceRange(item.shoe), maxTw), tx, cardY + 150);
 
     // Spec line
-    ctx.fillStyle = '#334155';
-    ctx.font = '600 19px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#424245';
+    ctx.font = '600 19px "JetBrains Mono", ui-monospace, monospace';
     const specLine = `${formatWeight(item.shoe.weightGrams)} · Drop ${formatMm(item.shoe.dropMm)} · Stack ${formatMm(item.shoe.stackHeelMm)}`;
     ctx.fillText(truncateText(ctx, specLine, maxTw), tx, cardY + 190);
 
     // Top reason
     const reason = item.reasons[0] ?? item.shoe.prosId[0] ?? '';
-    ctx.fillStyle = '#475569';
-    ctx.font = '500 19px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.fillStyle = '#6E6E73';
+    ctx.font = '500 19px Inter, system-ui, sans-serif';
     ctx.fillText(truncateText(ctx, `✓ ${reason}`, maxTw), tx, cardY + 236);
 
     cardY += cardH + gap;
   });
 
   // Footer
-  ctx.fillStyle = '#64748B';
-  ctx.font = '500 18px "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.fillStyle = '#6E6E73';
+  ctx.font = '500 18px Inter, system-ui, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(PRICE_DISCLAIMER_SHORT, W / 2, H - 72);
-  ctx.fillStyle = '#111318';
-  ctx.font = '700 20px "JetBrains Mono", monospace';
+  ctx.fillText(truncateText(ctx, PRICE_DISCLAIMER_SHORT, W - 128), W / 2, H - 72);
+  ctx.fillStyle = '#1D1D1F';
+  ctx.font = '700 20px "JetBrains Mono", ui-monospace, monospace';
   ctx.fillText('Bandingkan & cek harga live di saransepatu.id', W / 2, H - 40);
 
   return new Promise((resolve, reject) => {

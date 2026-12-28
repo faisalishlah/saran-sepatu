@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <main className="mx-auto max-w-3xl bg-white px-4 pb-24 pt-8 sm:px-6">
+    <main className="mx-auto max-w-3xl bg-white px-4 pb-28 pt-8 sm:px-6 md:pb-24">
       <Link
         href="/"
         className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F5F7] px-3 py-1.5 text-xs font-medium text-[#424245] transition-colors hover:bg-[#E8E8ED] hover:text-[#1D1D1F]"
@@ -73,7 +73,7 @@ export default function AboutPage() {
             </h2>
           </div>
           <p className="mt-3 text-sm leading-relaxed text-[#424245]">
-            Tanpa login dan tanpa cookie iklan. Jawaban kuis disimpan di URL hash browser; daftar perbandingan disimpan lokal di perangkatmu (`localStorage`).
+            Tanpa login dan tanpa cookie iklan. Jawaban kuis disimpan di URL hash browser; daftar perbandingan disimpan lokal di perangkatmu (<code className="rounded bg-white px-1.5 py-0.5 font-mono text-xs text-[#1D1D1F]">localStorage</code>).
           </p>
           <p className="mt-3 text-sm text-[#424245]">
             Koreksi data atau usulan sepatu baru:{' '}

@@ -12,7 +12,7 @@ export default function SimilarPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-6xl px-4 py-16 text-center text-sm text-[#64748B]">
+        <div className="mx-auto max-w-6xl bg-white px-4 py-16 text-center text-sm text-[#6E6E73]">
           Memuat pencari sepatu mirip...
         </div>
       }

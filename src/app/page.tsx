@@ -30,21 +30,40 @@ export default function FinderPage() {
   const isMobileViewport = () =>
     typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches;
 
-  // Hydrate answers from URL hash
+  // Hydrate answers from URL hash (supports presets, shared links, and extra non-step filters)
   useEffect(() => {
-    const parsed = parseAnswersFromHash(window.location.hash);
-    if (Object.keys(parsed).length > 0) {
+    const hydrateFromHash = (resetIfEmpty: boolean) => {
+      const parsed = parseAnswersFromHash(window.location.hash);
+      const keys = Object.keys(parsed);
+      if (keys.length === 0) {
+        if (resetIfEmpty) {
+          setAnswers({});
+          setStepIndex(0);
+          setMobileBarCollapsed(false);
+        }
+        return;
+      }
+
       setAnswers(parsed);
+      const hasExtraFilter = Boolean(parsed.darkColorOnly || parsed.standingGymOnly);
       const firstUnanswered = RUNNING_FINDER_STEPS.findIndex((step) => {
         if (step.id === 'budgetMax') return parsed.budgetMax === undefined;
         return parsed[step.id] === undefined;
       });
-      setStepIndex(firstUnanswered === -1 ? RUNNING_FINDER_STEPS.length : firstUnanswered);
-      if (firstUnanswered === -1 && isMobileViewport()) {
+      const shouldOpenResults =
+        hasExtraFilter || firstUnanswered === -1 || keys.length >= 2;
+      setStepIndex(shouldOpenResults ? RUNNING_FINDER_STEPS.length : firstUnanswered);
+      if (shouldOpenResults && isMobileViewport()) {
         setMobileBarCollapsed(true);
       }
-    }
+    };
+
+    hydrateFromHash(false);
     setHydrated(true);
+
+    const onHashChange = () => hydrateFromHash(true);
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
   // Sync answers to URL hash
@@ -104,6 +123,14 @@ export default function FinderPage() {
     setAnswers((prev) => ({ ...prev, budgetMax: value }));
   };
 
+  const handleRemoveExtraFilter = (filter: 'darkColorOnly' | 'standingGymOnly') => {
+    setAnswers((prev) => {
+      const next = { ...prev };
+      delete next[filter];
+      return next;
+    });
+  };
+
   const handleApplyPreset = (preset: QuickPreset) => {
     setAnswers(preset.answers);
     setStepIndex(RUNNING_FINDER_STEPS.length);
@@ -156,7 +183,7 @@ export default function FinderPage() {
     setAnswers({});
     setStepIndex(0);
     setMobileBarCollapsed(false);
-    window.history.replaceState(null, '', window.location.pathname);
+    window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
   };
 
   useEffect(() => {
@@ -168,7 +195,8 @@ export default function FinderPage() {
         (target.tagName === 'INPUT' ||
           target.tagName === 'SELECT' ||
           target.tagName === 'TEXTAREA' ||
-          target.isContentEditable)
+          target.isContentEditable ||
+          target.closest('[role="dialog"]'))
       ) {
         return;
       }
@@ -183,7 +211,7 @@ export default function FinderPage() {
   }, [activeDetail]);
 
   return (
-    <main className="relative flex h-[calc(100dvh-3.5rem-3.65rem-env(safe-area-inset-bottom))] flex-col overflow-hidden bg-white md:h-[calc(100dvh-3.5rem)] md:min-h-[620px]">
+    <main className="relative flex h-[calc(100dvh-3.5rem-3.5rem-1px-env(safe-area-inset-bottom))] flex-col overflow-hidden bg-white md:h-[calc(100dvh-3.5rem)] md:min-h-[620px]">
       {/* Interactive 2D Spatial Value Map */}
       <div className="relative min-h-0 flex-1">
         <SpatialValueMap
@@ -196,6 +224,7 @@ export default function FinderPage() {
           mapMode={mapMode}
           onChangeMapMode={setMapMode}
           onSelectShoe={(shoe, match) => setActiveDetail({ shoe, match })}
+          onRemoveExtraFilter={handleRemoveExtraFilter}
           onListScrollCollapse={() => {
             if (isMobileViewport()) setMobileBarCollapsed(true);
           }}
@@ -219,6 +248,7 @@ export default function FinderPage() {
           onJumpToStep={setStepIndex}
           onSelectChoice={handleSelectChoice}
           onBudgetChange={handleBudgetChange}
+          onRemoveExtraFilter={handleRemoveExtraFilter}
           onApplyPreset={handleApplyPreset}
           onFinishEarly={handleFinishEarly}
           onNext={handleNext}

@@ -32,9 +32,9 @@ export function MobileBottomNav() {
   return (
     <nav
       aria-label="Navigasi bawah mobile"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E5E7EB] bg-white/96 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+      className="apple-glass fixed inset-x-0 bottom-0 z-40 border-t border-black/[0.06] pb-[env(safe-area-inset-bottom)] md:hidden"
     >
-      <div className="grid h-[58px] grid-cols-5">
+      <div className="grid h-[56px] grid-cols-5">
         {items.map((item) => {
           const active = isActive(item.matchPath);
           const Icon = item.icon;
@@ -43,15 +43,12 @@ export function MobileBottomNav() {
               key={item.label}
               href={item.href}
               className={`relative flex flex-col items-center justify-center gap-0.5 text-[10px] transition-colors ${
-                active ? 'font-extrabold text-[#FF4D1C]' : 'font-semibold text-[#64748B]'
+                active ? 'font-semibold text-[#FF4D1C]' : 'font-medium text-[#86868B]'
               }`}
               aria-current={active ? 'page' : undefined}
             >
-              {active && (
-                <span className="absolute top-0 h-[2.5px] w-8 rounded-b-full bg-[#FF4D1C]" />
-              )}
               <span className="relative inline-flex items-center justify-center">
-                <Icon className="h-[19px] w-[19px]" strokeWidth={active ? 2.4 : 2} />
+                <Icon className="h-[20px] w-[20px]" strokeWidth={active ? 2.2 : 1.75} />
                 {item.badge !== undefined && (
                   <span className="absolute -right-2.5 -top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#FF4D1C] px-1 font-mono text-[9px] font-bold text-white ring-2 ring-white">
                     {item.badge}

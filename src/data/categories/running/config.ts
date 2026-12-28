@@ -58,14 +58,14 @@ export const QUICK_PRESETS: QuickPreset[] = [
 export const RUNNING_FINDER_STEPS: FinderStepConfig[] = [
   {
     id: 'budgetMax',
-    question: 'Berapa budget maksimalmu?',
-    subtitle: 'Geser slider atau pilih batas cepat. Sepatu yang masuk saat promo ikut ditampilkan.',
+    question: 'Budget Maksimal',
+    subtitle: 'Geser atau pilih cepat.',
     type: 'budget',
   },
   {
     id: 'use',
-    question: 'Apa tujuan utama lari kamu?',
-    subtitle: 'Membantu mencocokkan karakter busa, bobot, dan responsivitas.',
+    question: 'Tujuan Lari',
+    subtitle: 'Cocokkan karakter sepatu.',
     type: 'choice',
     options: [
       {
@@ -102,8 +102,8 @@ export const RUNNING_FINDER_STEPS: FinderStepConfig[] = [
   },
   {
     id: 'terrain',
-    question: 'Di mana kamu paling sering berlari?',
-    subtitle: 'Medan menentukan pola grip outsole dan proteksi telapak kaki.',
+    question: 'Medan Lari',
+    subtitle: 'Pola grip & proteksi.',
     type: 'choice',
     options: [
       {
@@ -134,8 +134,8 @@ export const RUNNING_FINDER_STEPS: FinderStepConfig[] = [
   },
   {
     id: 'runnerWeight',
-    question: 'Bagaimana kebutuhan proteksi sendi / berat badan?',
-    subtitle: 'Membantu memilih bantalan lebih kokoh agar tidak cepat amblas untuk BB ≥ 80 kg.',
+    question: 'Postur & Lutut',
+    subtitle: 'Proteksi sendi.',
     infoText:
       'Pelari dengan berat badan di atas 80 kg (atau yang sedang menjaga lutut) umumnya lebih nyaman dengan midsole tebal ≥ 36 mm, platform stabil, dan busa padat/seimbang yang tidak mudah kempis.',
     type: 'choice',
@@ -162,8 +162,8 @@ export const RUNNING_FINDER_STEPS: FinderStepConfig[] = [
   },
   {
     id: 'footWidth',
-    question: 'Bagaimana lebar telapak kakimu?',
-    subtitle: 'Mencegah jari kaki terjepit atau lecet saat lari jarak jauh.',
+    question: 'Lebar Kaki',
+    subtitle: 'Ruang jari depan.',
     infoText:
       'Jika kaki depan sering terasa sesak atau jari kelingking menekan dinding sepatu, pilih Lebar (Wide). Banyak brand lokal Indonesia memiliki potongan yang ramah kaki lebar.',
     type: 'choice',
@@ -196,8 +196,8 @@ export const RUNNING_FINDER_STEPS: FinderStepConfig[] = [
   },
   {
     id: 'archSupport',
-    question: 'Bagaimana lengkungan & stabilitas kaki?',
-    subtitle: 'Menentukan apakah kamu butuh dukungan anti-overpronation.',
+    question: 'Stabilitas Kaki',
+    subtitle: 'Dukungan lengkungan.',
     infoText:
       'Uji basah sederhana: injak kertas dengan kaki basah. Jika hampir seluruh telapak terlihat rata (flat foot) atau pergelangan kaki mudah miring ke dalam, pilih Stabilitas.',
     type: 'choice',
@@ -224,8 +224,8 @@ export const RUNNING_FINDER_STEPS: FinderStepConfig[] = [
   },
   {
     id: 'cushioning',
-    question: 'Sensasi bantalan apa yang kamu suka?',
-    subtitle: 'Mempengaruhi rasa pijakan di bawah kaki saat mendarat.',
+    question: 'Bantalan',
+    subtitle: 'Rasa pijakan.',
     type: 'choice',
     options: [
       {
@@ -256,8 +256,8 @@ export const RUNNING_FINDER_STEPS: FinderStepConfig[] = [
   },
   {
     id: 'plate',
-    question: 'Ingin pakai plat di dalam midsole?',
-    subtitle: 'Plat membantu dorongan langkah, namun mengubah fleksibilitas.',
+    question: 'Plat Midsole',
+    subtitle: 'Dorongan & fleksibilitas.',
     infoText:
       'Tanpa plat paling nyaman untuk lari harian. Plat nylon/TPU memberi dorongan halus untuk latihan cepat. Plat karbon dirancang untuk pace tinggi dan lomba.',
     type: 'choice',
@@ -290,8 +290,8 @@ export const RUNNING_FINDER_STEPS: FinderStepConfig[] = [
   },
   {
     id: 'brandOrigin',
-    question: 'Punya preferensi asal brand?',
-    subtitle: 'Bandingkan keunggulan harga lokal dengan inovasi global.',
+    question: 'Asal Brand',
+    subtitle: 'Lokal atau global.',
     type: 'choice',
     options: [
       {

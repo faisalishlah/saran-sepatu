@@ -50,59 +50,59 @@ export function ShoeSpecMeters({ shoe }: ShoeSpecMetersProps) {
 
   const meters = [
     {
-      label: 'Kelincahan Bobot',
+      label: 'Bobot',
       value: `${shoe.weightGrams} g`,
       descriptor: weightDescriptor,
       pct: weightPct,
-      barClass: 'bg-gradient-to-r from-[#FF4D1C] to-[#FF7A45]',
+      barClass: 'bg-[#FF4D1C]',
     },
     {
-      label: 'Tebal Bantalan (Stack)',
+      label: 'Stack',
       value: `${shoe.stackHeelMm} mm`,
       descriptor: stackDescriptor,
       pct: stackPct,
-      barClass: 'bg-[#10B981]',
+      barClass: 'bg-[#34D399]',
     },
     {
-      label: 'Heel-to-Toe Drop',
+      label: 'Drop',
       value: `${shoe.dropMm} mm`,
       descriptor: dropDescriptor,
       pct: dropPct,
       barClass: 'bg-[#38BDF8]',
     },
     {
-      label: 'Posisi Harga',
+      label: 'Harga',
       value: priceTier.label,
       descriptor: originDescriptor,
       pct: pricePct,
-      barClass: 'bg-[#F59E0B]',
+      barClass: 'bg-[#FBBF24]',
     },
   ];
 
   return (
-    <div className="rounded-2xl bg-[#111318] p-4 text-white ring-1 ring-white/[0.08]">
+    <div className="rounded-[24px] bg-[#161618] p-5 text-white ring-1 ring-white/[0.08]">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
-        <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#94A3B8]">
-          Profil Telemetri Lab
+        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-white/50">
+          Telemetri
         </span>
         <span
-          className={`rounded-full px-2.5 py-0.5 font-mono text-[9.5px] font-bold uppercase tracking-wider ${
+          className={`rounded-full px-2.5 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-wider ${
             shoe.plate === 'carbon'
-              ? 'bg-[#FF4D1C]/20 text-[#FF8A66] ring-1 ring-[#FF4D1C]/40'
+              ? 'bg-[#FF4D1C]/20 text-[#FF8A66]'
               : shoe.plate === 'nylon'
-              ? 'bg-[#38BDF8]/15 text-[#7DD3FC] ring-1 ring-[#38BDF8]/30'
-              : 'bg-white/[0.07] text-[#CBD5E1] ring-1 ring-white/10'
+              ? 'bg-[#38BDF8]/15 text-[#7DD3FC]'
+              : 'bg-white/[0.08] text-white/75'
           }`}
         >
           {plateLabel}
         </span>
       </div>
 
-      <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
         {meters.map((meter) => (
           <div key={meter.label}>
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-[11px] font-medium text-[#CBD5E1]">
+              <span className="text-[11px] font-medium text-white/70">
                 {meter.label}
               </span>
               <span className="shrink-0 font-mono-nums text-xs font-bold text-white">
@@ -115,26 +115,26 @@ export function ShoeSpecMeters({ shoe }: ShoeSpecMetersProps) {
                 style={{ width: `${meter.pct}%` }}
               />
             </div>
-            <div className="mt-1 font-mono text-[9.5px] uppercase tracking-wider text-[#64748B]">
+            <div className="mt-1 text-[10px] text-white/45">
               {meter.descriptor}
             </div>
           </div>
         ))}
       </div>
 
-      <div className="mt-3.5 grid grid-cols-1 gap-1.5 border-t border-white/[0.08] pt-3 text-[11px] text-[#94A3B8] sm:grid-cols-2 sm:gap-3">
+      <div className="mt-4 grid grid-cols-1 gap-1.5 border-t border-white/[0.08] pt-3 text-[11px] text-white/60 sm:grid-cols-2 sm:gap-3">
         <div className="truncate">
-          <span className="text-[#64748B]">Busa: </span>
-          <span className="font-medium text-[#E2E8F0]">{shoe.foamTech}</span>
+          <span className="text-white/40">Busa · </span>
+          <span className="font-medium text-white/90">{shoe.foamTech}</span>
         </div>
         <div className="truncate sm:text-right">
-          <span className="text-[#64748B]">Upper: </span>
-          <span className="font-medium text-[#E2E8F0]">{shoe.upperMaterial}</span>
+          <span className="text-white/40">Upper · </span>
+          <span className="font-medium text-white/90">{shoe.upperMaterial}</span>
         </div>
       </div>
 
-      <div className="mt-2 font-mono text-[9.5px] text-[#64748B]">
-        {WEIGHT_REFERENCE_SIZE} · Update: {DATA_LAST_UPDATED_ID}
+      <div className="mt-2 font-mono text-[9.5px] text-white/35">
+        {WEIGHT_REFERENCE_SIZE} · {DATA_LAST_UPDATED_ID}
       </div>
     </div>
   );

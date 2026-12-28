@@ -20,7 +20,7 @@ export function ShoePageActions({ shoe }: { shoe: RunningShoe }) {
   const officialUrl = getOfficialStoreLink(shoe);
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2.5">
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         <a
           href={getShopeeLink(shoe)}
@@ -33,9 +33,9 @@ export function ShoePageActions({ shoe }: { shoe: RunningShoe }) {
               source: 'detail_page',
             })
           }
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#FF4D1C] px-3 py-3 text-xs font-bold text-white transition-opacity hover:opacity-92"
+          className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-[#FF4D1C] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#E53E10]"
         >
-          Shopee (Mall/Ori)
+          Shopee
           <ExternalLink className="h-3.5 w-3.5" />
         </a>
         <a
@@ -49,10 +49,10 @@ export function ShoePageActions({ shoe }: { shoe: RunningShoe }) {
               source: 'detail_page',
             })
           }
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#059669] px-3 py-3 text-xs font-bold text-white transition-colors hover:bg-[#047857]"
+          className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-[#F5F5F7] px-4 text-xs font-semibold text-[#1D1D1F] transition-colors hover:bg-[#E8E8ED]"
         >
-          Tokopedia Official
-          <ExternalLink className="h-3.5 w-3.5" />
+          Tokopedia
+          <ExternalLink className="h-3.5 w-3.5 text-[#86868B]" />
         </a>
         <a
           href={getTikTokShopLink(shoe)}
@@ -65,14 +65,14 @@ export function ShoePageActions({ shoe }: { shoe: RunningShoe }) {
               source: 'detail_page',
             })
           }
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#111318] px-3 py-3 text-xs font-bold text-white transition-colors hover:bg-[#1E222B]"
+          className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-[#1D1D1F] px-4 text-xs font-semibold text-white transition-opacity hover:opacity-90"
         >
           TikTok Shop
-          <ExternalLink className="h-3.5 w-3.5" />
+          <ExternalLink className="h-3.5 w-3.5 opacity-80" />
         </a>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#64748B]">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-[#86868B]">
         <span className="inline-flex items-center gap-1.5">
           <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#059669]" />
           {MARKETPLACE_SAFETY_TIP}
@@ -89,34 +89,34 @@ export function ShoePageActions({ shoe }: { shoe: RunningShoe }) {
                 source: 'detail_page',
               })
             }
-            className="inline-flex items-center gap-1 font-semibold text-[#111318] hover:text-[#FF4D1C] hover:underline"
+            className="inline-flex items-center gap-1 font-medium text-[#1D1D1F] hover:text-[#FF4D1C] hover:underline"
           >
             <Globe className="h-3 w-3" />
-            Web Resmi Brand
+            Official Web
             <ExternalLink className="h-2.5 w-2.5" />
           </a>
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-2">
         <button
           type="button"
           onClick={() => toggleCompare(shoe.slug)}
-          className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-4 py-2.5 text-xs font-semibold transition-colors ${
+          className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors ${
             compared
-              ? 'border-[#FF4D1C] bg-[#FFF1ED] text-[#FF4D1C]'
-              : 'border-[#E5E7EB] bg-white text-[#334155] hover:bg-[#F1F5F9]'
+              ? 'bg-[#1D1D1F] text-white'
+              : 'bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#E8E8ED]'
           }`}
         >
           {compared ? <Check className="h-3.5 w-3.5" /> : <Scale className="h-3.5 w-3.5" />}
-          {compared ? 'Ada di Bandingkan' : 'Tambah ke Bandingkan'}
+          {compared ? 'Di Bandingkan' : 'Bandingkan'}
         </button>
         <Link
           href={`/mirip?shoe=${shoe.slug}`}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-white px-4 py-2.5 text-xs font-semibold text-[#334155] transition-colors hover:bg-[#F1F5F9]"
+          className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#F5F5F7] px-4 text-xs font-semibold text-[#1D1D1F] transition-colors hover:bg-[#E8E8ED]"
         >
           <Shuffle className="h-3.5 w-3.5" />
-          Cari Alternatif Mirip
+          Cari Mirip
         </Link>
       </div>
     </div>

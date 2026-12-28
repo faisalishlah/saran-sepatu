@@ -27,6 +27,16 @@ import {
   getYCoordinate,
   priceToXPct,
 } from '@/lib/matching/map-layout';
+import {
+  DEFAULT_MAP_CAMERA,
+  MAP_MAX_ZOOM,
+  MAP_MIN_ZOOM,
+  clampCamera,
+  panCamera,
+  pinchCamera,
+  projectPercentToPx,
+  zoomCameraAtPoint,
+} from '@/lib/matching/map-camera';
 
 import {
   formatPriceApprox,
@@ -413,5 +423,88 @@ describe('Score differentiation, WhatsApp sharing, and SEO guides', () => {
     const budgetGuide = RUNNING_GUIDES.find((g) => g.slug === 'sepatu-lari-budget-500-ribu')!;
     const budgetShoes = getGuideCuratedShoes(budgetGuide, RUNNING_SHOES);
     expect(budgetShoes.every((item) => item.shoe.priceIdr <= 500_000)).toBe(true);
+  });
+});
+
+describe('Map camera zoom, pan, and pinch math', () => {
+  const width = 1000;
+  const height = 600;
+
+  it('clamps scale and translation within viewport bounds', () => {
+    expect(clampCamera({ scale: 0.5, tx: 50, ty: 50 }, width, height)).toEqual(DEFAULT_MAP_CAMERA);
+    expect(clampCamera({ scale: 1, tx: -120, ty: -80 }, width, height)).toEqual(DEFAULT_MAP_CAMERA);
+
+    const overZoom = clampCamera({ scale: 9, tx: 200, ty: -5000 }, width, height);
+    expect(overZoom.scale).toBe(MAP_MAX_ZOOM);
+    expect(overZoom.tx).toBe(0);
+    expect(overZoom.ty).toBe(height * (1 - MAP_MAX_ZOOM));
+
+    expect(clampCamera({ scale: -2, tx: 0, ty: 0 }, width, height).scale).toBe(MAP_MIN_ZOOM);
+  });
+
+  it('keeps the focal world coordinate invariant when zooming at a point', () => {
+    const focalX = 320;
+    const focalY = 210;
+    const start = { scale: 1, tx: 0, ty: 0 };
+    const zoomed = zoomCameraAtPoint(start, 2, focalX, focalY, width, height);
+
+    const wxBefore = (focalX - start.tx) / start.scale;
+    const wyBefore = (focalY - start.ty) / start.scale;
+    const wxAfter = (focalX - zoomed.tx) / zoomed.scale;
+    const wyAfter = (focalY - zoomed.ty) / zoomed.scale;
+
+    expect(wxAfter).toBeCloseTo(wxBefore, 6);
+    expect(wyAfter).toBeCloseTo(wyBefore, 6);
+  });
+
+  it('pans safely and clamps at edges', () => {
+    const zoomed = zoomCameraAtPoint(DEFAULT_MAP_CAMERA, 2, 500, 300, width, height);
+    const panned = panCamera(zoomed, 100, -50, width, height);
+    expect(panned.tx).toBeCloseTo(zoomed.tx + 100, 6);
+    expect(panned.ty).toBeCloseTo(zoomed.ty - 50, 6);
+
+    const clampedRight = panCamera(zoomed, 5000, 5000, width, height);
+    expect(clampedRight.tx).toBe(0);
+    expect(clampedRight.ty).toBe(0);
+  });
+
+  it('handles simultaneous pinch zoom and two-finger pan with midpoint invariance', () => {
+    const startMidX = 400;
+    const startMidY = 250;
+    const currMidX = 450;
+    const currMidY = 290;
+    const pinched = pinchCamera(
+      DEFAULT_MAP_CAMERA,
+      startMidX,
+      startMidY,
+      100,
+      currMidX,
+      currMidY,
+      200,
+      width,
+      height
+    );
+
+    expect(pinched.scale).toBeCloseTo(2, 6);
+    const projected = projectPercentToPx(
+      (startMidX / width) * 100,
+      (startMidY / height) * 100,
+      width,
+      height,
+      pinched
+    );
+    expect(projected.x).toBeCloseTo(currMidX, 4);
+    expect(projected.y).toBeCloseTo(currMidY, 4);
+
+    // Clamps extreme pinch
+    const extreme = pinchCamera(DEFAULT_MAP_CAMERA, 500, 300, 50, 500, 300, 1000, width, height);
+    expect(extreme.scale).toBe(MAP_MAX_ZOOM);
+  });
+
+  it('projects percentage coordinates accurately into screen pixels', () => {
+    const cam = { scale: 2, tx: -300, ty: -150 };
+    const p = projectPercentToPx(50, 50, width, height, cam);
+    expect(p.x).toBeCloseTo(700, 6);
+    expect(p.y).toBeCloseTo(450, 6);
   });
 });

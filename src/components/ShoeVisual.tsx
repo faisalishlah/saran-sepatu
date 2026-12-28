@@ -60,9 +60,11 @@ export function ShoeVisual({
           decoding="async"
           onLoad={() => setLoaded(true)}
           onError={() => setLoaded(true)}
-          className={`h-full w-full object-contain p-0.5 drop-shadow-[0_6px_12px_rgba(15,23,42,0.16)] transition-opacity duration-200 ${
-            loaded ? 'opacity-100' : 'opacity-0'
-          }`}
+          className={`h-full w-full object-contain p-0.5 transition-opacity duration-200 ${
+            showShadow
+              ? 'drop-shadow-[0_10px_18px_rgba(0,0,0,0.13)]'
+              : 'drop-shadow-[0_4px_8px_rgba(0,0,0,0.09)]'
+          } ${loaded ? 'opacity-100' : 'opacity-0'}`}
         />
       </div>
     );

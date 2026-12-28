@@ -2,6 +2,7 @@ import { formatIdrShort, getEstimatedPriceRange } from '@/lib/format';
 import type { RunningShoe } from '@/lib/types';
 
 export const PRICE_HISTORY_ANCHOR_DATE = '2026-12-28';
+export const PRICE_HISTORY_ENABLED: boolean = false;
 
 const ANCHOR_UTC_MS = Date.UTC(2026, 11, 28);
 const DAY_MS = 86_400_000;

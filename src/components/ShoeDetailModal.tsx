@@ -19,6 +19,7 @@ import type { MatchBadge, RunningShoe } from '@/lib/types';
 import { ShoeVisual } from './ShoeVisual';
 import { ShoeSpecMeters } from './ShoeSpecMeters';
 import { PriceHistoryCard } from './PriceHistoryCard';
+import { PRICE_HISTORY_ENABLED } from '@/lib/price-history';
 import { useCompare } from '@/context/CompareContext';
 import {
   getOfficialStoreLink,
@@ -249,10 +250,12 @@ export function ShoeDetailModal({
               </div>
             )}
 
-            {/* Price History Simulation */}
-            <div className="mt-4">
-              <PriceHistoryCard shoe={shoe} variant="compact" />
-            </div>
+            {/* Price History Simulation (gated until live API data is connected) */}
+            {PRICE_HISTORY_ENABLED && (
+              <div className="mt-4">
+                <PriceHistoryCard shoe={shoe} variant="compact" />
+              </div>
+            )}
 
             {/* Primary Affiliate Buy CTAs */}
             <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">

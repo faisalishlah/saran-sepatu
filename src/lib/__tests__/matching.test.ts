@@ -689,6 +689,31 @@ describe('Threads-inspired filters & beginner pace insights', () => {
     expect(catalogQuery).toContain('dark=1');
     expect(catalogQuery).toContain('dailywear=1');
   });
+
+  it('honors isDarkPhoto, enforces price bounds, and keeps guide local count in sync', () => {
+    expect(isDarkColorway(getShoeBySlug('hoka-clifton-9')!)).toBe(false);
+    expect(isDarkColorway(getShoeBySlug('adidas-adizero-evo-sl')!)).toBe(false);
+    expect(isDarkColorway(getShoeBySlug('asics-gel-nimbus-27')!)).toBe(true);
+    expect(isDarkColorway(getShoeBySlug('saucony-triumph-22')!)).toBe(true);
+    expect(isDarkColorway(getShoeBySlug('kanky-story-nobeta')!)).toBe(true);
+    expect(isDarkColorway(getShoeBySlug('unerd-sombra')!)).toBe(true);
+    expect(isDarkColorway(getShoeBySlug('skechers-max-cushioning-elite-2-0')!)).toBe(true);
+    expect(isDarkColorway(getShoeBySlug('910-nineten-fuuto-revenge')!)).toBe(true);
+
+    for (const shoe of RUNNING_SHOES) {
+      expect(shoe.priceMinIdr).toBeDefined();
+      expect(shoe.priceMaxIdr).toBeDefined();
+      expect(shoe.priceMinIdr!).toBeLessThanOrEqual(shoe.priceIdr);
+      expect(shoe.priceIdr).toBeLessThanOrEqual(shoe.priceMaxIdr!);
+    }
+
+    expect(getShoeBySlug('specs-airglide')!.priceIdr).toBeLessThanOrEqual(500_000);
+
+    const localGuide = RUNNING_GUIDES.find((g) => g.slug === 'sepatu-lari-lokal-terbaik')!;
+    const localCount = RUNNING_SHOES.filter((s) => s.brandOrigin === 'local').length;
+    expect(localGuide).toBeDefined();
+    expect(localGuide.heroLead).toContain(`${localCount} model lokal`);
+  });
 });
 
 

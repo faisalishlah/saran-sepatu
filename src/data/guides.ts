@@ -1,5 +1,9 @@
 import type { FinderAnswers, MatchResult, RunningShoe } from '@/lib/types';
 import { matchRunningShoes } from '@/lib/matching/running-matcher';
+import shoesData from './categories/running/shoes.json';
+
+const LOCAL_SHOE_COUNT = shoesData.filter((s) => s.brandOrigin === 'local').length;
+const BUDGET_500K_COUNT = shoesData.filter((s) => s.priceIdr <= 500_000).length;
 
 export interface ShoeGuide {
   slug: string;
@@ -25,8 +29,7 @@ export const RUNNING_GUIDES: ShoeGuide[] = [
     metaTitle: 'Sepatu Lari Lokal Terbaik 2026 (Ortuseight, 910, Mills, Kanky, Ardiles)',
     metaDescription:
       'Kurasi sepatu lari brand lokal Indonesia terbaik berdasarkan berat, bantalan, dan kisaran harga pasaran. Lengkap dengan panduan ukuran & kekurangan jujur.',
-    heroLead:
-      'Kualitas sepatu lari lokal Indonesia kini mampu bersaing di level latihan harian hingga race day dengan harga jauh lebih ramah kantong. Berikut pilihan terkurasi dari 63 model lokal yang ada di database SaranSepatu.',
+    heroLead: `Kualitas sepatu lari lokal Indonesia kini mampu bersaing di level latihan harian hingga race day dengan harga jauh lebih ramah kantong. Berikut pilihan terkurasi dari ${LOCAL_SHOE_COUNT} model lokal yang ada di database SaranSepatu.`,
     buyingTips: [
       'Cek panduan ukuran per model — beberapa brand lokal memakai sizing EU sedikit lebih ramping pada seri tempo/race.',
       'Untuk lari santai harian, prioritaskan sepatu non-plat agar otot kaki tetap adaptif dan awet dipakai tiap hari.',
@@ -56,7 +59,7 @@ export const RUNNING_GUIDES: ShoeGuide[] = [
     shortTitle: 'Budget ≤ 500rb',
     metaTitle: 'Rekomendasi Sepatu Lari Budget 300rb – 500 Ribu Terbaik 2026',
     metaDescription:
-      'Daftar sepatu lari original di bawah Rp 500.000 untuk jogging, lari harian, dan pemula. Semua harga normal ≤ Rp 500rb lengkap dengan perbandingan spek.',
+      'Daftar sepatu lari original di bawah Rp 500.000 untuk jogging, lari harian, dan pemula. Semua harga normal acuan ≤ Rp 500rb lengkap dengan perbandingan spek.',
     heroLead:
       'Tidak perlu langsung membeli sepatu jutaan untuk mulai konsisten berlari. Daftar ini dikunci ketat pada model yang harga normal pasarannya berada di kisaran ≤ Rp 500.000 agar ramah kantong tanpa kompromi kenyamanan dasar.',
     buyingTips: [
@@ -70,7 +73,7 @@ export const RUNNING_GUIDES: ShoeGuide[] = [
     faqs: [
       {
         q: 'Apakah ada sepatu lari original yang bagus di bawah Rp 500 ribu?',
-        a: 'Ada banyak. Database SaranSepatu memuat 25+ model original ≤ Rp 500.000 dari brand lokal seperti 910 Nineten, Kanky, Mills, Ardiles, dan Specs.',
+        a: `Ada banyak. Database SaranSepatu memuat ${BUDGET_500K_COUNT} model original ≤ Rp 500.000 dari brand lokal seperti 910 Nineten, Kanky, Mills, Ardiles, dan Specs.`,
       },
       {
         q: 'Kenapa harga di marketplace bisa berbeda dari angka di panduan?',

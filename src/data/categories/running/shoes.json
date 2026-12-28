@@ -58,7 +58,8 @@
       "fit": "tts",
       "noteId": "True to size; terkenal cocok untuk profil kaki lebar Indonesia."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": false
   },
   {
     "id": "run-02",
@@ -95,11 +96,11 @@
       "Fleksibel dipakai untuk easy hingga tempo"
     ],
     "colorway": {
-      "primary": "#F8FAFC",
-      "secondary": "#E2E8F0",
+      "primary": "#0F766E",
+      "secondary": "#A3E635",
       "accent": "#2563EB",
       "outsole": "#1E293B",
-      "label": "White / Cobalt"
+      "label": "Teal / Lime / White"
     },
     "popularityScore": 91,
     "buyLinks": {
@@ -118,7 +119,8 @@
       "fit": "upsize_half",
       "noteId": "Toe-box agak ramping; kaki normal bisa TTS, kaki lebar sebaiknya +0,5."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": true
   },
   {
     "id": "run-03",
@@ -154,11 +156,11 @@
       "Bobot kompetitif 222 g dengan rocker terasa jelas"
     ],
     "colorway": {
-      "primary": "#0F172A",
-      "secondary": "#F1F5F9",
+      "primary": "#F8FAFC",
+      "secondary": "#F97316",
       "accent": "#F97316",
       "outsole": "#111827",
-      "label": "Black / Solar Orange"
+      "label": "White / Solar Orange"
     },
     "popularityScore": 95,
     "buyLinks": {
@@ -167,8 +169,8 @@
       "tokopediaQuery": "Ortuseight Hypersonic 2.0 original",
       "officialStoreUrl": "https://ortuseight.com/"
     },
-    "priceMinIdr": 1300000,
-    "priceMaxIdr": 1700000,
+    "priceMinIdr": 1050000,
+    "priceMaxIdr": 1699000,
     "consId": [
       "Terasa kaku jika dipakai jogging santai di pace lambat",
       "Ketahanan busa racing lebih singkat dibanding trainer harian",
@@ -178,7 +180,8 @@
       "fit": "upsize_half",
       "noteId": "Racing fit ketat khas karbon; naik +0,5 jika dipakai untuk marathon."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "run-04",
@@ -238,7 +241,8 @@
       "fit": "upsize_half",
       "noteId": "Upper tipis kompetisi; naik +0,5 untuk mencegah jari terjepit di jarak jauh."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "run-05",
@@ -247,7 +251,7 @@
     "name": "Hyperglide 3.0",
     "brand": "Ortuseight",
     "brandOrigin": "local",
-    "priceIdr": 599000,
+    "priceIdr": 699000,
     "terrain": [
       "road"
     ],
@@ -272,7 +276,7 @@
     "prosId": [
       "Bantalan lembut meredam benturan bagi pelari pemula",
       "Kerapatan busa awet untuk pemakaian rutin",
-      "Harga di bawah Rp 600 ribu"
+      "Harga normal kisaran Rp 600–700 ribuan"
     ],
     "colorway": {
       "primary": "#64748B",
@@ -288,8 +292,8 @@
       "tokopediaQuery": "Ortuseight Hyperglide 3.0 original",
       "officialStoreUrl": "https://ortuseight.com/"
     },
-    "priceMinIdr": 500000,
-    "priceMaxIdr": 650000,
+    "priceMinIdr": 520000,
+    "priceMaxIdr": 729000,
     "consId": [
       "Sensasi pijakan dan fit bisa berbeda tiap bentuk kaki — cek ukuran cm sebelum membeli",
       "Ketersediaan warna & ukuran populer dapat cepat berubah saat promo besar"
@@ -298,7 +302,8 @@
       "fit": "tts",
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": false
   },
   {
     "id": "run-06",
@@ -336,11 +341,11 @@
       "Cocok untuk kaki normal sampai agak lebar"
     ],
     "colorway": {
-      "primary": "#0F172A",
-      "secondary": "#F8FAFC",
+      "primary": "#CBD5E1",
+      "secondary": "#2563EB",
       "accent": "#2563EB",
       "outsole": "#334155",
-      "label": "Onyx / Cobalt"
+      "label": "Silver / Cobalt"
     },
     "popularityScore": 96,
     "buyLinks": {
@@ -358,7 +363,8 @@
       "fit": "tts",
       "noteId": "True to size dengan ruang jari ramah kaki lokal."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "run-07",
@@ -394,11 +400,11 @@
       "Alternatif ramah kantong dibanding super trainer impor"
     ],
     "colorway": {
-      "primary": "#E2E8F0",
-      "secondary": "#FFFFFF",
+      "primary": "#1E293B",
+      "secondary": "#38BDF8",
       "accent": "#EF4444",
       "outsole": "#0F172A",
-      "label": "Cloud / Crimson"
+      "label": "Dark Navy / Grey"
     },
     "popularityScore": 89,
     "buyLinks": {
@@ -417,7 +423,8 @@
       "fit": "upsize_half",
       "noteId": "Toe-box agak ramping; kaki normal bisa TTS, kaki lebar sebaiknya +0,5."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": true
   },
   {
     "id": "run-08",
@@ -451,15 +458,15 @@
     "summaryId": "Sepatu harian bernuansa klasik Jepang yang ringan, responsif, dan banyak dipilih untuk latihan rutin maupun mahasiswa yang baru mulai lari.",
     "prosId": [
       "Ringan dan responsif untuk pace 5:30 hingga 7:00",
-      "Harga terjangkau di kisaran Rp 500 ribuan",
+      "Harga terjangkau di kisaran Rp 400 ribuan",
       "Sirkulasi udara upper sangat baik"
     ],
     "colorway": {
-      "primary": "#DC2626",
+      "primary": "#111827",
       "secondary": "#F8FAFC",
       "accent": "#0F172A",
       "outsole": "#1F2937",
-      "label": "Ekiden Red / White"
+      "label": "Black / White"
     },
     "popularityScore": 88,
     "buyLinks": {
@@ -478,7 +485,8 @@
       "fit": "upsize_half",
       "noteId": "Potongan depan ramping untuk tempo/race; pertimbangkan +0,5 ukuran."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": true
   },
   {
     "id": "run-09",
@@ -514,11 +522,11 @@
       "Bantalan empuk untuk lari santai dan jalan kaki"
     ],
     "colorway": {
-      "primary": "#334155",
-      "secondary": "#F1F5F9",
+      "primary": "#F8FAFC",
+      "secondary": "#1E3A8A",
       "accent": "#10B981",
       "outsole": "#0F172A",
-      "label": "Graphite / Mint"
+      "label": "White / Navy"
     },
     "popularityScore": 84,
     "buyLinks": {
@@ -537,7 +545,8 @@
       "fit": "tts",
       "noteId": "True to size dengan heel cup stabil untuk daily/long run."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": false
   },
   {
     "id": "run-10",
@@ -574,11 +583,11 @@
       "Harga sangat kompetitif untuk kategori sepatu trail"
     ],
     "colorway": {
-      "primary": "#3F6212",
-      "secondary": "#D6D3D1",
+      "primary": "#111827",
+      "secondary": "#475569",
       "accent": "#F59E0B",
       "outsole": "#1C1917",
-      "label": "Forest / Amber"
+      "label": "Black / Dark Grey"
     },
     "popularityScore": 90,
     "buyLinks": {
@@ -597,7 +606,8 @@
       "fit": "upsize_half",
       "noteId": "Naik +0,5 ukuran agar kuku jari aman saat menuruni jalur trail."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": true
   },
   {
     "id": "run-11",
@@ -656,7 +666,8 @@
       "fit": "upsize_half",
       "noteId": "Racing fit cenderung rapat; naik +0,5 ukuran agar nyaman di jarak jauh."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "run-12",
@@ -717,7 +728,8 @@
       "fit": "upsize_half",
       "noteId": "Racing fit cenderung rapat; naik +0,5 ukuran agar nyaman di jarak jauh."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "run-13",
@@ -750,14 +762,14 @@
     "prosId": [
       "Dukungan tumit stabil mencegah kaki mudah goyang",
       "Opsi lokal langka dengan karakter stability",
-      "Harga ramah di bawah Rp 550 ribu"
+      "Harga ramah di bawah Rp 400 ribu"
     ],
     "colorway": {
-      "primary": "#0F172A",
-      "secondary": "#E2E8F0",
+      "primary": "#0EA5E9",
+      "secondary": "#EAB308",
       "accent": "#3B82F6",
       "outsole": "#111827",
-      "label": "Black / Blue"
+      "label": "Cyan / Neon Yellow"
     },
     "popularityScore": 80,
     "buyLinks": {
@@ -776,7 +788,8 @@
       "fit": "tts",
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": false
   },
   {
     "id": "run-14",
@@ -812,11 +825,11 @@
       "Harga jauh lebih hemat dibanding max-cushion impor"
     ],
     "colorway": {
-      "primary": "#E5E7EB",
-      "secondary": "#FFFFFF",
+      "primary": "#F8FAFC",
+      "secondary": "#06B6D4",
       "accent": "#14B8A6",
       "outsole": "#334155",
-      "label": "Chalk / Teal"
+      "label": "White / Pine Green / Cyan"
     },
     "popularityScore": 83,
     "buyLinks": {
@@ -834,7 +847,8 @@
       "fit": "tts",
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": false
   },
   {
     "id": "run-15",
@@ -870,11 +884,11 @@
       "Harga resmi terjangkau di mills.co.id"
     ],
     "colorway": {
-      "primary": "#F97316",
-      "secondary": "#FFFFFF",
+      "primary": "#1E293B",
+      "secondary": "#06B6D4",
       "accent": "#0F172A",
       "outsole": "#1E293B",
-      "label": "Tangerine / White"
+      "label": "Navy / Cyan / Hot Pink"
     },
     "popularityScore": 79,
     "buyLinks": {
@@ -892,7 +906,8 @@
       "fit": "upsize_half",
       "noteId": "Toe-box agak ramping; kaki normal bisa TTS, kaki lebar sebaiknya +0,5."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": true
   },
   {
     "id": "run-16",
@@ -929,11 +944,11 @@
       "Mudah ditemukan di toko resmi dan marketplace lokal"
     ],
     "colorway": {
-      "primary": "#2563EB",
-      "secondary": "#F8FAFC",
+      "primary": "#1F2937",
+      "secondary": "#111827",
       "accent": "#FACC15",
       "outsole": "#0F172A",
-      "label": "Cobalt / Gold"
+      "label": "Charcoal / Black"
     },
     "popularityScore": 85,
     "buyLinks": {
@@ -942,8 +957,8 @@
       "tokopediaQuery": "Specs Coanda SV Subs1 original",
       "officialStoreUrl": "https://www.specs.id/"
     },
-    "priceMinIdr": 600000,
-    "priceMaxIdr": 800000,
+    "priceMinIdr": 525000,
+    "priceMaxIdr": 749800,
     "consId": [
       "Kurang fleksibel untuk sekadar jalan kaki santai seharian",
       "Ruang jari (toe-box) agak ramping bagi pemilik kaki lebar"
@@ -952,7 +967,8 @@
       "fit": "upsize_half",
       "noteId": "Toe-box agak ramping; kaki normal bisa TTS, kaki lebar sebaiknya +0,5."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": true
   },
   {
     "id": "run-17",
@@ -988,11 +1004,11 @@
       "Outsole All-terrain rubber mencengkeram di aspal basah"
     ],
     "colorway": {
-      "primary": "#1E293B",
-      "secondary": "#F1F5F9",
+      "primary": "#F8FAFC",
+      "secondary": "#1E3A8A",
       "accent": "#38BDF8",
       "outsole": "#0F172A",
-      "label": "Charcoal / Ice"
+      "label": "White / Navy / Coral"
     },
     "popularityScore": 77,
     "buyLinks": {
@@ -1011,7 +1027,8 @@
       "fit": "tts",
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "run-18",
@@ -1071,7 +1088,8 @@
       "fit": "tts",
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": false
   },
   {
     "id": "run-19",
@@ -1131,7 +1149,8 @@
       "fit": "tts",
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": true
   },
   {
     "id": "run-20",
@@ -1167,11 +1186,11 @@
       "Ideal untuk race 5K dan 10K"
     ],
     "colorway": {
-      "primary": "#111827",
-      "secondary": "#F8FAFC",
+      "primary": "#F8FAFC",
+      "secondary": "#0D9488",
       "accent": "#B8F200",
       "outsole": "#0F172A",
-      "label": "Stealth / Lime"
+      "label": "White / Teal"
     },
     "popularityScore": 83,
     "buyLinks": {
@@ -1190,7 +1209,8 @@
       "fit": "upsize_half",
       "noteId": "Racing fit cenderung rapat; naik +0,5 ukuran agar nyaman di jarak jauh."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "run-21",
@@ -1226,11 +1246,11 @@
       "Upper elastis tidak menekan punggung kaki"
     ],
     "colorway": {
-      "primary": "#475569",
+      "primary": "#111827",
       "secondary": "#F8FAFC",
       "accent": "#F97316",
       "outsole": "#1E293B",
-      "label": "Storm / Orange"
+      "label": "Black / White"
     },
     "popularityScore": 78,
     "buyLinks": {
@@ -1248,7 +1268,8 @@
       "fit": "tts",
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": true
   },
   {
     "id": "run-22",
@@ -1257,7 +1278,7 @@
     "name": "Story Honjo",
     "brand": "Kanky",
     "brandOrigin": "local",
-    "priceIdr": 318800,
+    "priceIdr": 348800,
     "terrain": [
       "road"
     ],
@@ -1284,11 +1305,11 @@
       "Mudah dipadukan dengan gaya kasual"
     ],
     "colorway": {
-      "primary": "#1C1917",
-      "secondary": "#F5F5F4",
+      "primary": "#A89F91",
+      "secondary": "#78716C",
       "accent": "#A8A29E",
       "outsole": "#292524",
-      "label": "Ink / Stone"
+      "label": "Khaki / Stone"
     },
     "popularityScore": 92,
     "buyLinks": {
@@ -1297,8 +1318,8 @@
       "tokopediaQuery": "Kanky Story Honjo original",
       "officialStoreUrl": "https://www.kanky.com/"
     },
-    "priceMinIdr": 250000,
-    "priceMaxIdr": 350000,
+    "priceMinIdr": 269000,
+    "priceMaxIdr": 359000,
     "consId": [
       "Responsivitas dan keawetan busa standar untuk jarak > 10 km",
       "Sensasi pijakan dan fit bisa berbeda tiap bentuk kaki — cek ukuran cm sebelum membeli"
@@ -1307,7 +1328,8 @@
       "fit": "tts",
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "run-23",
@@ -1368,7 +1390,8 @@
       "fit": "tts",
       "noteId": "True to size untuk kaki normal; kaki lebar pertimbangkan varian Wide atau +0,5."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": false
   },
   {
     "id": "run-24",
@@ -1427,7 +1450,8 @@
       "fit": "tts",
       "noteId": "True to size dengan bantalan heel collar tebal yang pas mengunci tumit."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": false
   },
   {
     "id": "run-25",
@@ -1463,11 +1487,11 @@
       "Favorit pelari jarak jauh untuk easy run"
     ],
     "colorway": {
-      "primary": "#0F172A",
-      "secondary": "#FFFFFF",
+      "primary": "#F8FAFC",
+      "secondary": "#DC2626",
       "accent": "#22D3EE",
       "outsole": "#1E293B",
-      "label": "Black / Glacier"
+      "label": "White / Crimson / Blue"
     },
     "popularityScore": 91,
     "buyLinks": {
@@ -1485,7 +1509,8 @@
       "fit": "tts",
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": false
   },
   {
     "id": "run-26",
@@ -1546,7 +1571,8 @@
       "fit": "upsize_half",
       "noteId": "Racing fit cenderung rapat; naik +0,5 ukuran agar nyaman di jarak jauh."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "run-27",
@@ -1606,7 +1632,8 @@
       "fit": "upsize_half",
       "noteId": "Potongan racing ramping; pelari Indonesia biasanya naik +0,5 ukuran."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "run-28",
@@ -1615,7 +1642,7 @@
     "name": "Alphafly 3",
     "brand": "Nike",
     "brandOrigin": "global",
-    "priceIdr": 4299000,
+    "priceIdr": 4089000,
     "terrain": [
       "road"
     ],
@@ -1653,8 +1680,8 @@
       "tokopediaQuery": "Nike Alphafly 3 original",
       "officialStoreUrl": "https://www.nike.com/id/w/running-shoes-37v7jzy7ok"
     },
-    "priceMinIdr": 3600000,
-    "priceMaxIdr": 4600000,
+    "priceMinIdr": 2800000,
+    "priceMaxIdr": 4199000,
     "consId": [
       "Terasa kaku jika dipakai jogging santai di pace lambat",
       "Ketahanan busa racing lebih singkat dibanding trainer harian",
@@ -1664,7 +1691,8 @@
       "fit": "upsize_half",
       "noteId": "Midfoot sempit dan lockdown ketat; disarankan naik +0,5 ukuran."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "run-29",
@@ -1722,7 +1750,8 @@
       "fit": "upsize_half",
       "noteId": "Naik +0,5 ukuran untuk ruang jari ekstra saat menuruni jalur trail."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": false
   },
   {
     "id": "run-30",
@@ -1773,8 +1802,8 @@
       "tokopediaQuery": "Adidas Adizero SL2 original",
       "officialStoreUrl": "https://www.adidas.co.id/running/shoes.html"
     },
-    "priceMinIdr": 1600000,
-    "priceMaxIdr": 2100000,
+    "priceMinIdr": 1199000,
+    "priceMaxIdr": 2099000,
     "consId": [
       "Ruang jari (toe-box) agak ramping bagi pemilik kaki lebar",
       "Sensasi pijakan dan fit bisa berbeda tiap bentuk kaki — cek ukuran cm sebelum membeli"
@@ -1783,7 +1812,8 @@
       "fit": "upsize_half",
       "noteId": "Panjang sedikit pendek di bagian depan; banyak pelari naik +0,5 ukuran."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": false
   },
   {
     "id": "run-31",
@@ -1820,11 +1850,11 @@
       "Serba bisa untuk daily cepat hingga long run progresif"
     ],
     "colorway": {
-      "primary": "#0F172A",
-      "secondary": "#FFFFFF",
+      "primary": "#F8FAFC",
+      "secondary": "#111827",
       "accent": "#F8FAFC",
       "outsole": "#111827",
-      "label": "Core Black / White"
+      "label": "White / Core Black"
     },
     "popularityScore": 97,
     "buyLinks": {
@@ -1843,7 +1873,8 @@
       "fit": "tts",
       "noteId": "True to size untuk kaki normal; kaki lebar sebaiknya naik +0,5."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "run-32",
@@ -1852,7 +1883,7 @@
     "name": "Adizero Boston 12",
     "brand": "Adidas",
     "brandOrigin": "global",
-    "priceIdr": 2600000,
+    "priceIdr": 2300000,
     "terrain": [
       "road",
       "track"
@@ -1893,8 +1924,8 @@
       "tokopediaQuery": "Adidas Adizero Boston 12 original",
       "officialStoreUrl": "https://www.adidas.co.id/running/shoes.html"
     },
-    "priceMinIdr": 2100000,
-    "priceMaxIdr": 2800000,
+    "priceMinIdr": 1750000,
+    "priceMaxIdr": 2400000,
     "consId": [
       "Kurang fleksibel untuk sekadar jalan kaki santai seharian",
       "Ruang jari (toe-box) agak ramping bagi pemilik kaki lebar",
@@ -1904,7 +1935,8 @@
       "fit": "tts",
       "noteId": "Cukup pas sesuai ukuran; ikat tali agak rapat karena midfoot sedikit lapang."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "run-33",
@@ -1951,7 +1983,7 @@
       "tokopediaQuery": "Adidas Adizero Adios Pro 4 original",
       "officialStoreUrl": "https://www.adidas.co.id/running/shoes.html"
     },
-    "priceMinIdr": 3300000,
+    "priceMinIdr": 2899000,
     "priceMaxIdr": 4200000,
     "consId": [
       "Terasa kaku jika dipakai jogging santai di pace lambat",
@@ -1962,7 +1994,8 @@
       "fit": "upsize_half",
       "noteId": "Fit kompetisi rapat dengan toe-box meruncing; naik +0,5 ukuran lebih aman."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "run-34",
@@ -2020,7 +2053,8 @@
       "fit": "tts",
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": false
   },
   {
     "id": "run-35",
@@ -2077,7 +2111,8 @@
       "fit": "upsize_half",
       "noteId": "Naik +0,5 ukuran untuk ruang jari ekstra saat menuruni jalur trail."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": false
   },
   {
     "id": "run-36",
@@ -2114,11 +2149,11 @@
       "Upper jacquard sangat nyaman dan breathable"
     ],
     "colorway": {
-      "primary": "#0F172A",
-      "secondary": "#FFFFFF",
+      "primary": "#111827",
+      "secondary": "#38BDF8",
       "accent": "#38BDF8",
       "outsole": "#1E293B",
-      "label": "Black / Wave Teal"
+      "label": "Black / Blue Fade"
     },
     "popularityScore": 99,
     "buyLinks": {
@@ -2137,7 +2172,8 @@
       "fit": "tts",
       "noteId": "True to size dengan ruang depan lega dan ramah kaki normal hingga lebar."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": true
   },
   {
     "id": "run-37",
@@ -2198,7 +2234,8 @@
       "fit": "tts",
       "noteId": "True to size; volume dalam cukup lapang untuk lari jarak jauh."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": false
   },
   {
     "id": "run-38",
@@ -2257,7 +2294,8 @@
       "fit": "tts",
       "noteId": "True to size; tersedia opsi lebar dan nyaman bagi flat foot."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": true
   },
   {
     "id": "run-39",
@@ -2293,11 +2331,11 @@
       "Upper terasa seperti kaus kaki lembut"
     ],
     "colorway": {
-      "primary": "#E2E8F0",
-      "secondary": "#FFFFFF",
+      "primary": "#111827",
+      "secondary": "#4B5563",
       "accent": "#0F172A",
       "outsole": "#334155",
-      "label": "Glacier / Black"
+      "label": "Black / Graphite Grey"
     },
     "popularityScore": 92,
     "buyLinks": {
@@ -2316,7 +2354,8 @@
       "fit": "tts",
       "noteId": "True to size dengan heel collar empuk dan ruang jari proporsional."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": true
   },
   {
     "id": "run-40",
@@ -2375,7 +2414,8 @@
       "fit": "upsize_half",
       "noteId": "Racing fit cenderung rapat; naik +0,5 ukuran agar nyaman di jarak jauh."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "run-41",
@@ -2434,7 +2474,8 @@
       "fit": "upsize_half",
       "noteId": "Upper super-tipis racing fit; pertimbangkan naik +0,5 untuk marathon."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "run-42",
@@ -2494,7 +2535,8 @@
       "fit": "upsize_half",
       "noteId": "Naik +0,5 ukuran untuk ruang jari ekstra saat menuruni jalur trail."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": false
   },
   {
     "id": "run-43",
@@ -2531,11 +2573,11 @@
       "Tersedia opsi Wide yang sangat nyaman"
     ],
     "colorway": {
-      "primary": "#0F172A",
-      "secondary": "#FFFFFF",
+      "primary": "#F97316",
+      "secondary": "#0EA5E9",
       "accent": "#E2E8F0",
       "outsole": "#1E293B",
-      "label": "Black / White"
+      "label": "Cerise / Cloudless"
     },
     "popularityScore": 96,
     "buyLinks": {
@@ -2544,8 +2586,8 @@
       "tokopediaQuery": "Hoka Clifton 9 original",
       "officialStoreUrl": "https://www.hoka.com/en/id/"
     },
-    "priceMinIdr": 2000000,
-    "priceMaxIdr": 2600000,
+    "priceMinIdr": 1399000,
+    "priceMaxIdr": 2550000,
     "consId": [
       "Sensasi pijakan dan fit bisa berbeda tiap bentuk kaki — cek ukuran cm sebelum membeli",
       "Ketersediaan warna & ukuran populer dapat cepat berubah saat promo besar"
@@ -2554,7 +2596,8 @@
       "fit": "tts",
       "noteId": "True to size; kaki sangat lebar bisa mempertimbangkan naik +0,5 atau Wide."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": false
   },
   {
     "id": "run-44",
@@ -2592,11 +2635,11 @@
       "Transisi halus berkat drop rendah 5 mm"
     ],
     "colorway": {
-      "primary": "#2563EB",
-      "secondary": "#FFFFFF",
+      "primary": "#111827",
+      "secondary": "#F97316",
       "accent": "#FACC15",
       "outsole": "#0F172A",
-      "label": "Electric Cobalt / White"
+      "label": "Black / Electric Tangerine"
     },
     "popularityScore": 91,
     "buyLinks": {
@@ -2615,7 +2658,8 @@
       "fit": "upsize_half",
       "noteId": "Potongan midfoot & toe-box agak ramping; sering butuh +0,5 ukuran."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": true
   },
   {
     "id": "run-45",
@@ -2664,8 +2708,8 @@
       "tokopediaQuery": "Hoka Bondi 9 original",
       "officialStoreUrl": "https://www.hoka.com/en/id/"
     },
-    "priceMinIdr": 2400000,
-    "priceMaxIdr": 3100000,
+    "priceMinIdr": 2099000,
+    "priceMaxIdr": 2950000,
     "consId": [
       "Bobot tergolong berat untuk sesi interval atau tempo cepat",
       "Stack tinggi bisa terasa agak mengayun saat tikungan tajam"
@@ -2674,7 +2718,8 @@
       "fit": "tts",
       "noteId": "True to size dengan platform stabil dan ruang nyaman."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": false
   },
   {
     "id": "run-46",
@@ -2732,7 +2777,8 @@
       "fit": "tts",
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": false
   },
   {
     "id": "run-47",
@@ -2766,11 +2812,11 @@
       "Drop 5 mm natural untuk pelari midfoot"
     ],
     "colorway": {
-      "primary": "#0EA5E9",
-      "secondary": "#FFFFFF",
+      "primary": "#111827",
+      "secondary": "#0EA5E9",
       "accent": "#F97316",
       "outsole": "#0F172A",
-      "label": "Cerulean / Flame"
+      "label": "Black / Multi"
     },
     "popularityScore": 85,
     "buyLinks": {
@@ -2789,7 +2835,8 @@
       "fit": "upsize_half",
       "noteId": "Racing fit cenderung rapat; naik +0,5 ukuran agar nyaman di jarak jauh."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": true
   },
   {
     "id": "run-48",
@@ -2849,7 +2896,8 @@
       "fit": "upsize_half",
       "noteId": "Terkenal ramping di area jari; disarankan naik +0,5 ukuran untuk trail."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": false
   },
   {
     "id": "run-49",
@@ -2858,7 +2906,7 @@
     "name": "FuelCell Rebel v4",
     "brand": "New Balance",
     "brandOrigin": "global",
-    "priceIdr": 2499000,
+    "priceIdr": 2399000,
     "terrain": [
       "road",
       "track"
@@ -2900,8 +2948,8 @@
       "tokopediaQuery": "New Balance FuelCell Rebel v4 original",
       "officialStoreUrl": "https://www.newbalance.co.id/running.html"
     },
-    "priceMinIdr": 2000000,
-    "priceMaxIdr": 2700000,
+    "priceMinIdr": 1550000,
+    "priceMaxIdr": 2450000,
     "consId": [
       "Sensasi pijakan dan fit bisa berbeda tiap bentuk kaki — cek ukuran cm sebelum membeli",
       "Ketersediaan warna & ukuran populer dapat cepat berubah saat promo besar"
@@ -2910,7 +2958,8 @@
       "fit": "tts",
       "noteId": "Potongan forefoot cukup lapang; pas true to size untuk kaki normal-lebar."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "run-50",
@@ -2919,7 +2968,7 @@
     "name": "Fresh Foam X 1080v14",
     "brand": "New Balance",
     "brandOrigin": "global",
-    "priceIdr": 2599000,
+    "priceIdr": 2799000,
     "terrain": [
       "road"
     ],
@@ -2946,11 +2995,11 @@
       "Stabilitas samping lebih baik dibanding v13"
     ],
     "colorway": {
-      "primary": "#0F172A",
+      "primary": "#BFDBFE",
       "secondary": "#F8FAFC",
       "accent": "#94A3B8",
       "outsole": "#1E293B",
-      "label": "Black / Metallic Silver"
+      "label": "Ice Blue / Sea Salt"
     },
     "popularityScore": 94,
     "buyLinks": {
@@ -2959,8 +3008,8 @@
       "tokopediaQuery": "New Balance Fresh Foam X 1080v14 original",
       "officialStoreUrl": "https://www.newbalance.co.id/running.html"
     },
-    "priceMinIdr": 2100000,
-    "priceMaxIdr": 2800000,
+    "priceMinIdr": 1750000,
+    "priceMaxIdr": 2850000,
     "consId": [
       "Bobot tergolong berat untuk sesi interval atau tempo cepat",
       "Sensasi pijakan dan fit bisa berbeda tiap bentuk kaki — cek ukuran cm sebelum membeli"
@@ -2969,7 +3018,8 @@
       "fit": "tts",
       "noteId": "True to size dan terkenal ramah kaki lebar."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": false
   },
   {
     "id": "run-51",
@@ -3027,7 +3077,8 @@
       "fit": "tts",
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": false
   },
   {
     "id": "run-52",
@@ -3086,7 +3137,8 @@
       "fit": "upsize_half",
       "noteId": "Racing fit cenderung rapat; naik +0,5 ukuran agar nyaman di jarak jauh."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "run-53",
@@ -3145,7 +3197,8 @@
       "fit": "upsize_half",
       "noteId": "Toe-box agak ramping; kaki normal bisa TTS, kaki lebar sebaiknya +0,5."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "run-54",
@@ -3203,7 +3256,8 @@
       "fit": "tts",
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": false
   },
   {
     "id": "run-55",
@@ -3239,11 +3293,11 @@
       "Sangat nyaman dan awet untuk ratusan kilometer"
     ],
     "colorway": {
-      "primary": "#1D4ED8",
-      "secondary": "#F1F5F9",
+      "primary": "#111827",
+      "secondary": "#F8FAFC",
       "accent": "#10B981",
       "outsole": "#0F172A",
-      "label": "Peacoat / Mint"
+      "label": "Black / White"
     },
     "popularityScore": 86,
     "buyLinks": {
@@ -3261,7 +3315,8 @@
       "fit": "tts",
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": true
   },
   {
     "id": "run-56",
@@ -3298,11 +3353,11 @@
       "Cukup lincah ketika diajak naik ke pace tempo"
     ],
     "colorway": {
-      "primary": "#0F172A",
+      "primary": "#2563EB",
       "secondary": "#F8FAFC",
       "accent": "#2563EB",
       "outsole": "#1E293B",
-      "label": "Obsidian / Cobalt"
+      "label": "Cobalt Blue / White"
     },
     "popularityScore": 88,
     "buyLinks": {
@@ -3320,7 +3375,8 @@
       "fit": "tts",
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": false
   },
   {
     "id": "910-haze-2-0",
@@ -3358,11 +3414,11 @@
       "Harga sangat bersahabat di kelas sepatu lokal"
     ],
     "colorway": {
-      "primary": "#111318",
-      "secondary": "#0D9488",
+      "primary": "#06B6D4",
+      "secondary": "#111827",
       "accent": "#FF4D1C",
       "outsole": "#1E293B",
-      "label": "Black / Tosca / Orange"
+      "label": "Tosca / Black"
     },
     "popularityScore": 91,
     "buyLinks": {
@@ -3379,7 +3435,8 @@
       "fit": "tts",
       "noteId": "True to size; upper knit adaptif mengikuti bentuk kaki."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": true
   },
   {
     "id": "910-haze-veloce",
@@ -3440,7 +3497,8 @@
       "fit": "upsize_half",
       "noteId": "Toe-box agak ramping; kaki normal bisa TTS, kaki lebar sebaiknya +0,5."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "910-haze-meridian",
@@ -3499,7 +3557,8 @@
       "fit": "tts",
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": false
   },
   {
     "id": "910-haze-tempo-2-0",
@@ -3559,7 +3618,8 @@
       "fit": "upsize_half",
       "noteId": "Toe-box agak ramping; kaki normal bisa TTS, kaki lebar sebaiknya +0,5."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "910-geist-ekiden-elite-x2",
@@ -3618,7 +3678,8 @@
       "fit": "upsize_half",
       "noteId": "Racing fit ketat; naik +0,5 untuk kenyamanan jarak 21K–42K."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "910-aurorun-stride",
@@ -3676,7 +3737,8 @@
       "fit": "tts",
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": false
   },
   {
     "id": "910-yuza-mars-jezero",
@@ -3735,7 +3797,8 @@
       "fit": "upsize_half",
       "noteId": "Naik +0,5 ukuran untuk ruang jari ekstra saat menuruni jalur trail."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": true
   },
   {
     "id": "910-haze-strike-pro",
@@ -3794,7 +3857,8 @@
       "fit": "upsize_half",
       "noteId": "Toe-box agak ramping; kaki normal bisa TTS, kaki lebar sebaiknya +0,5."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "mills-enerpro-r26",
@@ -3828,7 +3892,7 @@
     "prosId": [
       "Kombinasi busa responsif dan plat karbon full-length",
       "Upper super tipis sangat ringan di cuaca panas",
-      "Value karbon lokal luar biasa di kelas Rp 1,2 jt-an"
+      "Value karbon lokal luar biasa di kelas Rp 1,3 jt-an"
     ],
     "colorway": {
       "primary": "#EAB308",
@@ -3853,7 +3917,8 @@
       "fit": "upsize_half",
       "noteId": "Racing fit cenderung rapat; naik +0,5 ukuran agar nyaman di jarak jauh."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "mills-enerstrike-zenith-m2",
@@ -3912,7 +3977,8 @@
       "fit": "tts",
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "mills-dynaplate-rush-m2",
@@ -3972,7 +4038,8 @@
       "fit": "upsize_half",
       "noteId": "Toe-box agak ramping; kaki normal bisa TTS, kaki lebar sebaiknya +0,5."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "mills-treximo-fury",
@@ -4030,7 +4097,8 @@
       "fit": "upsize_half",
       "noteId": "Toe-box agak ramping; kaki normal bisa TTS, kaki lebar sebaiknya +0,5."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "mills-treximo-wave",
@@ -4061,7 +4129,7 @@
     "stackHeelMm": 33,
     "foamTech": "Phylon Soft Wave",
     "upperMaterial": "Air Mesh + Synthetic Overlay",
-    "summaryId": "Sepatu lari pemula ekonomis di bawah Rp 450rb yang ideal untuk jogging santai CFD, jalan cepat, dan olahraga rutin.",
+    "summaryId": "Sepatu lari pemula ekonomis harga normal di bawah Rp 450rb yang ideal untuk jogging santai CFD, jalan cepat, dan olahraga rutin.",
     "prosId": [
       "Sangat terjangkau untuk pelari baru budget ketat",
       "Bantalan nyaman untuk jalan santai maupun jog 3–5K",
@@ -4089,7 +4157,8 @@
       "fit": "tts",
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "mills-specter-2-0",
@@ -4147,7 +4216,8 @@
       "fit": "upsize_half",
       "noteId": "Toe-box agak ramping; kaki normal bisa TTS, kaki lebar sebaiknya +0,5."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "ortuseight-hyperblast-2-1",
@@ -4206,7 +4276,8 @@
       "fit": "tts",
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": false
   },
   {
     "id": "ortuseight-hyperblast-encore",
@@ -4237,7 +4308,7 @@
     "stackHeelMm": 36,
     "foamTech": "Cumulus Foam + OrtShox",
     "upperMaterial": "Ortflow Engineered Mesh",
-    "summaryId": "Varian value keluarga Hyperblast yang dirancang khusus untuk lari santai jarak jauh dan pemula yang mencari sepatu empuk di bawah Rp 550rb.",
+    "summaryId": "Varian value keluarga Hyperblast yang dirancang khusus untuk lari santai jarak jauh dan pemula yang mencari sepatu empuk harga normal di bawah Rp 550rb.",
     "prosId": [
       "Harga sangat ramah di bawah Hyperblast 2.0/2.1",
       "Midsole nyaman melindungi sendi untuk lari pelan",
@@ -4245,10 +4316,10 @@
     ],
     "colorway": {
       "primary": "#1C1917",
-      "secondary": "#44403C",
+      "secondary": "#0F766E",
       "accent": "#84CC16",
       "outsole": "#0F172A",
-      "label": "Sacramento / Camo"
+      "label": "Dark Camo / Black"
     },
     "popularityScore": 87,
     "buyLinks": {
@@ -4265,7 +4336,8 @@
       "fit": "tts",
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": true
   },
   {
     "id": "ortuseight-hyperdrive-3-0",
@@ -4325,7 +4397,8 @@
       "fit": "upsize_half",
       "noteId": "Toe-box agak ramping; kaki normal bisa TTS, kaki lebar sebaiknya +0,5."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "specs-airglide",
@@ -4334,9 +4407,9 @@
     "name": "Airglide",
     "brand": "Specs",
     "brandOrigin": "local",
-    "priceIdr": 549800,
-    "priceMinIdr": 460000,
-    "priceMaxIdr": 580000,
+    "priceIdr": 399800,
+    "priceMinIdr": 320000,
+    "priceMaxIdr": 420000,
     "terrain": [
       "road"
     ],
@@ -4383,7 +4456,8 @@
       "fit": "upsize_half",
       "noteId": "Toe-box agak ramping; kaki normal bisa TTS, kaki lebar sebaiknya +0,5."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": true
   },
   {
     "id": "ardiles-nfinity-sense-pro-2-0",
@@ -4440,7 +4514,8 @@
       "fit": "upsize_half",
       "noteId": "Toe-box agak ramping; kaki normal bisa TTS, kaki lebar sebaiknya +0,5."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": false
   },
   {
     "id": "ardiles-nfinity-helios",
@@ -4470,7 +4545,7 @@
     "stackHeelMm": 33,
     "foamTech": "Evoblast Soft Foam",
     "upperMaterial": "Breathable Mesh",
-    "summaryId": "Sepatu lari harian Ardiles budget di bawah Rp 500rb yang populer di kalangan pelajar dan pelari pemula Indonesia.",
+    "summaryId": "Sepatu lari harian Ardiles budget harga normal di bawah Rp 500rb yang populer di kalangan pelajar dan pelari pemula Indonesia.",
     "prosId": [
       "Harga sangat ramah untuk sepatu lari pertama",
       "Fitting cukup lega untuk telapak kaki orang Indonesia",
@@ -4497,7 +4572,8 @@
       "fit": "tts",
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "kanky-solace",
@@ -4530,7 +4606,7 @@
     "upperMaterial": "Breathable Mesh Upper",
     "summaryId": "Sepatu easy running & harian terjangkau dari Kanky dengan midsole empuk dual-density dan outsole karet asli yang awet di jalanan kota.",
     "prosId": [
-      "Harga super ekonomis di bawah Rp 400rb",
+      "Harga normal ekonomis di bawah Rp 400rb",
       "Outsole pure rubber punya grip mantap di aspal",
       "Nyaman dipakai jalan jauh dan easy jogging"
     ],
@@ -4556,7 +4632,8 @@
       "fit": "tts",
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "puma-velocity-nitro-3",
@@ -4565,9 +4642,9 @@
     "name": "Velocity Nitro 3",
     "brand": "Puma",
     "brandOrigin": "global",
-    "priceIdr": 1999000,
-    "priceMinIdr": 1500000,
-    "priceMaxIdr": 2100000,
+    "priceIdr": 2619000,
+    "priceMinIdr": 1800000,
+    "priceMaxIdr": 2699000,
     "terrain": [
       "road"
     ],
@@ -4594,11 +4671,11 @@
       "Awet digunakan ratusan kilometer"
     ],
     "colorway": {
-      "primary": "#111318",
-      "secondary": "#334155",
+      "primary": "#111827",
+      "secondary": "#F97316",
       "accent": "#F97316",
       "outsole": "#0F172A",
-      "label": "Black / Fizzy Apple"
+      "label": "Black / Neon Citrus"
     },
     "popularityScore": 87,
     "buyLinks": {
@@ -4614,7 +4691,8 @@
       "fit": "upsize_half",
       "noteId": "Toe-box agak ramping; kaki normal bisa TTS, kaki lebar sebaiknya +0,5."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": true
   },
   {
     "id": "puma-deviate-nitro-3",
@@ -4624,8 +4702,8 @@
     "brand": "Puma",
     "brandOrigin": "global",
     "priceIdr": 2499000,
-    "priceMinIdr": 1900000,
-    "priceMaxIdr": 2600000,
+    "priceMinIdr": 1699000,
+    "priceMaxIdr": 2500000,
     "terrain": [
       "road",
       "track"
@@ -4675,7 +4753,8 @@
       "fit": "upsize_half",
       "noteId": "Racing fit cenderung rapat; naik +0,5 ukuran agar nyaman di jarak jauh."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": true
   },
   {
     "id": "puma-fast-r-nitro-elite-3",
@@ -4712,11 +4791,11 @@
       "Desain split-sole ikonik mencuri perhatian di garis start"
     ],
     "colorway": {
-      "primary": "#111318",
-      "secondary": "#F8FAFC",
+      "primary": "#F8FAFC",
+      "secondary": "#EF4444",
       "accent": "#94A3B8",
       "outsole": "#0F172A",
-      "label": "Black / Alpine Snow"
+      "label": "White / Glowing Red / Mint"
     },
     "popularityScore": 85,
     "buyLinks": {
@@ -4733,7 +4812,8 @@
       "fit": "upsize_half",
       "noteId": "Racing fit cenderung rapat; naik +0,5 ukuran agar nyaman di jarak jauh."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "puma-foreverrun-nitro",
@@ -4791,7 +4871,8 @@
       "fit": "tts",
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": true
   },
   {
     "id": "on-cloudmonster-2",
@@ -4800,9 +4881,9 @@
     "name": "Cloudmonster 2",
     "brand": "On",
     "brandOrigin": "global",
-    "priceIdr": 2999000,
-    "priceMinIdr": 2500000,
-    "priceMaxIdr": 3200000,
+    "priceIdr": 3200000,
+    "priceMinIdr": 2650000,
+    "priceMaxIdr": 3350000,
     "terrain": [
       "road"
     ],
@@ -4850,7 +4931,8 @@
       "fit": "tts",
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": false
   },
   {
     "id": "on-cloudsurfer-2",
@@ -4907,7 +4989,8 @@
       "fit": "upsize_half",
       "noteId": "Toe-box agak ramping; kaki normal bisa TTS, kaki lebar sebaiknya +0,5."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": false
   },
   {
     "id": "on-cloudboom-strike",
@@ -4964,7 +5047,8 @@
       "fit": "upsize_half",
       "noteId": "Racing fit cenderung rapat; naik +0,5 ukuran agar nyaman di jarak jauh."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "salomon-ultra-glide-3",
@@ -4973,9 +5057,9 @@
     "name": "Ultra Glide 3",
     "brand": "Salomon",
     "brandOrigin": "global",
-    "priceIdr": 2499000,
-    "priceMinIdr": 2100000,
-    "priceMaxIdr": 2650000,
+    "priceIdr": 3499000,
+    "priceMinIdr": 2449000,
+    "priceMaxIdr": 3599000,
     "terrain": [
       "trail"
     ],
@@ -5023,7 +5107,8 @@
       "fit": "upsize_half",
       "noteId": "Naik +0,5 ukuran untuk ruang jari ekstra saat menuruni jalur trail."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": true
   },
   {
     "id": "salomon-xt-6",
@@ -5032,9 +5117,9 @@
     "name": "XT-6 GTX",
     "brand": "Salomon",
     "brandOrigin": "global",
-    "priceIdr": 3299000,
-    "priceMinIdr": 2700000,
-    "priceMaxIdr": 3500000,
+    "priceIdr": 4399000,
+    "priceMinIdr": 3600000,
+    "priceMaxIdr": 4500000,
     "terrain": [
       "trail"
     ],
@@ -5082,7 +5167,8 @@
       "fit": "upsize_half",
       "noteId": "Naik +0,5 ukuran untuk ruang jari ekstra saat menuruni jalur trail."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": true
   },
   {
     "id": "nike-pegasus-plus",
@@ -5142,7 +5228,8 @@
       "fit": "upsize_half",
       "noteId": "Toe-box agak ramping; kaki normal bisa TTS, kaki lebar sebaiknya +0,5."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "nike-structure-25",
@@ -5200,7 +5287,8 @@
       "fit": "tts",
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": false
   },
   {
     "id": "nike-winflo-11",
@@ -5257,7 +5345,8 @@
       "fit": "tts",
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": true
   },
   {
     "id": "nike-zegama-2",
@@ -5316,7 +5405,8 @@
       "fit": "upsize_half",
       "noteId": "Naik +0,5 ukuran untuk ruang jari ekstra saat menuruni jalur trail."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": false
   },
   {
     "id": "adidas-adizero-adios-pro-3",
@@ -5375,7 +5465,8 @@
       "fit": "tts",
       "noteId": "True to size; upper tipis agak kaku di awal sebelum break-in."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "adidas-adizero-takumi-sen-10",
@@ -5414,11 +5505,11 @@
       "Outsole Continental antiselip di trek maupun aspal"
     ],
     "colorway": {
-      "primary": "#111318",
-      "secondary": "#1E293B",
+      "primary": "#111827",
+      "secondary": "#F97316",
       "accent": "#F5F5F4",
       "outsole": "#0F172A",
-      "label": "Black / Off White"
+      "label": "Black / Spark"
     },
     "popularityScore": 84,
     "buyLinks": {
@@ -5435,7 +5526,8 @@
       "fit": "upsize_half",
       "noteId": "Potongan sangat ramping untuk lomba 5K–10K; naik +0,5 ukuran."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": true
   },
   {
     "id": "adidas-supernova-prima-2",
@@ -5493,7 +5585,8 @@
       "fit": "tts",
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": true
   },
   {
     "id": "asics-gel-cumulus-27",
@@ -5551,7 +5644,8 @@
       "fit": "tts",
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": false
   },
   {
     "id": "asics-gt-2000-13",
@@ -5609,7 +5703,8 @@
       "fit": "tts",
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": false
   },
   {
     "id": "asics-metaspeed-edge-paris",
@@ -5666,7 +5761,8 @@
       "fit": "upsize_half",
       "noteId": "Racing fit rapat; naik +0,5 jika kaki agak lebar."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "hoka-mach-x-2",
@@ -5725,7 +5821,8 @@
       "fit": "upsize_half",
       "noteId": "Toe-box agak ramping; kaki normal bisa TTS, kaki lebar sebaiknya +0,5."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": false
   },
   {
     "id": "hoka-cielo-x1-2-0",
@@ -5782,7 +5879,8 @@
       "fit": "upsize_half",
       "noteId": "Racing fit cenderung rapat; naik +0,5 ukuran agar nyaman di jarak jauh."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "hoka-rincon-4",
@@ -5840,7 +5938,8 @@
       "fit": "tts",
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": true
   },
   {
     "id": "new-balance-more-v5",
@@ -5898,7 +5997,8 @@
       "fit": "tts",
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": false
   },
   {
     "id": "new-balance-sc-trainer-v3",
@@ -5958,7 +6058,8 @@
       "fit": "upsize_half",
       "noteId": "Racing fit cenderung rapat; naik +0,5 ukuran agar nyaman di jarak jauh."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": true
   },
   {
     "id": "saucony-endorphin-pro-4",
@@ -6016,7 +6117,8 @@
       "fit": "upsize_half",
       "noteId": "Racing fit cenderung rapat; naik +0,5 ukuran agar nyaman di jarak jauh."
     },
-    "heavyRunnerFriendly": false
+    "heavyRunnerFriendly": false,
+    "isDarkPhoto": false
   },
   {
     "id": "saucony-triumph-22",
@@ -6054,11 +6156,11 @@
       "Cocok untuk pelari heel-striker dengan drop 10 mm"
     ],
     "colorway": {
-      "primary": "#FFFFFF",
-      "secondary": "#E2E8F0",
+      "primary": "#111827",
+      "secondary": "#F8FAFC",
       "accent": "#111318",
       "outsole": "#0F172A",
-      "label": "White / Black"
+      "label": "Black / White"
     },
     "popularityScore": 82,
     "buyLinks": {
@@ -6074,7 +6176,8 @@
       "fit": "tts",
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": true
   },
   {
     "id": "brooks-ghost-16",
@@ -6083,9 +6186,9 @@
     "name": "Ghost 16",
     "brand": "Brooks",
     "brandOrigin": "global",
-    "priceIdr": 2099000,
-    "priceMinIdr": 1650000,
-    "priceMaxIdr": 2250000,
+    "priceIdr": 2799000,
+    "priceMinIdr": 1400000,
+    "priceMaxIdr": 2899000,
     "terrain": [
       "road"
     ],
@@ -6132,7 +6235,8 @@
       "fit": "tts",
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": false
   },
   {
     "id": "mizuno-wave-rider-28",
@@ -6141,9 +6245,9 @@
     "name": "Wave Rider 28",
     "brand": "Mizuno",
     "brandOrigin": "global",
-    "priceIdr": 2299000,
-    "priceMinIdr": 1800000,
-    "priceMaxIdr": 2450000,
+    "priceIdr": 1799000,
+    "priceMinIdr": 999000,
+    "priceMaxIdr": 1999000,
     "terrain": [
       "road"
     ],
@@ -6190,7 +6294,8 @@
       "fit": "tts",
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
-    "heavyRunnerFriendly": true
+    "heavyRunnerFriendly": true,
+    "isDarkPhoto": false
   },
   {
     "id": "league-mask",
@@ -6223,7 +6328,7 @@
     "upperMaterial": "Breathable Mesh",
     "summaryId": "Sepatu lari uniseks super terjangkau dari League yang kerap promo ke Rp 215rb-an, ideal untuk jogging ringan dan olahraga harian pemula.",
     "prosId": [
-      "Harga sangat ramah di bawah Rp 300rb",
+      "Harga normal ramah di bawah Rp 300rb",
       "Toe-box cukup lega untuk kaki pemula Indonesia",
       "Bobot ringan untuk kategori sepatu ekonomis"
     ],
@@ -6250,7 +6355,8 @@
       "tiktokQuery": "League Mask sepatu lari",
       "tokopediaQuery": "League Mask sepatu lari original",
       "officialStoreUrl": "https://league-world.com/products/league-mask-u-black-grey-sepatu-running-pria"
-    }
+    },
+    "isDarkPhoto": false
   },
   {
     "id": "league-articuno",
@@ -6311,7 +6417,8 @@
       "tiktokQuery": "League Articuno sepatu lari",
       "tokopediaQuery": "League Articuno original",
       "officialStoreUrl": "https://www.league-world.com/"
-    }
+    },
+    "isDarkPhoto": false
   },
   {
     "id": "league-kumo-2",
@@ -6320,9 +6427,9 @@
     "name": "Kumo 2",
     "brand": "League",
     "brandOrigin": "local",
-    "priceIdr": 649000,
+    "priceIdr": 699000,
     "priceMinIdr": 450000,
-    "priceMaxIdr": 699000,
+    "priceMaxIdr": 729000,
     "terrain": [
       "road"
     ],
@@ -6346,7 +6453,7 @@
     "prosId": [
       "Bantalan tebal dan nyaman untuk easy run dan pemula BB berat",
       "Platform midsole lebar menjaga pijakan tetap stabil",
-      "Value melonjak saat diskon marketplace ke bawah Rp 550rb"
+      "Value melonjak saat promo marketplace ke kisaran Rp 450–550rb"
     ],
     "consId": [
       "Bobot terasa agak berat untuk lari cepat atau race",
@@ -6371,7 +6478,8 @@
       "tiktokQuery": "League Kumo 2 sepatu lari",
       "tokopediaQuery": "League Kumo 2 original",
       "officialStoreUrl": "https://www.league-world.com/"
-    }
+    },
+    "isDarkPhoto": true
   },
   {
     "id": "eagle-fury",
@@ -6380,9 +6488,9 @@
     "name": "Fury",
     "brand": "Eagle",
     "brandOrigin": "local",
-    "priceIdr": 299000,
+    "priceIdr": 319900,
     "priceMinIdr": 250000,
-    "priceMaxIdr": 340000,
+    "priceMaxIdr": 349000,
     "terrain": [
       "road",
       "track"
@@ -6419,18 +6527,19 @@
     },
     "heavyRunnerFriendly": false,
     "colorway": {
-      "primary": "#1E293B",
-      "secondary": "#E2E8F0",
+      "primary": "#E5E7EB",
+      "secondary": "#4D7C0F",
       "accent": "#EF4444",
       "outsole": "#0F172A",
-      "label": "Dark Grey / Red"
+      "label": "Off White / Olive"
     },
     "popularityScore": 73,
     "buyLinks": {
       "shopeeQuery": "Eagle Fury sepatu lari original",
       "tiktokQuery": "Eagle Fury sepatu lari",
       "tokopediaQuery": "Eagle Fury sepatu lari original"
-    }
+    },
+    "isDarkPhoto": false
   },
   {
     "id": "spotec-lauren",
@@ -6488,7 +6597,8 @@
       "shopeeQuery": "Spotec Lauren original",
       "tiktokQuery": "Spotec Lauren sepatu lari",
       "tokopediaQuery": "Spotec Lauren original"
-    }
+    },
+    "isDarkPhoto": false
   },
   {
     "id": "spotec-venture",
@@ -6497,9 +6607,9 @@
     "name": "Venture",
     "brand": "Spotec",
     "brandOrigin": "local",
-    "priceIdr": 349000,
-    "priceMinIdr": 285000,
-    "priceMaxIdr": 380000,
+    "priceIdr": 379900,
+    "priceMinIdr": 299000,
+    "priceMaxIdr": 399000,
     "terrain": [
       "road",
       "track"
@@ -6548,7 +6658,8 @@
       "shopeeQuery": "Spotec Venture original",
       "tiktokQuery": "Spotec Venture sepatu lari",
       "tokopediaQuery": "Spotec Venture original"
-    }
+    },
+    "isDarkPhoto": false
   },
   {
     "id": "mills-treximo-saga-v2",
@@ -6557,9 +6668,9 @@
     "name": "Treximo Saga V2",
     "brand": "Mills",
     "brandOrigin": "local",
-    "priceIdr": 349000,
-    "priceMinIdr": 225000,
-    "priceMaxIdr": 370000,
+    "priceIdr": 449000,
+    "priceMinIdr": 299000,
+    "priceMaxIdr": 469000,
     "terrain": [
       "road",
       "track"
@@ -6608,7 +6719,8 @@
       "tiktokQuery": "Mills Treximo Saga V2",
       "tokopediaQuery": "Mills Treximo Saga V2 original",
       "officialStoreUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-treximo-saga-v2-red-fiesta-black-neon-white-9101210"
-    }
+    },
+    "isDarkPhoto": false
   },
   {
     "id": "mills-enermax-nanoknit",
@@ -6640,7 +6752,7 @@
     "stackHeelMm": 35,
     "foamTech": "Mills Enermax Foam",
     "upperMaterial": "Nanoknit Breathable",
-    "summaryId": "Sepatu lari rajut ekonomis dengan busa Enermax empuk untuk pemula yang mencari kenyamanan maksimal di bawah Rp 350rb.",
+    "summaryId": "Sepatu lari rajut ekonomis dengan busa Enermax empuk untuk pemula yang mencari kenyamanan maksimal dengan harga normal di bawah Rp 350rb.",
     "prosId": [
       "Upper nanoknit fleksibel dan adem di iklim tropis",
       "Harga promo sangat kompetitif mulai Rp 250rb",
@@ -6669,7 +6781,8 @@
       "tiktokQuery": "Mills Enermax Nanoknit",
       "tokopediaQuery": "Mills Enermax Nanoknit original",
       "officialStoreUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-enermax-nanoknit-white-green-turquoise-9103107"
-    }
+    },
+    "isDarkPhoto": false
   },
   {
     "id": "mills-echo",
@@ -6716,11 +6829,11 @@
     },
     "heavyRunnerFriendly": false,
     "colorway": {
-      "primary": "#0F172A",
-      "secondary": "#F8FAFC",
+      "primary": "#111827",
+      "secondary": "#1F2937",
       "accent": "#94A3B8",
       "outsole": "#1E293B",
-      "label": "Black / White"
+      "label": "Triple Black"
     },
     "popularityScore": 74,
     "buyLinks": {
@@ -6728,7 +6841,8 @@
       "tiktokQuery": "Mills Echo running shoes",
       "tokopediaQuery": "Mills Echo sepatu lari original",
       "officialStoreUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-echo-black-white-9702302"
-    }
+    },
+    "isDarkPhoto": true
   },
   {
     "id": "mills-enermax-stream",
@@ -6762,7 +6876,7 @@
     "upperMaterial": "Engineered Mesh",
     "summaryId": "Trainer harian ekonomis dengan midsole Enermax 36 mm yang memberi keseimbangan empuk dan stabil untuk lari rutin 5K–10K.",
     "prosId": [
-      "Stack 36 mm cukup protektif untuk harga di bawah Rp 400rb",
+      "Stack 36 mm cukup protektif untuk harga normal di bawah Rp 400rb",
       "Transisi tumit ke ujung kaki halus untuk pace santai",
       "Breathability upper baik untuk lari sore di kota"
     ],
@@ -6789,7 +6903,8 @@
       "tiktokQuery": "Mills Enermax Stream",
       "tokopediaQuery": "Mills Enermax Stream original",
       "officialStoreUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-enermax-stream-black-magenta-white-9103203"
-    }
+    },
+    "isDarkPhoto": true
   },
   {
     "id": "mills-treximo-vision",
@@ -6849,7 +6964,8 @@
       "tiktokQuery": "Mills Treximo Vision",
       "tokopediaQuery": "Mills Treximo Vision original",
       "officialStoreUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-treximo-vision-black-dk-grey-white-9103405"
-    }
+    },
+    "isDarkPhoto": true
   },
   {
     "id": "mills-treximo-axelo",
@@ -6909,7 +7025,8 @@
       "tiktokQuery": "Mills Treximo Axelo",
       "tokopediaQuery": "Mills Treximo Axelo original",
       "officialStoreUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-treximo-axelo-white-java-cyan-fresh-orange-9109202"
-    }
+    },
+    "isDarkPhoto": false
   },
   {
     "id": "910-nineten-yuza",
@@ -6943,7 +7060,7 @@
     "upperMaterial": "Hyperweb Trail Mesh",
     "summaryId": "Pintu masuk trail running paling ramah kantong dari 910 Nineten dengan outsole ber-lug serbaguna untuk jalur tanah ringan, bukit, dan aspal penghubung.",
     "prosId": [
-      "Salah satu sepatu trail lokal termurah di bawah Rp 500rb",
+      "Salah satu sepatu trail lokal termurah dengan harga normal di bawah Rp 500rb",
       "Lug outsole cukup menggigit di jalur tanah kering dan kerikil",
       "Upper diperkuat overlay pelindung jari dari benturan batu"
     ],
@@ -6970,7 +7087,8 @@
       "tiktokQuery": "910 Yuza trail running",
       "tokopediaQuery": "910 Nineten Yuza trail original",
       "officialStoreUrl": "https://910.id/products/yuza-abu-muda-abu-tua"
-    }
+    },
+    "isDarkPhoto": false
   },
   {
     "id": "910-nineten-yuza-matterhorn-2-0",
@@ -6979,9 +7097,9 @@
     "name": "Yuza Matterhorn 2.0",
     "brand": "910 Nineten",
     "brandOrigin": "local",
-    "priceIdr": 529900,
-    "priceMinIdr": 460000,
-    "priceMaxIdr": 730000,
+    "priceIdr": 729900,
+    "priceMinIdr": 498000,
+    "priceMaxIdr": 750000,
     "terrain": [
       "trail"
     ],
@@ -7030,7 +7148,8 @@
       "tiktokQuery": "910 Yuza Matterhorn 2.0",
       "tokopediaQuery": "910 Yuza Matterhorn 2.0 original",
       "officialStoreUrl": "https://910.id/products/yuza-matterhorn-2-0-abu-putih-gading-hijau-tosca"
-    }
+    },
+    "isDarkPhoto": false
   },
   {
     "id": "910-nineten-haze-eternal",
@@ -7039,9 +7158,9 @@
     "name": "Haze Eternal",
     "brand": "910 Nineten",
     "brandOrigin": "local",
-    "priceIdr": 529900,
-    "priceMinIdr": 430000,
-    "priceMaxIdr": 560000,
+    "priceIdr": 499900,
+    "priceMinIdr": 420000,
+    "priceMaxIdr": 529900,
     "terrain": [
       "road"
     ],
@@ -7090,7 +7209,8 @@
       "tiktokQuery": "910 Haze Eternal",
       "tokopediaQuery": "910 Nineten Haze Eternal original",
       "officialStoreUrl": "https://910.id/products/haze-eternal-hitam-abu"
-    }
+    },
+    "isDarkPhoto": true
   },
   {
     "id": "kanky-story-gozen",
@@ -7150,7 +7270,8 @@
       "tiktokQuery": "Kanky Story Gozen",
       "tokopediaQuery": "Kanky Story Gozen original",
       "officialStoreUrl": "https://www.kanky.com/products/750172/sepatu-kanky-__-story-gozen"
-    }
+    },
+    "isDarkPhoto": true
   },
   {
     "id": "kanky-story-honjo-v2",
@@ -7159,9 +7280,9 @@
     "name": "Story Honjo V2",
     "brand": "Kanky",
     "brandOrigin": "local",
-    "priceIdr": 348800,
+    "priceIdr": 388800,
     "priceMinIdr": 279000,
-    "priceMaxIdr": 369000,
+    "priceMaxIdr": 399000,
     "terrain": [
       "road",
       "track"
@@ -7182,10 +7303,10 @@
     "stackHeelMm": 36,
     "foamTech": "Kanky Pure EVA + Memory Insole",
     "upperMaterial": "Engineered Mesh",
-    "summaryId": "Pembaruan dari seri viral Story Honjo dengan midsole lebih empuk, upper lebih rapi, dan kenyamanan kaki lebar di bawah Rp 350rb.",
+    "summaryId": "Pembaruan dari seri viral Story Honjo dengan midsole lebih empuk, upper lebih rapi, dan kenyamanan kaki lebar di kisaran Rp 300 ribuan.",
     "prosId": [
       "Peningkatan bantalan terasa lebih empuk dari Honjo V1",
-      "Ramah kaki lebar dengan harga sangat bersahabat (~Rp 349rb)",
+      "Ramah kaki lebar dengan harga sangat bersahabat (~Rp 389rb, sering promo Rp 279rb-an)",
       "Sangat nyaman untuk easy run 5K, walking, dan pemakaian seharian"
     ],
     "consId": [
@@ -7211,7 +7332,8 @@
       "tiktokQuery": "Kanky Story Honjo V2",
       "tokopediaQuery": "Kanky Story Honjo V2 original",
       "officialStoreUrl": "https://www.kanky.com/"
-    }
+    },
+    "isDarkPhoto": true
   },
   {
     "id": "ardiles-trail-gerbera-2-0",
@@ -7244,7 +7366,7 @@
     "upperMaterial": "Trail Mesh + TPU Guard",
     "summaryId": "Sepatu trail budget dari Ardiles yang dilengkapi lug grip solid dan pelindung kaki untuk pendakian cepat, bukit, dan trail run pemula.",
     "prosId": [
-      "Harga trail lokal sangat kompetitif di bawah Rp 500rb",
+      "Harga trail lokal sangat kompetitif dengan harga normal di bawah Rp 500rb",
       "Overlay TPU melindungi ujung kaki dari kerikil dan akar",
       "Outsole bergerigi stabil untuk jalur tanah kering hingga semi-basah"
     ],
@@ -7270,7 +7392,8 @@
       "shopeeQuery": "Ardiles Trail Gerbera 2.0 original",
       "tiktokQuery": "Ardiles Trail Gerbera 2.0",
       "tokopediaQuery": "Ardiles Trail Gerbera 2.0 original"
-    }
+    },
+    "isDarkPhoto": false
   },
   {
     "id": "ardiles-nfinity-runactive",
@@ -7304,7 +7427,7 @@
     "summaryId": "Trainer harian empuk seri Nfinity dengan harga promo kerap turun ke kisaran Rp 430rb — pas untuk pelari pemula yang mengutamakan kenyamanan lutut.",
     "prosId": [
       "Busa Evoblast+ empuk meredam benturan lari rutin 5K–15K",
-      "Sering masuk promo di bawah Rp 450rb di marketplace",
+      "Saat promo sering turun di bawah Rp 450rb di marketplace",
       "Konstruksi heel collar nyaman dan minim risiko lecet"
     ],
     "consId": [
@@ -7329,7 +7452,8 @@
       "shopeeQuery": "Ardiles Nfinity Runactive original",
       "tiktokQuery": "Ardiles Nfinity Runactive",
       "tokopediaQuery": "Ardiles Nfinity Runactive original"
-    }
+    },
+    "isDarkPhoto": false
   },
   {
     "id": "ortuseight-sierra",
@@ -7338,9 +7462,9 @@
     "name": "Sierra",
     "brand": "Ortuseight",
     "brandOrigin": "local",
-    "priceIdr": 1019000,
+    "priceIdr": 1199000,
     "priceMinIdr": 840000,
-    "priceMaxIdr": 1049000,
+    "priceMaxIdr": 1249000,
     "terrain": [
       "trail"
     ],
@@ -7389,7 +7513,8 @@
       "tiktokQuery": "Ortuseight Sierra trail",
       "tokopediaQuery": "Ortuseight Sierra trail original",
       "officialStoreUrl": "https://ortuseight.com/"
-    }
+    },
+    "isDarkPhoto": false
   },
   {
     "id": "361-degrees-flame-3-5",
@@ -7437,11 +7562,11 @@
     },
     "heavyRunnerFriendly": false,
     "colorway": {
-      "primary": "#06B6D4",
-      "secondary": "#ECFEFF",
+      "primary": "#111827",
+      "secondary": "#D97706",
       "accent": "#F97316",
       "outsole": "#0F172A",
-      "label": "Ice Mint / Flame Orange"
+      "label": "Black / Gold"
     },
     "popularityScore": 86,
     "buyLinks": {
@@ -7449,7 +7574,8 @@
       "tiktokQuery": "361 Degrees Flame 3.5",
       "tokopediaQuery": "361 Degrees Flame 3.5 original",
       "officialStoreUrl": "https://s.shopee.co.id/6q3OhhEiI1"
-    }
+    },
+    "isDarkPhoto": true
   },
   {
     "id": "361-degrees-popblaze-6-0",
@@ -7458,9 +7584,9 @@
     "name": "Popblaze 6.0",
     "brand": "361 Degrees",
     "brandOrigin": "global",
-    "priceIdr": 1099000,
+    "priceIdr": 1399000,
     "priceMinIdr": 899000,
-    "priceMaxIdr": 1599000,
+    "priceMaxIdr": 1499000,
     "terrain": [
       "road"
     ],
@@ -7509,7 +7635,8 @@
       "tiktokQuery": "361 Degrees Popblaze 6.0",
       "tokopediaQuery": "361 Degrees Popblaze 6.0 original",
       "officialStoreUrl": "https://s.shopee.co.id/6q3OhhEiI1"
-    }
+    },
+    "isDarkPhoto": false
   },
   {
     "id": "361-degrees-eleos",
@@ -7570,7 +7697,8 @@
       "tiktokQuery": "361 Degrees Eleos",
       "tokopediaQuery": "361 Degrees Eleos original",
       "officialStoreUrl": "https://s.shopee.co.id/6q3OhhEiI1"
-    }
+    },
+    "isDarkPhoto": false
   },
   {
     "id": "kiprun-kd900x-2",
@@ -7580,8 +7708,8 @@
     "brand": "Kiprun",
     "brandOrigin": "global",
     "priceIdr": 2199000,
-    "priceMinIdr": 1529000,
-    "priceMaxIdr": 2599000,
+    "priceMinIdr": 1399000,
+    "priceMaxIdr": 2350000,
     "terrain": [
       "road"
     ],
@@ -7630,7 +7758,8 @@
       "tiktokQuery": "Kiprun KD900X.2",
       "tokopediaQuery": "Decathlon Kiprun KD900X.2",
       "officialStoreUrl": "https://s.shopee.co.id/3qPn8I9h7A"
-    }
+    },
+    "isDarkPhoto": false
   },
   {
     "id": "kiprun-ks900-2",
@@ -7639,9 +7768,9 @@
     "name": "KS900.2",
     "brand": "Kiprun",
     "brandOrigin": "global",
-    "priceIdr": 1399000,
-    "priceMinIdr": 999000,
-    "priceMaxIdr": 1599000,
+    "priceIdr": 1799000,
+    "priceMinIdr": 899000,
+    "priceMaxIdr": 1849000,
     "terrain": [
       "road"
     ],
@@ -7690,7 +7819,8 @@
       "tiktokQuery": "Kiprun KS900.2",
       "tokopediaQuery": "Decathlon Kiprun KS900.2",
       "officialStoreUrl": "https://s.shopee.co.id/3qPn8I9h7A"
-    }
+    },
+    "isDarkPhoto": false
   },
   {
     "id": "kiprun-kipride-max",
@@ -7751,7 +7881,8 @@
       "tiktokQuery": "Kiprun Kipride Max",
       "tokopediaQuery": "Decathlon Kiprun Kipride Max",
       "officialStoreUrl": "https://s.shopee.co.id/3qPn8I9h7A"
-    }
+    },
+    "isDarkPhoto": false
   },
   {
     "id": "kiprun-jogflow-190-1",
@@ -7760,9 +7891,9 @@
     "name": "Jogflow 190.1",
     "brand": "Kiprun",
     "brandOrigin": "global",
-    "priceIdr": 614000,
-    "priceMinIdr": 549000,
-    "priceMaxIdr": 699000,
+    "priceIdr": 499000,
+    "priceMinIdr": 386000,
+    "priceMaxIdr": 529000,
     "terrain": [
       "road"
     ],
@@ -7780,7 +7911,7 @@
     "stackHeelMm": 28,
     "foamTech": "Soft EVA Shock Absorption",
     "upperMaterial": "Single-Piece Breathable Mesh",
-    "summaryId": "Sepatu lari entry-level terlaris Decathlon di kisaran Rp 600 ribuan dengan drop rendah 4 mm yang ringan dan praktis untuk jogging rutin 5K–10K.",
+    "summaryId": "Sepatu lari entry-level terlaris Decathlon di kisaran Rp 400–500 ribuan dengan drop rendah 4 mm yang ringan dan praktis untuk jogging rutin 5K–10K.",
     "prosId": [
       "Harga sangat terjangkau dengan standar kualitas gerai resmi Decathlon",
       "Bobot cukup ringan dan fleksibel untuk jalan cepat hingga lari 5K",
@@ -7797,11 +7928,11 @@
     },
     "heavyRunnerFriendly": false,
     "colorway": {
-      "primary": "#1E3A8A",
-      "secondary": "#F1F5F9",
+      "primary": "#111827",
+      "secondary": "#F8FAFC",
       "accent": "#38BDF8",
       "outsole": "#0F172A",
-      "label": "Deep Navy / Sky"
+      "label": "Black / White"
     },
     "popularityScore": 80,
     "buyLinks": {
@@ -7809,7 +7940,8 @@
       "tiktokQuery": "Decathlon Jogflow 190.1",
       "tokopediaQuery": "Decathlon Jogflow 190.1 original",
       "officialStoreUrl": "https://s.shopee.co.id/3qPn8I9h7A"
-    }
+    },
+    "isDarkPhoto": true
   },
   {
     "id": "anta-pg7-travel-2",
@@ -7869,7 +8001,8 @@
       "tiktokQuery": "Anta PG7 Travel 2",
       "tokopediaQuery": "Anta PG7 Travel 2 original",
       "officialStoreUrl": "https://s.shopee.co.id/8fV2rWKjVB"
-    }
+    },
+    "isDarkPhoto": false
   },
   {
     "id": "anta-c202-7",
@@ -7928,7 +8061,8 @@
       "tiktokQuery": "Anta C202 7",
       "tokopediaQuery": "Anta C202 7 original",
       "officialStoreUrl": "https://s.shopee.co.id/8fV2rWKjVB"
-    }
+    },
+    "isDarkPhoto": false
   },
   {
     "id": "skechers-go-run-ride-11",
@@ -7989,7 +8123,8 @@
       "tiktokQuery": "Skechers Go Run Ride 11",
       "tokopediaQuery": "Skechers Go Run Ride 11 original",
       "officialStoreUrl": "https://s.shopee.co.id/60UHgijRPv"
-    }
+    },
+    "isDarkPhoto": true
   },
   {
     "id": "skechers-go-run-max-road-6",
@@ -8037,11 +8172,11 @@
     },
     "heavyRunnerFriendly": true,
     "colorway": {
-      "primary": "#0EA5E9",
-      "secondary": "#FFFFFF",
+      "primary": "#60A5FA",
+      "secondary": "#F8FAFC",
       "accent": "#FACC15",
       "outsole": "#1E293B",
-      "label": "Electric Blue / Volt"
+      "label": "Light Blue / White / Red"
     },
     "popularityScore": 78,
     "buyLinks": {
@@ -8049,7 +8184,8 @@
       "tiktokQuery": "Skechers Max Road 6",
       "tokopediaQuery": "Skechers GO RUN Max Road 6",
       "officialStoreUrl": "https://s.shopee.co.id/60UHgijRPv"
-    }
+    },
+    "isDarkPhoto": false
   },
   {
     "id": "under-armour-infinite-elite-2",
@@ -8109,7 +8245,8 @@
       "tiktokQuery": "Under Armour Infinite Elite 2",
       "tokopediaQuery": "Under Armour Infinite Elite 2 original",
       "officialStoreUrl": "https://s.shopee.co.id/9ph0Fp7vAU"
-    }
+    },
+    "isDarkPhoto": true
   },
   {
     "id": "under-armour-velociti-elite-2",
@@ -8118,7 +8255,7 @@
     "name": "Velociti Elite 2",
     "brand": "Under Armour",
     "brandOrigin": "global",
-    "priceIdr": 2999000,
+    "priceIdr": 3399000,
     "priceMinIdr": 2200000,
     "priceMaxIdr": 3599000,
     "terrain": [
@@ -8169,7 +8306,8 @@
       "tiktokQuery": "Under Armour Velociti Elite 2",
       "tokopediaQuery": "Under Armour Velociti Elite 2 original",
       "officialStoreUrl": "https://s.shopee.co.id/9ph0Fp7vAU"
-    }
+    },
+    "isDarkPhoto": false
   },
   {
     "id": "reebok-floatzig-1",
@@ -8178,9 +8316,9 @@
     "name": "FloatZig 1",
     "brand": "Reebok",
     "brandOrigin": "global",
-    "priceIdr": 1199000,
-    "priceMinIdr": 999000,
-    "priceMaxIdr": 1599000,
+    "priceIdr": 2159000,
+    "priceMinIdr": 1199000,
+    "priceMaxIdr": 2250000,
     "terrain": [
       "road"
     ],
@@ -8203,7 +8341,7 @@
     "prosId": [
       "Stabil mengejutkan berkat tapak melebar dan busa TPE yang tahan suhu",
       "Banyak aksen reflektif aman untuk pelari malam di perkotaan",
-      "Desain estetik kuat dan sering dijual di kisaran Rp 1,1 jutaan di Official Store"
+      "Desain estetik kuat dan sering promo ke kisaran Rp 1,2–1,5 jutaan di Official Store"
     ],
     "consId": [
       "Terasa firm di bawah kaki, bukan tipe bantal super empuk",
@@ -8216,11 +8354,11 @@
     },
     "heavyRunnerFriendly": true,
     "colorway": {
-      "primary": "#F97316",
-      "secondary": "#FFFFFF",
+      "primary": "#111827",
+      "secondary": "#EF4444",
       "accent": "#0EA5E9",
       "outsole": "#0F172A",
-      "label": "Orange Flare / Pale Blue"
+      "label": "Black / Red"
     },
     "popularityScore": 83,
     "buyLinks": {
@@ -8228,7 +8366,8 @@
       "tiktokQuery": "Reebok FloatZig 1",
       "tokopediaQuery": "Reebok FloatZig 1 original",
       "officialStoreUrl": "https://s.shopee.co.id/qmBY5q62y"
-    }
+    },
+    "isDarkPhoto": true
   },
   {
     "id": "reebok-floatride-energy-5",
@@ -8237,9 +8376,9 @@
     "name": "Floatride Energy 5",
     "brand": "Reebok",
     "brandOrigin": "global",
-    "priceIdr": 1099000,
-    "priceMinIdr": 799000,
-    "priceMaxIdr": 1399000,
+    "priceIdr": 1899000,
+    "priceMinIdr": 999000,
+    "priceMaxIdr": 2099000,
     "terrain": [
       "road"
     ],
@@ -8260,7 +8399,7 @@
     "stackHeelMm": 30.2,
     "foamTech": "Floatride Energy TPU + Midfoot X-Plate",
     "upperMaterial": "Speed Shift Mesh",
-    "summaryId": "Sepatu latihan harian klasik favorit pelari pemula dan menengah berkat bobot ringan 254 g, busa TPU responsif, serta harga ekonomis di bawah Rp 1,1 juta.",
+    "summaryId": "Sepatu latihan harian klasik favorit pelari pemula dan menengah berkat bobot ringan 254 g, busa TPU responsif, serta sering promo ke kisaran Rp 1 jutaan.",
     "prosId": [
       "Bobot sangat ringan (254 g) dan fleksibel untuk lari 5K–15K maupun gym",
       "Busa Floatride TPU konsisten awet ratusan kilometer dan tidak cepat kempes",
@@ -8277,11 +8416,11 @@
     },
     "heavyRunnerFriendly": false,
     "colorway": {
-      "primary": "#2563EB",
+      "primary": "#111827",
       "secondary": "#F8FAFC",
       "accent": "#F97316",
       "outsole": "#1E293B",
-      "label": "Steely Blue / Smash Orange"
+      "label": "Black / White"
     },
     "popularityScore": 79,
     "buyLinks": {
@@ -8289,7 +8428,8 @@
       "tiktokQuery": "Reebok Floatride Energy 5",
       "tokopediaQuery": "Reebok Floatride Energy 5 original",
       "officialStoreUrl": "https://s.shopee.co.id/qmBY5q62y"
-    }
+    },
+    "isDarkPhoto": true
   },
   {
     "id": "unerd-beat-flow",
@@ -8337,11 +8477,11 @@
     },
     "heavyRunnerFriendly": false,
     "colorway": {
-      "primary": "#14B8A6",
-      "secondary": "#F0FDFA",
+      "primary": "#111827",
+      "secondary": "#475569",
       "accent": "#0F172A",
       "outsole": "#334155",
-      "label": "Snowmint Aura"
+      "label": "Dark Moon / Black"
     },
     "popularityScore": 84,
     "buyLinks": {
@@ -8349,7 +8489,8 @@
       "tiktokQuery": "Unerd Beat Flow",
       "tokopediaQuery": "Unerd Beat Flow original",
       "officialStoreUrl": "https://s.shopee.co.id/AKdGqGdztT"
-    }
+    },
+    "isDarkPhoto": true
   },
   {
     "id": "unerd-beat-tempo",
@@ -8408,7 +8549,8 @@
       "tiktokQuery": "Unerd Beat Tempo",
       "tokopediaQuery": "Unerd Beat Tempo original",
       "officialStoreUrl": "https://s.shopee.co.id/AKdGqGdztT"
-    }
+    },
+    "isDarkPhoto": true
   },
   {
     "id": "unerd-montrex",
@@ -8468,7 +8610,8 @@
       "tiktokQuery": "Unerd Montrex",
       "tokopediaQuery": "Unerd Montrex trail original",
       "officialStoreUrl": "https://s.shopee.co.id/AKdGqGdztT"
-    }
+    },
+    "isDarkPhoto": false
   },
   {
     "id": "brodo-active-inizio",
@@ -8479,7 +8622,7 @@
     "brandOrigin": "local",
     "priceIdr": 549000,
     "priceMinIdr": 350000,
-    "priceMaxIdr": 649000,
+    "priceMaxIdr": 599000,
     "terrain": [
       "road"
     ],
@@ -8527,7 +8670,8 @@
       "tiktokQuery": "Brodo Active Inizio",
       "tokopediaQuery": "Brodo Active Inizio original",
       "officialStoreUrl": "https://s.shopee.co.id/BWUjm2IWj"
-    }
+    },
+    "isDarkPhoto": false
   },
   {
     "id": "brodo-active-venturi",
@@ -8536,9 +8680,9 @@
     "name": "Active Venturi",
     "brand": "Brodo",
     "brandOrigin": "local",
-    "priceIdr": 599000,
+    "priceIdr": 629000,
     "priceMinIdr": 377000,
-    "priceMaxIdr": 730000,
+    "priceMaxIdr": 649000,
     "terrain": [
       "road"
     ],
@@ -8575,11 +8719,11 @@
     },
     "heavyRunnerFriendly": false,
     "colorway": {
-      "primary": "#FFFFFF",
-      "secondary": "#DBEAFE",
+      "primary": "#1E3A8A",
+      "secondary": "#DB2777",
       "accent": "#2563EB",
       "outsole": "#1E293B",
-      "label": "White Sapphire / Blue"
+      "label": "Deep Navy / Magenta"
     },
     "popularityScore": 81,
     "buyLinks": {
@@ -8587,7 +8731,8 @@
       "tiktokQuery": "Brodo Active Venturi",
       "tokopediaQuery": "Brodo Active Venturi original",
       "officialStoreUrl": "https://s.shopee.co.id/BWUjm2IWj"
-    }
+    },
+    "isDarkPhoto": true
   },
   {
     "id": "astec-monza",
@@ -8646,7 +8791,8 @@
       "tiktokQuery": "Astec Monza running",
       "tokopediaQuery": "Astec Monza running original",
       "officialStoreUrl": "https://s.shopee.co.id/8AYmGMWTc4"
-    }
+    },
+    "isDarkPhoto": true
   },
   {
     "id": "astec-nucleon",
@@ -8692,11 +8838,11 @@
     },
     "heavyRunnerFriendly": false,
     "colorway": {
-      "primary": "#881337",
-      "secondary": "#FFF1F2",
+      "primary": "#111827",
+      "secondary": "#F97316",
       "accent": "#FB7185",
       "outsole": "#1E293B",
-      "label": "Maroon / Coral"
+      "label": "Black / Orange"
     },
     "popularityScore": 72,
     "buyLinks": {
@@ -8704,7 +8850,8 @@
       "tiktokQuery": "Astec Nucleon running",
       "tokopediaQuery": "Astec Nucleon running original",
       "officialStoreUrl": "https://s.shopee.co.id/8AYmGMWTc4"
-    }
+    },
+    "isDarkPhoto": true
   },
   {
     "id": "anta-zone-2-90",
@@ -8752,11 +8899,11 @@
     },
     "heavyRunnerFriendly": false,
     "colorway": {
-      "primary": "#111827",
-      "secondary": "#F8FAFC",
+      "primary": "#F8FAFC",
+      "secondary": "#111827",
       "accent": "#3B82F6",
       "outsole": "#0F172A",
-      "label": "Obsidian Black / White"
+      "label": "White / Obsidian Black"
     },
     "popularityScore": 86,
     "buyLinks": {
@@ -8764,7 +8911,8 @@
       "tiktokQuery": "Anta Zone 2 90",
       "tokopediaQuery": "Anta Zone 2 90 original",
       "officialStoreUrl": "https://s.shopee.co.id/8fV2rWKjVB"
-    }
+    },
+    "isDarkPhoto": false
   },
   {
     "id": "skechers-max-cushioning-elite-2-0",
@@ -8773,9 +8921,9 @@
     "name": "Max Cushioning Elite 2.0",
     "brand": "Skechers",
     "brandOrigin": "global",
-    "priceIdr": 1499000,
+    "priceIdr": 1799000,
     "priceMinIdr": 1079000,
-    "priceMaxIdr": 1599000,
+    "priceMaxIdr": 1849000,
     "terrain": [
       "road"
     ],
@@ -8799,7 +8947,7 @@
     "prosId": [
       "Ringan (269 g) meski bersol tebal 36,4 mm sehingga tidak bikin kaki cepat pegal",
       "Lapisan Soft Stride dan insole Goga Mat sangat ramah untuk berdiri 8 jam & jalan kaki",
-      "Sering diskon di Official Store ke kisaran Rp 1 jutaan"
+      "Saat promo Official Store sering turun ke kisaran Rp 1,1 jutaan"
     ],
     "consId": [
       "Pantulan busa santai (~52%), tidak dirancang untuk lari tempo atau kejar PB",
@@ -8824,7 +8972,8 @@
       "tiktokQuery": "Skechers Max Cushioning Elite 2.0",
       "tokopediaQuery": "Skechers Max Cushioning Elite 2.0 original",
       "officialStoreUrl": "https://s.shopee.co.id/60UHgijRPv"
-    }
+    },
+    "isDarkPhoto": true
   },
   {
     "id": "kanky-story-nobeta",
@@ -8833,9 +8982,9 @@
     "name": "Story Nobeta",
     "brand": "Kanky",
     "brandOrigin": "local",
-    "priceIdr": 358800,
-    "priceMinIdr": 319000,
-    "priceMaxIdr": 369000,
+    "priceIdr": 388800,
+    "priceMinIdr": 269000,
+    "priceMaxIdr": 399000,
     "terrain": [
       "road"
     ],
@@ -8884,7 +9033,8 @@
       "tiktokQuery": "Kanky Story Nobeta",
       "tokopediaQuery": "Kanky Story Nobeta original",
       "officialStoreUrl": "https://s.shopee.co.id/20y8ui1kyO"
-    }
+    },
+    "isDarkPhoto": true
   },
   {
     "id": "910-nineten-fuuto-revenge",
@@ -8893,9 +9043,9 @@
     "name": "Fuuto Revenge",
     "brand": "910 Nineten",
     "brandOrigin": "local",
-    "priceIdr": 549900,
+    "priceIdr": 599900,
     "priceMinIdr": 479000,
-    "priceMaxIdr": 549900,
+    "priceMaxIdr": 619000,
     "terrain": [
       "road"
     ],
@@ -8943,7 +9093,8 @@
       "tiktokQuery": "910 Fuuto Revenge",
       "tokopediaQuery": "910 Nineten Fuuto Revenge original",
       "officialStoreUrl": "https://s.shopee.co.id/9ph0F4dtqP"
-    }
+    },
+    "isDarkPhoto": true
   },
   {
     "id": "unerd-sombra",
@@ -9003,6 +9154,7 @@
       "tiktokQuery": "Unerd Sombra",
       "tokopediaQuery": "Unerd Sombra original",
       "officialStoreUrl": "https://s.shopee.co.id/AKdGqGdztT"
-    }
+    },
+    "isDarkPhoto": true
   }
 ]

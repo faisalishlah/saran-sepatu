@@ -17,16 +17,27 @@ const existingFiles = fs.existsSync(IMAGES_DIR)
     )
   : new Set();
 
+const shoeSlugSet = new Set(shoes.map((shoe) => shoe.slug));
+const orphanFiles = [...existingFiles].filter((slug) => !shoeSlugSet.has(slug)).sort();
+
 const availableSlugs = shoes
   .map((shoe) => shoe.slug)
   .filter((slug) => existingFiles.has(slug))
   .sort();
+
+const missingCount = shoes.length - availableSlugs.length;
 
 if (shouldWrite) {
   fs.mkdirSync(path.dirname(MANIFEST_PATH), { recursive: true });
   fs.writeFileSync(MANIFEST_PATH, JSON.stringify(availableSlugs, null, 2) + '\n', 'utf8');
 }
 
+if (orphanFiles.length > 0) {
+  console.warn(
+    `Images warning: ${orphanFiles.length} file .webp orphan tidak ada di shoes.json: ${orphanFiles.join(', ')}`
+  );
+}
+
 console.log(
-  `Images check: ${availableSlugs.length}/${shoes.length} sepatu memakai foto .webp lokal (sisanya fallback SVG parametrik, 0 error 404).`
+  `Images check: ${availableSlugs.length}/${shoes.length} sepatu memakai foto .webp lokal (${missingCount} fallback SVG parametrik, ${orphanFiles.length} orphan, 0 error 404).`
 );

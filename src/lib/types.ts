@@ -62,6 +62,7 @@ export interface RunningShoe {
   sizingAdvice: SizingAdvice;
   heavyRunnerFriendly: boolean;
   colorway: ShoeColorway;
+  isDarkPhoto?: boolean;
   image?: string;
   popularityScore: number;
   buyLinks: ShoeBuyLinks;

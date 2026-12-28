@@ -8,12 +8,16 @@ export interface BeginnerPaceSummary {
 }
 
 const LIGHT_OR_BRIGHT_START =
-  /^(white|putih|cream|volt|pink|yellow|sunrise|glacier|ice|mist|arctic|pale|tangerine|crimson|cobalt|acid|solar|electric|coral|sky|flash|safety|light|off[\s-]*white|stone|beige|red|green|blue|orange|purple|maroon|emerald|forest|royal|turquoise|teal|gold|silver|sacramento|terra|olive)/i;
+  /^(white|putih|cream|volt|pink|yellow|sunrise|glacier|ice|mist|arctic|pale|tangerine|crimson|cobalt|acid|solar|electric|coral|sky|flash|safety|light|off[\s-]*white|stone|beige|red|green|blue|orange|purple|maroon|emerald|forest|royal|turquoise|teal|gold|silver|terra|olive)/i;
 
 const DARK_COLOR_WORD =
   /\b(all black|triple black|full black|core black|black|hitam|charcoal|obsidian|anthracite|eclipse|graphite|onyx|stealth|ink|dark grey|dark slate|midnight)\b/i;
 
 export function isDarkColorway(shoe: RunningShoe): boolean {
+  if (typeof shoe.isDarkPhoto === 'boolean') {
+    return shoe.isDarkPhoto;
+  }
+
   const lbl = shoe.colorway.label.toLowerCase();
   if (LIGHT_OR_BRIGHT_START.test(lbl)) {
     return false;

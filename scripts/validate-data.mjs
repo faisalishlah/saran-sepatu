@@ -30,6 +30,7 @@ function validateShoes() {
   }
 
   const errors = [];
+  const warnings = [];
   const seenIds = new Set();
   const seenSlugs = new Set();
   const seenBrands = new Set();
@@ -80,6 +81,34 @@ function validateShoes() {
       shoe.priceMinIdr > shoe.priceMaxIdr
     ) {
       errors.push(`${label} priceMinIdr tidak boleh lebih besar dari priceMaxIdr`);
+    }
+    if (
+      Number.isInteger(shoe.priceIdr) &&
+      Number.isInteger(shoe.priceMinIdr) &&
+      shoe.priceIdr < shoe.priceMinIdr
+    ) {
+      errors.push(`${label} priceIdr (${shoe.priceIdr}) tidak boleh < priceMinIdr (${shoe.priceMinIdr})`);
+    }
+    if (
+      Number.isInteger(shoe.priceIdr) &&
+      Number.isInteger(shoe.priceMaxIdr) &&
+      shoe.priceIdr > shoe.priceMaxIdr
+    ) {
+      errors.push(`${label} priceIdr (${shoe.priceIdr}) tidak boleh > priceMaxIdr (${shoe.priceMaxIdr})`);
+    }
+    if (
+      Number.isInteger(shoe.priceIdr) &&
+      Number.isInteger(shoe.priceMinIdr) &&
+      Number.isInteger(shoe.priceMaxIdr) &&
+      shoe.priceIdr > 0
+    ) {
+      if (shoe.priceIdr === shoe.priceMaxIdr) {
+        warnings.push(`${label} priceIdr sama dengan priceMaxIdr (${shoe.priceIdr})`);
+      }
+      const spread = (shoe.priceMaxIdr - shoe.priceMinIdr) / shoe.priceIdr;
+      if (spread > 0.55) {
+        warnings.push(`${label} spread harga lebar (${(spread * 100).toFixed(1)}%)`);
+      }
     }
 
     for (const arrField of ['terrain', 'useCases', 'footWidth']) {
@@ -135,6 +164,10 @@ function validateShoes() {
   if (errors.length > 0) {
     console.error('Validasi dataset GAGAL:\n' + errors.map((e) => ` - ${e}`).join('\n'));
     process.exit(1);
+  }
+
+  if (warnings.length > 0) {
+    console.warn(`Peringatan harga (${warnings.length}):\n` + warnings.map((w) => ` ! ${w}`).join('\n'));
   }
 
   console.log(

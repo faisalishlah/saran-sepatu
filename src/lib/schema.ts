@@ -61,6 +61,7 @@ export const RunningShoeSchema = z.object({
   sizingAdvice: SizingAdviceSchema,
   heavyRunnerFriendly: z.boolean(),
   colorway: ShoeColorwaySchema,
+  isDarkPhoto: z.boolean().optional(),
   image: z.string().optional(),
   popularityScore: z.number().min(1).max(100),
   buyLinks: ShoeBuyLinksSchema,

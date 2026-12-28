@@ -10,15 +10,33 @@ Also generates a contact sheet PNG on #F8F9FB for visual QA.
 """
 from __future__ import annotations
 
+import argparse
 import concurrent.futures
 import io
 import json
 import ssl
+import threading
 import urllib.request
 from collections import deque
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageOps
+
+try:
+    import numpy as np
+    from scipy import ndimage
+    HAS_SCIPY = True
+except Exception:
+    np = None  # type: ignore[assignment]
+    ndimage = None  # type: ignore[assignment]
+    HAS_SCIPY = False
+
+try:
+    import rembg
+    HAS_REMBG = True
+except Exception:
+    rembg = None  # type: ignore[assignment]
+    HAS_REMBG = False
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "public" / "images" / "shoes"
@@ -33,23 +51,36 @@ HEADERS = {
         "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
         "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
     ),
-    "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
+    "Accept": "image/webp,image/png,image/jpeg,image/*,*/*;q=0.8",
 }
 
 TARGET_W, TARGET_H = 480, 280
 
-# Verified pure-white studio side-profile product photo URLs (56/56)
-# Local (22): Official Shopify CDNs (910.id, mills.co.id), Kanky CloudFront,
-#             Specs official catalog, Ortuseight/Blibli/Tokopedia studio shots
-# Global (34): StockX pure-white studio side-profile shots
+# Populate after visual QA if any shoe photo faces left instead of right
+FLIP_HORIZONTAL_SLUGS: set[str] = set()
+
+# Per-slug background-removal engine/model overrides when default u2net trims white midsoles or keeps shadows
+SLUG_ENGINE_OVERRIDES: dict[str, tuple[str, str]] = {
+    "nike-pegasus-plus": ("rembg", "isnet-general-use"),
+    "anta-c202-7": ("rembg", "isnet-general-use"),
+    "asics-novablast-5": ("rembg", "isnet-general-use"),
+    "361-degrees-eleos": ("rembg", "isnet-general-use"),
+}
+
+# Verified pure-white studio side-profile product photo URLs (152/152)
+# Local: Official Shopify CDNs (910.id, mills.co.id), Kanky CloudFront,
+#        Specs official catalog, Topscore, NCR Sport, Sporti, Blibli/Tokopedia
+# Global: StockX, Decathlon, Myshopline/Anta, Skechers, Novelship, Aliyuncs/Astec
 SHOE_SOURCES: dict[str, list[str]] = {
     # --- LOCAL: Ortuseight (5) ---
     "ortuseight-hyperblast-2-0": [
         "https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/catalog-image/96/MTA-182255136/brd-19594_ortuseight-sepatu-running-hyperblast-2-0-tosca-ortrange_full01-9cc68d88.jpg",
     ],
     "ortuseight-hyperfuse-2-0": [
-        "https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/catalog-image/92/MTA-182253215/brd-19594_ortuseight-sepatu-running-hyperfuse-3-0-electricity-vermillion_full01-37287f82.jpg",
-        "https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/catalog-image/98/MTA-185016319/prochamps_sepatu_running_ortuseight_hyperfuse_3-1_white_peach_full06_p1m9gyek.webp",
+        "https://img.ncrsport.com/img/storage/large/11040055-1.jpg",
+        "https://img.ncrsport.com/img/storage/large/11040036-1.jpg",
+        "https://img.ncrsport.com/img/storage/large/11040035-1.jpg",
+        "https://img.ncrsport.com/img/storage/large/11040054-1.jpg",
     ],
     "ortuseight-hypersonic-2-0": [
         "https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/catalog-image/95/MTA-182255070/brd-19594_ortuseight-sepatu-marathon-running-hypersonic-2-0-white-ortrange_full01-42ccf263.jpg",
@@ -58,8 +89,8 @@ SHOE_SOURCES: dict[str, list[str]] = {
         "https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/catalog-image/93/MTA-184254114/brd-19594_full01-e3331db1.webp",
     ],
     "ortuseight-hyperglide-3-0": [
+        "https://sporti.id/wp-content/uploads/2024/05/id-11134207-7r98s-lvuc3i373ycs16.jpeg",
         "https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/catalog-image/93/MTA-182253206/brd-19594_ortuseight-sepatu-running-hyperglide-3-1-white-indigo_full01-c7278691.jpg",
-        "https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/catalog-image/96/MTA-184254107/brd-19594_full01-905a9bcf.webp",
     ],
     # --- LOCAL: 910 Nineten (6) ---
     "910-nineten-haze-1-5": [
@@ -90,7 +121,8 @@ SHOE_SOURCES: dict[str, list[str]] = {
         "https://cdn.shopify.com/s/files/1/0852/5457/0263/files/sg-11134201-7rccx-lqyftd4cdt47d9_2cad320a-ce0e-4b6b-9b15-c0a3b775e6b8.jpg?v=1796811584",
     ],
     "mills-enermax-cushion": [
-        "https://cdn.shopify.com/s/files/1/0852/5457/0263/files/9104004_-_white_pine_green_purple.png?v=1746435213",
+        "https://cdn.shopify.com/s/files/1/0852/5457/0263/files/9104004_-_white_pine_green_purple-1.png?v=1746435213",
+        "https://cdn.shopify.com/s/files/1/0852/5457/0263/files/mills-sepatu-lari-running-shoes-enermax-cushion-m3-olivelimegreenoffwhite-9104202-enermax_cushion_m3-01.png?v=1757407699",
     ],
     "mills-enermax-fly": [
         # Real verified model: Mills Enerstrike Fly M3
@@ -173,8 +205,8 @@ SHOE_SOURCES: dict[str, list[str]] = {
     ],
     # --- GLOBAL: ASICS (7) ---
     "asics-novablast-5": [
-        "https://images.stockx.com/images/ASICS-Novablast-5-Gravel-White.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&trim=color",
-        "https://images.stockx.com/360/ASICS-Novablast-5-Black-Blue-Fade/Images/ASICS-Novablast-5-Black-Blue-Fade/Lv2/img01.jpg?w=640&h=420&q=88",
+        "https://images.stockx.com/360/ASICS-Novablast-5-Black-Blue-Fade/Images/ASICS-Novablast-5-Black-Blue-Fade/Lv2/img01.jpg?w=640&h=420&q=88&dpr=1&updated_at=1761319272",
+        "https://images.stockx.com/images/ASICS-Novablast-5-Black-Carrier-Grey.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&dpr=1&trim=color&updated_at=1730261437",
     ],
     "asics-superblast-2": [
         "https://images.stockx.com/360/ASICS-Superblast-2-Paris/Images/ASICS-Superblast-2-Paris/Lv2/img01.jpg?w=640&h=420&q=88",
@@ -320,13 +352,15 @@ SHOE_SOURCES: dict[str, list[str]] = {
     ],
     # --- EXPANSION: GLOBAL Puma (+4) / On (+3) / Salomon (+2) ---
     "puma-velocity-nitro-3": [
-        "https://images.stockx.com/images/Puma-Velocity-Nitro-3-Gore-Tex-Black-Fizzy-Apple.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&trim=color",
+        "https://images.stockx.com/images/Puma-Velocity-Nitro-3-Black-Neon-Citrus.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&dpr=1&trim=color&updated_at=1749673866",
+        "https://images.stockx.com/images/Puma-Velocity-Nitro-3-Black-Silver-Womens.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&dpr=1&trim=color&updated_at=1760995770",
     ],
     "puma-deviate-nitro-3": [
         "https://images.stockx.com/images/Puma-Deviate-Nitro-3-Black-White.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&trim=color",
     ],
     "puma-fast-r-nitro-elite-3": [
-        "https://images.stockx.com/360/Puma-Fast-R-Nitro-Elite-3-Represent-247-Black-Alpine-Snow/Images/Puma-Fast-R-Nitro-Elite-3-Represent-247-Black-Alpine-Snow/Lv2/img01.jpg?w=640&h=420&q=88",
+        "https://images.stockx.com/360/Puma-Fast-R-Nitro-Elite-3-White-Glowing-Red-Mint/Images/Puma-Fast-R-Nitro-Elite-3-White-Glowing-Red-Mint/Lv2/img01.jpg?w=640&h=420&q=88&dpr=1&updated_at=1746123825",
+        "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,w_600,h_600/global/312060/11/sv01/fnd/IND/fmt/png/FAST-R-NITRO%E2%84%A2-Elite-3-Men's-Road-Running-Shoes",
     ],
     "puma-foreverrun-nitro": [
         "https://images.stockx.com/images/Puma-ForeverRUN-Nitro-Futrograde-Black.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&trim=color",
@@ -364,7 +398,8 @@ SHOE_SOURCES: dict[str, list[str]] = {
         "https://images.stockx.com/images/adidas-Adios-Pro-3-Cloud-White.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&trim=color",
     ],
     "adidas-adizero-takumi-sen-10": [
-        "https://images.stockx.com/360/adidas-Y-3-Takumi-Sen-10-Black-Off-White/Images/adidas-Y-3-Takumi-Sen-10-Black-Off-White/Lv2/img01.jpg?w=640&h=420&q=88",
+        "https://images.stockx.com/360/adidas-Adizero-Takumi-Sen-10-Black-Spark/Images/adidas-Adizero-Takumi-Sen-10-Black-Spark/Lv2/img01.jpg?w=640&h=420&q=88&dpr=1&updated_at=1733495220",
+        "https://images.stockx.com/images/adidas-Adizero-Takumi-Sen-10-Core-Black-Cloud-White-Grey-Five.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&dpr=1&trim=color&updated_at=1746650559",
     ],
     "adidas-supernova-prima-2": [
         "https://images.stockx.com/images/adidas-Supernova-Prima-2-Core-Black-Cloud-White-Pure-Teal.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&trim=color",
@@ -432,7 +467,8 @@ SHOE_SOURCES: dict[str, list[str]] = {
         "https://cdn.shopify.com/s/files/1/0852/5457/0263/files/9103107_-_white_green_turquoise_70d16ac2-1fcb-403d-abde-3cc6faa0f7ef.png?v=1727770387",
     ],
     "mills-echo": [
-        "https://cdn.shopify.com/s/files/1/0852/5457/0263/files/mills-sepatu-lari-running-shoes-echo-black-white-9702302-9702302_-_black_white.png?v=1789108367",
+        "https://cdn.shopify.com/s/files/1/0852/5457/0263/files/6c78e312efb944ebb2c2f8f5e13620a9_tplv-o3syd03w52-origin-jpeg.jpg?v=1789370468",
+        "https://cdn.shopify.com/s/files/1/0852/5457/0263/files/mills-sepatu-lari-running-shoes-echo-triple-black-9702304-9702304_-_tripple_black-1.png?v=1789370470",
     ],
     "mills-enermax-stream": [
         "https://cdn.shopify.com/s/files/1/0852/5457/0263/files/BLACK_MAGENTA_WHITE-6.jpg?v=1720260343",
@@ -469,13 +505,131 @@ SHOE_SOURCES: dict[str, list[str]] = {
     "ortuseight-sierra": [
         "https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/catalog-image/103/MTA-182255179/brd-19594_ortuseight-sepatu-trail-running-sierra-smoke-green-mustard_full01-64c02320.jpg",
     ],
+    # --- EXPANSION: 27 MISSING SHOES -> 152 TOTAL ---
+    # Tier 1 (4)
+    "kanky-story-nobeta": [
+        "https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/catalog-image/MTA-184621649/kanky_full01_tdc7l3t3.webp",
+        "https://cdn.topscore.id/uploads/kanky_story_nobeta_all_black_177.jpg",
+        "https://images.tokopedia.net/img/cache/700/aphluv/1997/1/1/40620ad571e24e22bb0fda4ab27cd30c~.jpeg.webp",
+    ],
+    "anta-zone-2-90": [
+        "https://img.myshopline.com/image/store/1754635901509/bd-112625579-7-01-5.jpg?w=800&h=800",
+        "https://anta.com/cdn/shop/files/ANTA-ZONE-2-90-Media-White-1.jpg?v=1786691132&width=2000",
+        "https://down-id.img.susercontent.com/file/id-11134207-81ztl-ms84vg6qjsau18",
+    ],
+    "unerd-beat-flow": [
+        "https://cdn.topscore.id/uploads/unerd_beat_flow_dark_moon_607.webp",
+        "https://cdn.topscore.id/uploads/unerd_beat_flow_cosmic_blue_673.webp",
+        "https://cdn.topscore.id/uploads/unerd_beat_flow_orbital_mint_165.webp",
+    ],
+    "unerd-sombra": [
+        "https://cdn.topscore.id/uploads/1721879142.jpg",
+        "https://api-hevn.topscore.id/uploads/1721879142.jpg",
+    ],
+    # Tier 2 (6)
+    "anta-pg7-travel-2": [
+        "https://img.myshopline.com/image/store/1754635901509/122435519-3-1-2.jpg?w=800&h=800",
+        "https://img.myshopline.com/image/store/1754635901509/bd-122615546-3-01.jpg?w=800&h=800",
+    ],
+    "kiprun-kd900x-2": [
+        "https://contents.mediadecathlon.com/p2735110/k$435f5853511edfb1ffc1a6881ea1eb1c/sepatu-lari-pria-kiprun-kd900x-2-ungu-hijau-muda-kiprun-8915926.jpg?f=1920x0&format=auto",
+    ],
+    "361-degrees-flame-3-5": [
+        "https://images.tokopedia.net/img/cache/700/aphluv/1997/1/1/5be22033e8aa45468f75147931eaa7cc~.jpeg.webp",
+        "https://361sport.com/cdn/shop/files/672642221-26_1.jpg?v=1790229640&width=400",
+    ],
+    "unerd-beat-tempo": [
+        "https://cdn.topscore.id/uploads/unerd_beat_tempo_eclipse_black_878.jpg",
+        "https://cdn.topscore.id/uploads/unerd_beat_tempo_star_amber_983.jpg",
+    ],
+    "anta-c202-7": [
+        "https://img.myshopline.com/image/store/1754635901509/bd-112635575-2-01.jpg?w=800&h=800",
+        "https://down-id.img.susercontent.com/file/id-11134207-8224o-mj3v0tlqwuf480",
+    ],
+    "skechers-max-cushioning-elite-2-0": [
+        "https://www.skechers.id/cdn/shop/files/0888-SKE129400BKW-1.jpg?v=1776235867&width=533",
+    ],
+    # Tier 3-4 (17)
+    "910-nineten-fuuto-revenge": [
+        "https://910.id/cdn/shop/files/2_b56c157c-67cd-4931-8eb8-aafc2081321f.png?v=1740908668&width=1946",
+        "https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/catalog-image/113/MTA-176736578/910_nineten_910_nineten_fuuto_revenge_triple-black_full01_rrp01mh8.jpg",
+    ],
+    "kiprun-kipride-max": [
+        "https://contents.mediadecathlon.com/p3038885/k$34276b0cefbbfaa32df392b1cc5350d6/men-s-road-running-shoes-kiprun-kipride-max-grey-and-orange-kiprun-8940008.jpg?f=1920x0&format=auto",
+    ],
+    "kiprun-ks900-2": [
+        "https://contents.mediadecathlon.com/p2819703/k$4793cdba75bf45921fdb1947439f7c67/sepatu-lari-wanita-kiprun-ks900-2-kuning-kiprun-8916973.jpg?f=1920x0&format=auto",
+    ],
+    "kiprun-jogflow-190-1": [
+        "https://contents.mediadecathlon.com/p2636579/7b99e0d9a476d9c247a1eb0938f64728/p2636579.jpg",
+        "https://contents.mediadecathlon.com/p2819190/4c689ea7679c2eaa03c610b3e2374416/p2819190.jpg",
+    ],
+    "brodo-active-venturi": [
+        "https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/catalog-image/107/MTA-181861739/brd-44261_brodo-active-venturi-navy-magenta_full01-419d199f.jpg",
+    ],
+    "brodo-active-inizio": [
+        "https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/catalog-image/94/MTA-180540551/brodo_brodo_-_running_shoes_active_inizio_arctic_wolf_white_full01_8s5l83m.jpg",
+    ],
+    "361-degrees-popblaze-6-0": [
+        "https://images.tokopedia.net/img/cache/700/aphluv/1997/1/1/eb09001eba834078877e798263630830~.jpeg.webp",
+    ],
+    "361-degrees-eleos": [
+        "https://cdn11.bigcommerce.com/s-eeul26hjka/images/stencil/1280x1280/products/5891/160829/media__90067.1765190586.jpg?c=1&imbypass=on",
+        "https://i.ebayimg.com/images/g/duEAAOSwcAhnbFcg/s-l1200.jpg",
+    ],
+    "reebok-floatzig-1": [
+        "https://images.stockx.com/images/Reebok-FloatZig-1-Black-Grey-Red.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&dpr=1&trim=color&updated_at=1780030878",
+    ],
+    "reebok-floatride-energy-5": [
+        "https://images.novelship.com/product/_women___reebok_floatride_energy_5__black_pure_gre_0_72995.png?fit=fill&bg=FFFFFF&trim=color&q=75&w=1200&h=1200&pad=80&fm=webp&auto=compress",
+        "https://cdn-images.farfetch-contents.com/27/82/44/37/27824437_62190729_600.jpg",
+        "https://i.ebayimg.com/images/g/htsAAeSwAT5pRBJb/s-l1200.png",
+    ],
+    "skechers-go-run-ride-11": [
+        "https://images.skechers.com/image;width=1120,format=auto/246079_GYBK_HERO_LG",
+        "https://images.skechers.com/image;width=1120,format=auto/246079_BLU_HERO_LG",
+        "https://images.skechers.com/image;width=1120,format=auto/246079_LTBL_HERO_LG",
+    ],
+    "skechers-go-run-max-road-6": [
+        "https://images.skechers.com/image;width=1120,format=auto/246078_LTBL_HERO_LG",
+        "https://images.skechers.com/image;width=1120,format=auto/246078_LMBL_HERO_LG",
+        "https://images.skechers.com/image;width=1120,format=auto/246078_GRY_HERO_LG",
+    ],
+    "under-armour-infinite-elite-2": [
+        "https://images.stockx.com/images/Under-Armour-Infinite-Elite-2-Black-Anthracite-White.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&dpr=1&trim=color&updated_at=1777124137",
+    ],
+    "under-armour-velociti-elite-2": [
+        "https://images.stockx.com/images/Under-Armour-Velocity-Elite-2-White-Ares-Red-Black.jpg?fit=fill&bg=FFFFFF&w=640&h=420&q=88&dpr=1&trim=color&updated_at=1777124143",
+    ],
+    "unerd-montrex": [
+        "https://cdn.topscore.id/uploads/1790060191513-56394-UNERD_MONTREX_TERRA__D186_1.webp",
+    ],
+    "astec-monza": [
+        "https://bb-scm-prod-pim.oss-ap-southeast-5.aliyuncs.com/products/4d7bd81e10255abb8e20b820dc4c6dee/helix/01-ASTEC-F34RUASCA-ASCFWM5WR7DG-Grey.jpg?x-oss-process=image/format,webp",
+    ],
+    "astec-nucleon": [
+        "https://bb-scm-prod-pim.oss-ap-southeast-5.aliyuncs.com/products/f7fd5bb02c5437849a9ac9f8c166d74e/helix/01-ASTEC-F34RUASCA-ASCFWM6SR3BL-Black.jpg?x-oss-process=image/format,webp",
+    ],
 }
+
+
+_REMBG_LOCK = threading.Lock()
+_REMBG_SESSION = None
+_REMBG_MODEL_NAME = ""
+
+
+def get_rembg_session(model_name: str):
+    global _REMBG_SESSION, _REMBG_MODEL_NAME
+    if _REMBG_SESSION is None or _REMBG_MODEL_NAME != model_name:
+        _REMBG_SESSION = rembg.new_session(model_name)
+        _REMBG_MODEL_NAME = model_name
+    return _REMBG_SESSION
 
 
 def download_bytes(url: str) -> bytes:
     ctx = ssl.create_default_context()
     req = urllib.request.Request(url, headers=HEADERS)
-    with urllib.request.urlopen(req, timeout=20, context=ctx) as r:
+    with urllib.request.urlopen(req, timeout=25, context=ctx) as r:
         return r.read()
 
 
@@ -492,7 +646,12 @@ def has_real_transparency(img: Image.Image) -> bool:
         alpha.getpixel((w // 2, 0)),
         alpha.getpixel((w // 2, h - 1)),
     ]
-    return sum(1 for a in samples if a < 20) >= 4
+    if sum(1 for a in samples if a < 20) < 4:
+        return False
+    # Verify interior isn't completely empty
+    hist = alpha.histogram()
+    opaque = sum(hist[200:])
+    return opaque > (w * h * 0.05)
 
 
 def is_backdrop(r: int, g: int, b: int) -> bool:
@@ -501,17 +660,93 @@ def is_backdrop(r: int, g: int, b: int) -> bool:
     return r >= 232 and g >= 232 and b >= 232 and (mx - mn) <= 18
 
 
-def remove_bg_floodfill(img: Image.Image) -> Image.Image:
-    """Border-seeded BFS flood-fill so white midsoles/uppers stay untouched."""
-    img = img.convert("RGBA")
-    if has_real_transparency(img):
-        return img
-
+def resize_for_processing(img: Image.Image, max_dim: int = 900) -> Image.Image:
     w, h = img.size
-    if max(w, h) > 900:
-        scale = 900 / max(w, h)
-        img = img.resize((int(w * scale), int(h * scale)), Image.Resampling.LANCZOS)
-        w, h = img.size
+    if max(w, h) > max_dim:
+        scale = max_dim / max(w, h)
+        return img.resize((max(1, int(w * scale)), max(1, int(h * scale))), Image.Resampling.LANCZOS)
+    return img
+
+
+def composite_on_white(img: Image.Image) -> Image.Image:
+    rgba = img.convert("RGBA")
+    bg = Image.new("RGBA", rgba.size, (255, 255, 255, 255))
+    return Image.alpha_composite(bg, rgba).convert("RGB")
+
+
+def internal_hole_fill(cut_rgba: Image.Image, src_rgb: Image.Image, max_hole_ratio: float = 0.12) -> Image.Image:
+    """Fill enclosed transparent cavities inside the shoe silhouette from src_rgb."""
+    if not HAS_SCIPY:
+        return cut_rgba
+    arr = np.array(cut_rgba)
+    src = np.array(src_rgb.convert("RGB"))
+    fg = arr[:, :, 3] > 32
+    fg_count = int(fg.sum())
+    if fg_count < 200:
+        return cut_rgba
+    filled = ndimage.binary_fill_holes(fg)
+    holes = filled & ~fg
+    if not holes.any():
+        return cut_rgba
+    labeled, num = ndimage.label(holes)
+    max_hole_px = max(1200, int(fg_count * max_hole_ratio))
+    restore = np.zeros_like(fg, dtype=bool)
+    for comp_id in range(1, num + 1):
+        comp = labeled == comp_id
+        sz = int(comp.sum())
+        if sz <= max_hole_px:
+            # Avoid filling large dark/pure-bg arch cavities; restore white/neutral/shoe interiors
+            restore |= comp
+    if restore.any():
+        arr[restore, :3] = src[restore]
+        arr[restore, 3] = 255
+    return Image.fromarray(arr, mode="RGBA")
+
+
+def remove_bg_rembg(img: Image.Image, model_name: str = "u2net", preserve_alpha: bool = True) -> Image.Image:
+    img = ImageOps.exif_transpose(img).convert("RGBA")
+    if preserve_alpha and has_real_transparency(img):
+        return resize_for_processing(img, 900)
+
+    img = resize_for_processing(img, 900)
+    src_rgb = composite_on_white(img)
+
+    # Pad briefly with white so shoes touching source edges still segment cleanly
+    pad = 12
+    padded = Image.new("RGB", (src_rgb.width + pad * 2, src_rgb.height + pad * 2), (255, 255, 255))
+    padded.paste(src_rgb, (pad, pad))
+
+    with _REMBG_LOCK:
+        session = get_rembg_session(model_name)
+        out_padded = rembg.remove(padded, session=session, post_process_mask=True)
+
+    out = out_padded.convert("RGBA").crop((pad, pad, pad + src_rgb.width, pad + src_rgb.height))
+
+    if HAS_SCIPY:
+        arr = np.array(out)
+        # Hard-zero faint studio shadows so corners are strictly transparent
+        arr[arr[:, :, 3] < 24, 3] = 0
+        # Restore true crisp RGB from source inside confident foreground pixels
+        # (prevents color desaturation/bleed on white midsoles)
+        src_arr = np.array(src_rgb)
+        strong = arr[:, :, 3] >= 220
+        arr[strong, :3] = src_arr[strong]
+        arr[strong, 3] = 255
+        out = Image.fromarray(arr, mode="RGBA")
+        out = internal_hole_fill(out, src_rgb)
+
+    return out
+
+
+def remove_bg_floodfill(img: Image.Image, preserve_alpha: bool = True) -> Image.Image:
+    """Border-seeded BFS flood-fill so white midsoles/uppers stay untouched."""
+    img = ImageOps.exif_transpose(img).convert("RGBA")
+    if preserve_alpha and has_real_transparency(img):
+        return resize_for_processing(img, 900)
+
+    img = resize_for_processing(img, 900)
+    src_rgb = composite_on_white(img)
+    w, h = img.size
 
     px = img.load()
     visited = bytearray(w * h)
@@ -574,20 +809,57 @@ def remove_bg_floodfill(img: Image.Image) -> Image.Image:
                         lum = (r + g + b) / 3.0
                         fade = max(0.18, min(1.0, (248 - lum) / 28.0))
                         opx[x, y] = (r, g, b, int(a * fade))
+
+    out = internal_hole_fill(out, src_rgb)
     return out
 
 
 def strip_floating_components(img: Image.Image) -> Image.Image:
     """
-    Find 4-connected foreground components (alpha > 20) and keep only
-    components with size >= 12% of the largest component. This cleanly strips
-    small floating corner brand logos (e.g., Mills / Ardiles) and specks
-    while keeping the entire shoe silhouette intact.
+    Keep the largest foreground component plus any genuine lower sole pieces
+    sitting inside its horizontal span (size >= 1.5% of main), while removing
+    floating corner brand logos, text watermarks, and specks.
     """
     w, h = img.size
+    if HAS_SCIPY:
+        arr = np.array(img)
+        fg = arr[:, :, 3] > 20
+        labeled, num = ndimage.label(fg)
+        if num <= 1:
+            return img
+        sizes = np.bincount(labeled.ravel())
+        sizes[0] = 0
+        main_id = int(sizes.argmax())
+        main_sz = int(sizes[main_id])
+        objs = ndimage.find_objects(labeled)
+        my_sl, mx_sl = objs[main_id - 1]
+        my0, my1 = my_sl.start, my_sl.stop
+        mx0, mx1 = mx_sl.start, mx_sl.stop
+        main_h = max(1, my1 - my0)
+
+        keep = np.zeros(num + 1, dtype=bool)
+        keep[main_id] = True
+        for cid in range(1, num + 1):
+            if cid == main_id:
+                continue
+            sz = int(sizes[cid])
+            if sz >= main_sz * 0.08:
+                keep[cid] = True
+            elif sz >= main_sz * 0.015:
+                cy_sl, cx_sl = objs[cid - 1]
+                cx = (cx_sl.start + cx_sl.stop) / 2.0
+                cy = (cy_sl.start + cy_sl.stop) / 2.0
+                # Retain separated outsole lugs in the lower 35% of the shoe span
+                if mx0 <= cx <= mx1 and cy >= my0 + main_h * 0.65 and cy <= my1 + main_h * 0.08:
+                    keep[cid] = True
+        drop = (labeled > 0) & ~keep[labeled]
+        arr[drop, 3] = 0
+        return Image.fromarray(arr, mode="RGBA")
+
     px = img.load()
     labels = [-1] * (w * h)
-    sizes: list[int] = []
+    sizes_list: list[int] = []
+    bboxes: list[tuple[int, int, int, int]] = []
     q: deque[tuple[int, int]] = deque()
 
     for y in range(h):
@@ -595,9 +867,11 @@ def strip_floating_components(img: Image.Image) -> Image.Image:
         for x in range(w):
             idx = row + x
             if labels[idx] == -1 and px[x, y][3] > 20:
-                comp_id = len(sizes)
+                comp_id = len(sizes_list)
                 labels[idx] = comp_id
                 count = 1
+                x0 = x1 = x
+                y0 = y1 = y
                 q.append((x, y))
                 while q:
                     cx, cy = q.popleft()
@@ -607,15 +881,34 @@ def strip_floating_components(img: Image.Image) -> Image.Image:
                             if labels[nidx] == -1 and px[nx, ny][3] > 20:
                                 labels[nidx] = comp_id
                                 count += 1
+                                if nx < x0:
+                                    x0 = nx
+                                if nx > x1:
+                                    x1 = nx
+                                if ny < y0:
+                                    y0 = ny
+                                if ny > y1:
+                                    y1 = ny
                                 q.append((nx, ny))
-                sizes.append(count)
+                sizes_list.append(count)
+                bboxes.append((x0, y0, x1, y1))
 
-    if not sizes:
+    if not sizes_list:
         return img
 
-    max_size = max(sizes)
-    threshold = max_size * 0.12
-    keep = [s >= threshold for s in sizes]
+    max_idx = max(range(len(sizes_list)), key=lambda i: sizes_list[i])
+    max_size = sizes_list[max_idx]
+    mx0, my0, mx1, my1 = bboxes[max_idx]
+    main_h = max(1, my1 - my0)
+    keep_list = [False] * len(sizes_list)
+    for i, s in enumerate(sizes_list):
+        if i == max_idx or s >= max_size * 0.08:
+            keep_list[i] = True
+        elif s >= max_size * 0.015:
+            x0, y0, x1, y1 = bboxes[i]
+            cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+            if mx0 <= cx <= mx1 and cy >= my0 + main_h * 0.65 and cy <= my1 + main_h * 0.08:
+                keep_list[i] = True
 
     out = img.copy()
     opx = out.load()
@@ -623,7 +916,7 @@ def strip_floating_components(img: Image.Image) -> Image.Image:
         row = y * w
         for x in range(w):
             lbl = labels[row + x]
-            if lbl != -1 and not keep[lbl]:
+            if lbl != -1 and not keep_list[lbl]:
                 r, g, b, _ = opx[x, y]
                 opx[x, y] = (r, g, b, 0)
     return out
@@ -655,8 +948,18 @@ def autocrop_and_fit(img: Image.Image) -> Image.Image:
     return canvas
 
 
-def process_one(item: tuple[str, list[str]]) -> tuple[str, bool, str, str]:
+def process_one(
+    item: tuple[str, list[str]],
+    bg_engine: str = "auto",
+    model_name: str = "u2net",
+    re_cut_transparent: bool = False,
+) -> tuple[str, bool, str, str]:
     slug, urls = item
+    eff_engine = bg_engine
+    eff_model = model_name
+    if bg_engine == "auto" and slug in SLUG_ENGINE_OVERRIDES:
+        eff_engine, eff_model = SLUG_ENGINE_OVERRIDES[slug]
+    use_rembg = (eff_engine == "rembg") or (eff_engine == "auto" and HAS_REMBG)
     last_err = ""
     for url in urls:
         try:
@@ -665,8 +968,16 @@ def process_one(item: tuple[str, list[str]]) -> tuple[str, bool, str, str]:
             if img.width < 120 or img.height < 120:
                 last_err = f"too small ({img.size})"
                 continue
-            cut = remove_bg_floodfill(img)
+            preserve_alpha = not re_cut_transparent
+            if use_rembg:
+                cut = remove_bg_rembg(img, model_name=eff_model, preserve_alpha=preserve_alpha)
+                engine_tag = f"rembg:{eff_model}"
+            else:
+                cut = remove_bg_floodfill(img, preserve_alpha=preserve_alpha)
+                engine_tag = "floodfill"
             cut = strip_floating_components(cut)
+            if slug in FLIP_HORIZONTAL_SLUGS:
+                cut = ImageOps.mirror(cut)
             alpha = cut.getchannel("A")
             hist = alpha.histogram()
             total = cut.width * cut.height
@@ -674,21 +985,33 @@ def process_one(item: tuple[str, list[str]]) -> tuple[str, bool, str, str]:
             final = autocrop_and_fit(cut)
             out_path = OUT_DIR / f"{slug}.webp"
             final.save(out_path, "WEBP", quality=86, method=4)
-            return slug, True, f"{trans_pct:.0f}% bg cut", url
+            size_kb = out_path.stat().st_size / 1024
+            return slug, True, f"{trans_pct:.0f}% bg | {size_kb:.1f}KB | {engine_tag}", url
         except Exception as e:
-            last_err = f"{url[:60]}... -> {e}"
+            last_err = f"{url[:65]}... -> {e}"
     return slug, False, last_err, ""
 
 
-def build_contact_sheet(slugs: list[str], out_path: Path = CONTACT_SHEET) -> None:
+def draw_checkerboard(w: int, h: int, sq: int = 10) -> Image.Image:
+    light = (229, 231, 235, 255)  # #E5E7EB
+    dark = (209, 213, 219, 255)   # #D1D5DB
+    cb = Image.new("RGBA", (w, h), light)
+    draw = ImageDraw.Draw(cb)
+    for y in range(0, h, sq):
+        for x in range(0, w, sq):
+            if ((x // sq) + (y // sq)) % 2 == 1:
+                draw.rectangle([x, y, x + sq - 1, y + sq - 1], fill=dark)
+    return cb
+
+
+def build_contact_sheet(slugs: list[str], out_path: Path = CONTACT_SHEET, cols: int = 7) -> None:
     if not slugs:
         return
-    cols = 8
     rows = (len(slugs) + cols - 1) // cols
-    cell_w, cell_h = 200, 140
-    bg_color = (248, 249, 251, 255)  # #F8F9FB Swiss Daylight Studio
-    sheet = Image.new("RGBA", (cols * cell_w, rows * cell_h), bg_color)
+    cell_w, cell_h = 210, 148
+    sheet = Image.new("RGBA", (cols * cell_w, rows * cell_h), (248, 249, 251, 255))
     draw = ImageDraw.Draw(sheet)
+    cell_cb = draw_checkerboard(cell_w - 8, cell_h - 28, sq=10)
 
     try:
         font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 10)
@@ -698,59 +1021,82 @@ def build_contact_sheet(slugs: list[str], out_path: Path = CONTACT_SHEET) -> Non
     for idx, slug in enumerate(slugs):
         r, c = divmod(idx, cols)
         x, y = c * cell_w, r * cell_h
-        draw.rectangle([x + 3, y + 3, x + cell_w - 4, y + cell_h - 4], outline=(226, 232, 240, 255), width=1)
+        sheet.paste(cell_cb, (x + 4, y + 4))
+        draw.rectangle([x + 3, y + 3, x + cell_w - 4, y + cell_h - 24], outline=(148, 163, 184, 255), width=1)
         p = OUT_DIR / f"{slug}.webp"
         if p.exists():
             im = Image.open(p).convert("RGBA")
-            im.thumbnail((cell_w - 18, cell_h - 32), Image.Resampling.LANCZOS)
+            im.thumbnail((cell_w - 18, cell_h - 36), Image.Resampling.LANCZOS)
             ix = x + (cell_w - im.width) // 2
-            iy = y + 8 + (cell_h - 34 - im.height) // 2
+            iy = y + 6 + (cell_h - 32 - im.height) // 2
             sheet.paste(im, (ix, iy), im)
         else:
             draw.text((x + 12, y + 52), "MISSING", fill=(220, 38, 38, 255), font=font)
         short = slug.replace("new-balance-", "nb-").replace("ortuseight-", "ortus-").replace("910-nineten-", "910-")
-        draw.text((x + 8, y + cell_h - 19), short[:28], fill=(17, 19, 24, 255), font=font)
+        draw.text((x + 6, y + cell_h - 18), short[:30], fill=(17, 19, 24, 255), font=font)
 
-    SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     sheet.convert("RGB").save(out_path, "PNG")
     print(f"Contact sheet saved to {out_path}")
 
 
 def main() -> int:
-    import sys
-
-    force = "--force" in sys.argv
-    only_missing = ("--only-missing" in sys.argv) or (not force)
+    parser = argparse.ArgumentParser(description="Fetch and cut running shoe product photos.")
+    parser.add_argument("--force", action="store_true", help="Re-process all shoes.")
+    parser.add_argument("--only-missing", action="store_true", help="Only process missing shoes.")
+    parser.add_argument("--slugs", type=str, default="", help="Comma-separated list of slugs to process (overwrites).")
+    parser.add_argument("--bg-engine", choices=["auto", "rembg", "floodfill"], default="auto")
+    parser.add_argument("--model", type=str, default="u2net", help="rembg model name.")
+    parser.add_argument("--re-cut-transparent", action="store_true", help="Force re-cut even if source has alpha.")
+    parser.add_argument("--contact-sheet", type=str, default="", help="Optional path for contact sheet of processed slugs.")
+    args = parser.parse_args()
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     shoes_json = ROOT / "src" / "data" / "categories" / "running" / "shoes.json"
     all_slugs = [s["slug"] for s in json.loads(shoes_json.read_text())]
 
-    target_slugs = [
-        slug for slug in all_slugs
-        if not only_missing or not (OUT_DIR / f"{slug}.webp").exists()
-    ]
-
-    if only_missing:
+    if args.slugs:
+        requested = [s.strip() for s in args.slugs.split(",") if s.strip()]
+        unknown = [s for s in requested if s not in all_slugs]
+        if unknown:
+            print(f"WARNING: Unknown slugs not in shoes.json: {unknown}")
+        target_slugs = [s for s in requested if s in all_slugs]
+    elif args.force:
+        target_slugs = all_slugs
+    else:
+        target_slugs = [slug for slug in all_slugs if not (OUT_DIR / f"{slug}.webp").exists()]
         print(f"Skipping {len(all_slugs) - len(target_slugs)} existing cutouts; fetching {len(target_slugs)} missing...")
+
+    if not target_slugs:
+        print("Nothing to process.")
+        return 0
+
+    engine_info = f"{args.bg_engine} (HAS_REMBG={HAS_REMBG}, HAS_SCIPY={HAS_SCIPY}, model={args.model})"
+    print(f"Processing {len(target_slugs)} shoes with {engine_info}...")
 
     ok_count = 0
     failed: list[tuple[str, str]] = []
     tasks = [(slug, SHOE_SOURCES.get(slug, [])) for slug in target_slugs]
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
-        for slug, ok, info, url in ex.map(process_one, tasks):
+        futs = [
+            ex.submit(process_one, t, args.bg_engine, args.model, args.re_cut_transparent)
+            for t in tasks
+        ]
+        for fut in futs:
+            slug, ok, info, url = fut.result()
             if ok:
                 ok_count += 1
-                print(f"OK   | {slug:32s} | {info:12s} | {url[:75]}")
+                print(f"OK   | {slug:34s} | {info:26s} | {url[:68]}")
             else:
                 failed.append((slug, info))
-                print(f"FAIL | {slug:32s} | {info}")
+                print(f"FAIL | {slug:34s} | {info}")
 
-    if target_slugs:
+    if args.contact_sheet:
+        build_contact_sheet(target_slugs, Path(args.contact_sheet))
+    elif target_slugs:
         build_contact_sheet(target_slugs, SCRATCH_DIR / "new_shoes_contact_sheet.png")
-    build_contact_sheet(all_slugs, CONTACT_SHEET)
-    print(f"\nDONE: {ok_count}/{len(target_slugs)} newly fetched cutouts saved ({len(all_slugs)} total in dataset).")
+    print(f"\nDONE: {ok_count}/{len(target_slugs)} cutouts saved ({len(all_slugs)} total in dataset).")
     if failed:
         print("Failed:", [s for s, _ in failed])
     return 0

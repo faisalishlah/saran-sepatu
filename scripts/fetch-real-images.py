@@ -57,7 +57,37 @@ HEADERS = {
 TARGET_W, TARGET_H = 480, 280
 
 # Populate after visual QA if any shoe photo faces left instead of right
-FLIP_HORIZONTAL_SLUGS: set[str] = set()
+FLIP_HORIZONTAL_SLUGS: set[str] = {
+    "ortuseight-hyperfuse-2-0",
+    "ortuseight-solar",
+    "mills-enermax-cushion",
+    "ardiles-nfinity-flash",
+    "ardiles-nfinity-burst",
+    "kanky-story-honjo",
+    "ortuseight-hyperdrive-3-0",
+    "ardiles-nfinity-sense-pro-2-0",
+    "ardiles-nfinity-helios",
+    "kanky-solace",
+    "league-mask",
+    "league-articuno",
+    "league-kumo-2",
+    "eagle-fury",
+    "kanky-story-gozen",
+    "kanky-story-honjo-v2",
+    "ardiles-trail-gerbera-2-0",
+    "ardiles-nfinity-runactive",
+    "361-degrees-flame-3-5",
+    "361-degrees-popblaze-6-0",
+    "361-degrees-eleos",
+    "kiprun-jogflow-190-1",
+    "anta-pg7-travel-2",
+    "anta-c202-7",
+    "unerd-beat-flow",
+    "unerd-beat-tempo",
+    "unerd-montrex",
+    "anta-zone-2-90",
+    "unerd-sombra",
+}
 
 # Per-slug background-removal engine/model overrides when default u2net trims white midsoles or keeps shadows
 SLUG_ENGINE_OVERRIDES: dict[str, tuple[str, str]] = {

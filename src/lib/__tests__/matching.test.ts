@@ -473,7 +473,8 @@ describe('Map camera zoom, pan, and pinch math', () => {
     expect(clampCamera({ scale: 0.5, tx: 50, ty: 50 }, width, height)).toEqual(DEFAULT_MAP_CAMERA);
     expect(clampCamera({ scale: 1, tx: -120, ty: -80 }, width, height)).toEqual(DEFAULT_MAP_CAMERA);
 
-    const overZoom = clampCamera({ scale: 9, tx: 200, ty: -5000 }, width, height);
+    const overZoom = clampCamera({ scale: MAP_MAX_ZOOM + 5, tx: 200, ty: -20000 }, width, height);
+    expect(MAP_MAX_ZOOM).toBeGreaterThanOrEqual(10);
     expect(overZoom.scale).toBe(MAP_MAX_ZOOM);
     expect(overZoom.tx).toBe(0);
     expect(overZoom.ty).toBe(height * (1 - MAP_MAX_ZOOM));

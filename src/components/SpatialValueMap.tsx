@@ -11,8 +11,6 @@ import {
   Shuffle,
   ExternalLink,
   Share2,
-  Download,
-  Loader2,
   MessageCircle,
   Plus,
   Minus,
@@ -43,7 +41,6 @@ import { getShopeeLink } from '@/lib/affiliate';
 import {
   buildWhatsAppShareUrl,
   copyFinderResultLink,
-  shareOrDownloadTop3Card,
 } from '@/lib/share-card';
 import { trackEvent } from '@/lib/analytics';
 import { useCompare } from '@/context/CompareContext';
@@ -111,7 +108,6 @@ export function SpatialValueMap({
   const [viewMode, setViewMode] = useState<'map' | 'list'>('map');
   const [listVisibleCount, setListVisibleCount] = useState(LIST_PAGE_SIZE);
   const [copiedLink, setCopiedLink] = useState(false);
-  const [generatingCard, setGeneratingCard] = useState(false);
   const lastScrollTopRef = useRef(0);
   const modeTabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
@@ -184,19 +180,6 @@ export function SpatialValueMap({
       setCopiedLink(true);
       trackEvent('share_link', { source: 'ranking_header' });
       setTimeout(() => setCopiedLink(false), 2000);
-    }
-  };
-
-  const handleDownloadShareCard = async () => {
-    if (results.length === 0 || generatingCard) return;
-    setGeneratingCard(true);
-    try {
-      const outcome = await shareOrDownloadTop3Card(results, answers);
-      trackEvent('share_card_download', { source: 'ranking_header', outcome });
-    } catch {
-      // Ignore canvas error gracefully
-    } finally {
-      setGeneratingCard(false);
     }
   };
 
@@ -415,12 +398,17 @@ export function SpatialValueMap({
             lastTapTime = 0;
             suppressClickUntilRef.current = now + 220;
             setIsInteracting(false);
-            if (cameraRef.current.scale > 1.2) {
-              applyCamera(DEFAULT_MAP_CAMERA);
-            } else {
+            const currentScale = cameraRef.current.scale;
+            if (currentScale < 2.2) {
               applyCamera(
-                zoomCameraAtPoint(cameraRef.current, 2.2, pt.x, pt.y, size.width, size.height)
+                zoomCameraAtPoint(cameraRef.current, 2.8, pt.x, pt.y, size.width, size.height)
               );
+            } else if (currentScale < 5.5) {
+              applyCamera(
+                zoomCameraAtPoint(cameraRef.current, 6.0, pt.x, pt.y, size.width, size.height)
+              );
+            } else {
+              applyCamera(DEFAULT_MAP_CAMERA);
             }
           } else {
             lastTapTime = now;
@@ -574,7 +562,7 @@ export function SpatialValueMap({
         applyCamera(
           zoomCameraAtPoint(
             cameraRef.current,
-            cameraRef.current.scale * 1.4,
+            cameraRef.current.scale * 1.5,
             size.width / 2,
             size.height / 2,
             size.width,
@@ -588,7 +576,7 @@ export function SpatialValueMap({
         applyCamera(
           zoomCameraAtPoint(
             cameraRef.current,
-            cameraRef.current.scale / 1.4,
+            cameraRef.current.scale / 1.5,
             size.width / 2,
             size.height / 2,
             size.width,
@@ -671,16 +659,31 @@ export function SpatialValueMap({
     const fy = e.clientY - rect.top;
     setIsInteracting(false);
     setSelectedMobileId(null);
-    if (cameraRef.current.scale > 1.2) {
-      applyCamera(DEFAULT_MAP_CAMERA);
+    const currentScale = cameraRef.current.scale;
+    if (currentScale < 2.2) {
+      applyCamera(zoomCameraAtPoint(cameraRef.current, 2.8, fx, fy, size.width, size.height));
+    } else if (currentScale < 5.5) {
+      applyCamera(zoomCameraAtPoint(cameraRef.current, 6.0, fx, fy, size.width, size.height));
     } else {
-      applyCamera(zoomCameraAtPoint(cameraRef.current, 2.2, fx, fy, size.width, size.height));
+      applyCamera(DEFAULT_MAP_CAMERA);
     }
   };
 
   const isZoomed = camera.scale > 1.02;
   const showMobileZoomSprites = camera.scale >= 1.45;
-  const zoomBoost = 1 + Math.min(0.24, (camera.scale - 1) * 0.08);
+  const upgradeDotsToSprites = camera.scale >= 2.4;
+  const showDeepDetails = camera.scale >= 4.2;
+  const showFilteredLabels = camera.scale >= 5.0;
+  const zoomBoost = 1 + Math.min(0.38, (camera.scale - 1) * 0.06);
+  const gridTile =
+    24 *
+    (camera.scale >= 8
+      ? camera.scale / 8
+      : camera.scale >= 4
+      ? camera.scale / 4
+      : camera.scale >= 2
+      ? camera.scale / 2
+      : camera.scale);
   const nodeMotionClass =
     motionReady && !isInteracting ? 'map-node' : 'map-node map-node-instant';
 
@@ -944,15 +947,6 @@ export function SpatialValueMap({
                     >
                       {copiedLink ? <Check className="h-3 w-3 text-[#059669]" /> : <Share2 className="h-3 w-3" />}
                       {copiedLink ? 'Tersalin' : 'Salin'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleDownloadShareCard}
-                      disabled={generatingCard}
-                      className="inline-flex h-8 items-center gap-1 rounded-full bg-[#1D1D1F] px-3 text-[11px] font-semibold text-white transition-colors hover:bg-[#FF4D1C] disabled:opacity-60"
-                    >
-                      {generatingCard ? <Loader2 className="h-3 w-3 animate-spin" /> : <Download className="h-3 w-3" />}
-                      Kartu Top 3
                     </button>
                     {hasAnyAnswer && (
                       <a
@@ -1227,7 +1221,7 @@ export function SpatialValueMap({
           }`}
           style={{
             backgroundPosition: `${camera.tx}px ${camera.ty}px`,
-            backgroundSize: `${(24 * camera.scale).toFixed(1)}px ${(24 * camera.scale).toFixed(1)}px`,
+            backgroundSize: `${gridTile.toFixed(1)}px ${gridTile.toFixed(1)}px`,
           }}
         >
           {/* Minimal Y-Axis Edge Labels */}
@@ -1509,6 +1503,16 @@ export function SpatialValueMap({
             const isActive = isHovered || isSelectedMobile;
             const isDimmed = activePreviewNode !== null && !isActive;
             const nodeScreen = getScreenPoint(xPct, yPct);
+            const isInViewport =
+              !stageSize ||
+              !nodeScreen ||
+              isActive ||
+              (nodeScreen.x >= -120 &&
+                nodeScreen.x <= stageSize.width + 120 &&
+                nodeScreen.y >= -120 &&
+                nodeScreen.y <= stageSize.height + 120);
+            if (!isInViewport) return null;
+
             const flipLeft =
               stageSize && nodeScreen ? nodeScreen.x > stageSize.width * 0.58 : node.calloutSide === 'left';
 
@@ -1532,11 +1536,53 @@ export function SpatialValueMap({
                   }`}
                   aria-label={`${shoe.brand} ${shoe.name}`}
                   title={`${shoe.brand} ${shoe.name} · ${formatPriceApprox(shoe)}`}
-                />
+                >
+                  {showFilteredLabels && (
+                    <span className="pointer-events-none absolute left-1/2 top-[calc(100%+3px)] -translate-x-1/2 whitespace-nowrap rounded-full bg-white/80 px-1.5 py-0.5 text-[8px] font-medium text-[#86868B] ring-1 ring-black/[0.05] backdrop-blur-xs">
+                      {shoe.name.split(' ').slice(0, 2).join(' ')}
+                    </span>
+                  )}
+                </button>
               );
             }
 
             if (displayMode === 'compact-dot') {
+              if (upgradeDotsToSprites) {
+                return (
+                  <button
+                    key={shoe.id}
+                    type="button"
+                    onClick={() => handleOpenNode(node)}
+                    onPointerEnter={(e) => handlePinPointerEnter(shoe.id, e)}
+                    onPointerLeave={(e) => handlePinPointerLeave(shoe.id, e)}
+                    style={getNodeStyle(xPct, yPct, isActive ? zoomBoost * 1.12 : zoomBoost)}
+                    className={`${nodeMotionClass} group absolute flex flex-col items-center focus:outline-none focus-visible:rounded-xl focus-visible:ring-2 focus-visible:ring-[#FF4D1C] ${
+                      isActive ? 'z-40 opacity-100' : isDimmed ? 'z-10 opacity-25' : 'z-12 opacity-95'
+                    }`}
+                    aria-label={`${shoe.brand} ${shoe.name} (${score}%)`}
+                  >
+                    <div className="h-9 w-[66px] sm:h-10 sm:w-[74px]">
+                      <ShoeVisual shoe={shoe} showShadow={false} className="h-full w-full" />
+                    </div>
+                    <div className="mt-0.5 flex flex-col items-center whitespace-nowrap rounded-2xl bg-white/92 px-2 py-0.5 shadow-[0_2px_8px_rgba(0,0,0,0.06)] ring-1 ring-black/[0.06] backdrop-blur-xs">
+                      <div className="flex items-center gap-1">
+                        {shoe.brandOrigin === 'local' && (
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" />
+                        )}
+                        <span className="text-[8.5px] font-semibold text-[#1D1D1F]">
+                          {hasAnyAnswer ? `${score}% · ` : ''}
+                          {shoe.name.split(' ').slice(0, 2).join(' ')}
+                        </span>
+                      </div>
+                      {showDeepDetails && (
+                        <span className="font-mono-nums text-[7.5px] font-medium text-[#6E6E73]">
+                          {formatPriceApprox(shoe)} · {shoe.weightGrams}g
+                        </span>
+                      )}
+                    </div>
+                  </button>
+                );
+              }
               return (
                 <button
                   key={shoe.id}
@@ -1599,17 +1645,24 @@ export function SpatialValueMap({
                     <ShoeVisual shoe={shoe} showShadow={false} className="h-full w-full" />
                   </div>
                   <div
-                    className={`mt-0.5 items-center gap-1 whitespace-nowrap rounded-full bg-white/92 px-2 py-0.5 shadow-[0_2px_8px_rgba(0,0,0,0.06)] ring-1 ring-black/[0.06] backdrop-blur-xs ${
+                    className={`mt-0.5 flex-col items-center whitespace-nowrap rounded-2xl bg-white/92 px-2 py-0.5 shadow-[0_2px_8px_rgba(0,0,0,0.06)] ring-1 ring-black/[0.06] backdrop-blur-xs ${
                       showMobileZoomSprites ? 'flex' : 'hidden sm:flex'
                     }`}
                   >
-                    {shoe.brandOrigin === 'local' && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" />
+                    <div className="flex items-center gap-1">
+                      {shoe.brandOrigin === 'local' && (
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" />
+                      )}
+                      <span className="text-[9px] font-semibold text-[#1D1D1F]">
+                        {hasAnyAnswer ? `${score}% · ` : ''}
+                        {shoe.name.split(' ').slice(0, 2).join(' ')}
+                      </span>
+                    </div>
+                    {showDeepDetails && (
+                      <span className="font-mono-nums text-[8px] font-medium text-[#6E6E73]">
+                        {formatPriceApprox(shoe)} · {shoe.weightGrams}g
+                      </span>
                     )}
-                    <span className="text-[9px] font-semibold text-[#1D1D1F]">
-                      {hasAnyAnswer ? `${score}% · ` : ''}
-                      {shoe.name.split(' ').slice(0, 2).join(' ')}
-                    </span>
                   </div>
                 </button>
               );
@@ -1729,7 +1782,7 @@ export function SpatialValueMap({
           >
             <button
               type="button"
-              onClick={() => zoomByFactor(1 / 1.4)}
+              onClick={() => zoomByFactor(1 / 1.5)}
               disabled={camera.scale <= MAP_MIN_ZOOM + 0.01}
               aria-label="Perkecil peta"
               className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#1D1D1F] transition-colors hover:bg-black/[0.06] disabled:opacity-30 sm:h-8 sm:w-8"
@@ -1743,12 +1796,12 @@ export function SpatialValueMap({
                 aria-label="Reset zoom peta"
                 className="inline-flex h-9 min-w-[44px] items-center justify-center rounded-full px-2 font-mono-nums text-[11px] font-bold text-[#FF4D1C] transition-colors hover:bg-[#FF4D1C]/10 sm:h-8"
               >
-                {camera.scale.toFixed(1)}×
+                {camera.scale >= 10 ? `${Math.round(camera.scale)}×` : `${camera.scale.toFixed(1)}×`}
               </button>
             )}
             <button
               type="button"
-              onClick={() => zoomByFactor(1.4)}
+              onClick={() => zoomByFactor(1.5)}
               disabled={camera.scale >= MAP_MAX_ZOOM - 0.01}
               aria-label="Perbesar peta"
               className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#1D1D1F] transition-colors hover:bg-black/[0.06] disabled:opacity-30 sm:h-8 sm:w-8"

@@ -1,5 +1,5 @@
 export const MAP_MIN_ZOOM = 1;
-export const MAP_MAX_ZOOM = 4;
+export const MAP_MAX_ZOOM = 12;
 
 export interface MapCamera {
   scale: number;

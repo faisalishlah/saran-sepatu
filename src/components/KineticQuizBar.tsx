@@ -28,10 +28,8 @@ import {
   Globe2,
   Sparkles,
   Share2,
-  Download,
   Check,
   Repeat2,
-  Loader2,
   Shield,
   ChevronDown,
   ChevronLeft,
@@ -57,7 +55,6 @@ import { getShopeeLink } from '@/lib/affiliate';
 import {
   buildWhatsAppShareUrl,
   copyFinderResultLink,
-  shareOrDownloadTop3Card,
 } from '@/lib/share-card';
 import { trackEvent } from '@/lib/analytics';
 import { useCompare } from '@/context/CompareContext';
@@ -144,6 +141,20 @@ function OptionIcon({ icon }: { icon: string }) {
   }
 }
 
+function getHorizontalMaskStyle(
+  canLeft: boolean,
+  canRight: boolean
+): React.CSSProperties | undefined {
+  if (!canLeft && !canRight) return undefined;
+  const grad =
+    canLeft && canRight
+      ? 'linear-gradient(to right, transparent 0px, black 22px, black calc(100% - 22px), transparent 100%)'
+      : canLeft
+      ? 'linear-gradient(to right, transparent 0px, black 22px, black 100%)'
+      : 'linear-gradient(to right, black 0px, black calc(100% - 22px), transparent 100%)';
+  return { maskImage: grad, WebkitMaskImage: grad };
+}
+
 export function KineticQuizBar({
   stepIndex,
   answers,
@@ -170,15 +181,24 @@ export function KineticQuizBar({
   const { setCompareList } = useCompare();
   const [showInfo, setShowInfo] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
-  const [generatingCard, setGeneratingCard] = useState(false);
   const presetScrollRef = useRef<HTMLDivElement>(null);
   const [canScrollPresetsLeft, setCanScrollPresetsLeft] = useState(false);
   const [canScrollPresetsRight, setCanScrollPresetsRight] = useState(false);
+  const budgetScrollRef = useRef<HTMLDivElement>(null);
+  const [canScrollBudgetLeft, setCanScrollBudgetLeft] = useState(false);
+  const [canScrollBudgetRight, setCanScrollBudgetRight] = useState(false);
+  const utilityScrollRef = useRef<HTMLDivElement>(null);
+  const [canScrollUtilityLeft, setCanScrollUtilityLeft] = useState(false);
+  const [canScrollUtilityRight, setCanScrollUtilityRight] = useState(false);
 
   const isComplete = stepIndex >= RUNNING_FINDER_STEPS.length;
   const currentStep = isComplete ? null : RUNNING_FINDER_STEPS[stepIndex];
   const activeBudget = answers.budgetMax === undefined ? null : answers.budgetMax;
   const sliderValue = activeBudget ?? BUDGET_MAX;
+  const budgetFillPct = Math.max(
+    0,
+    Math.min(100, ((sliderValue - BUDGET_MIN) / (BUDGET_MAX - BUDGET_MIN)) * 100)
+  );
   const mobileStepTotal = stepIndex < CORE_STEPS_COUNT ? CORE_STEPS_COUNT : RUNNING_FINDER_STEPS.length;
   const progressPct = isComplete ? 100 : Math.min(100, Math.round(((stepIndex + 1) / mobileStepTotal) * 100));
 
@@ -191,16 +211,34 @@ export function KineticQuizBar({
   }
   const showPresets = stepIndex === 0 && !hasAnyAnswer;
 
+  const updateScrollState = useCallback(
+    (
+      el: HTMLDivElement | null,
+      setLeft: (v: boolean) => void,
+      setRight: (v: boolean) => void
+    ) => {
+      if (!el) {
+        setLeft(false);
+        setRight(false);
+        return;
+      }
+      setLeft(el.scrollLeft > 4);
+      setRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+    },
+    []
+  );
+
   const updatePresetScrollState = useCallback(() => {
-    const el = presetScrollRef.current;
-    if (!el) {
-      setCanScrollPresetsLeft(false);
-      setCanScrollPresetsRight(false);
-      return;
-    }
-    setCanScrollPresetsLeft(el.scrollLeft > 4);
-    setCanScrollPresetsRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
-  }, []);
+    updateScrollState(presetScrollRef.current, setCanScrollPresetsLeft, setCanScrollPresetsRight);
+  }, [updateScrollState]);
+
+  const updateBudgetScrollState = useCallback(() => {
+    updateScrollState(budgetScrollRef.current, setCanScrollBudgetLeft, setCanScrollBudgetRight);
+  }, [updateScrollState]);
+
+  const updateUtilityScrollState = useCallback(() => {
+    updateScrollState(utilityScrollRef.current, setCanScrollUtilityLeft, setCanScrollUtilityRight);
+  }, [updateScrollState]);
 
   useEffect(() => {
     if (!showPresets) return;
@@ -211,6 +249,26 @@ export function KineticQuizBar({
     ro.observe(el);
     return () => ro.disconnect();
   }, [showPresets, mobileCollapsed, updatePresetScrollState]);
+
+  useEffect(() => {
+    if (currentStep?.type !== 'budget') return;
+    const el = budgetScrollRef.current;
+    if (!el) return;
+    updateBudgetScrollState();
+    const ro = new ResizeObserver(updateBudgetScrollState);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [currentStep?.type, mobileCollapsed, updateBudgetScrollState]);
+
+  useEffect(() => {
+    if (!isComplete) return;
+    const el = utilityScrollRef.current;
+    if (!el) return;
+    updateUtilityScrollState();
+    const ro = new ResizeObserver(updateUtilityScrollState);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [isComplete, mobileCollapsed, updateUtilityScrollState]);
 
   const scrollPresetsBy = (delta: number) => {
     presetScrollRef.current?.scrollBy({ left: delta, behavior: 'smooth' });
@@ -237,19 +295,6 @@ export function KineticQuizBar({
     }
   };
 
-  const handleDownloadShareCard = async () => {
-    if (topResults.length === 0 || generatingCard) return;
-    setGeneratingCard(true);
-    try {
-      const outcome = await shareOrDownloadTop3Card(topResults, answers);
-      trackEvent('share_card_download', { source: 'kinetic_complete', outcome });
-    } catch {
-      // Silently ignore canvas failures on restricted environments
-    } finally {
-      setGeneratingCard(false);
-    }
-  };
-
   const catalogHref = `/katalog${answersToCatalogQuery(answers)}`;
   const rotationHref = activeBudget && activeBudget > 0
     ? `/rotasi/?budget=${Math.min(6_000_000, Math.max(700_000, activeBudget * 2))}`
@@ -262,14 +307,16 @@ export function KineticQuizBar({
     >
       {/* Mobile Collapsed Compact Pill Dock */}
       {mobileCollapsed && (
-        <div className="apple-dark-glass flex items-center justify-between gap-2 rounded-full px-2.5 py-1.5 shadow-[0_14px_40px_rgba(0,0,0,0.22)] ring-1 ring-white/[0.1] sm:hidden">
+        <div className="apple-dark-glass flex items-center justify-between gap-2 rounded-full p-1.5 shadow-[0_14px_40px_rgba(0,0,0,0.22)] ring-1 ring-white/[0.1] sm:hidden">
           <button
             type="button"
             onClick={onToggleMobileCollapse}
-            className="flex min-w-0 flex-1 items-center gap-2 pl-1 text-left"
+            className={`flex min-w-0 flex-1 items-center gap-2 text-left ${
+              hasAnyAnswer && activeResult ? '' : 'pl-2.5'
+            }`}
           >
             {hasAnyAnswer && activeResult ? (
-              <div className="flex h-8 w-11 shrink-0 items-center justify-center rounded-full bg-white px-1">
+              <div className="flex h-9 w-12 shrink-0 items-center justify-center rounded-full bg-white px-1.5">
                 <ShoeVisual shoe={activeResult.shoe} showShadow={false} className="h-5 w-full" />
               </div>
             ) : (
@@ -287,25 +334,10 @@ export function KineticQuizBar({
           </button>
 
           <div className="flex shrink-0 items-center gap-1.5">
-            {hasAnyAnswer && topResults.length > 0 && (
-              <button
-                type="button"
-                onClick={handleDownloadShareCard}
-                disabled={generatingCard}
-                aria-label="Unduh Kartu Top 3"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.1] text-white/90 transition-colors hover:bg-white/[0.18] disabled:opacity-60"
-              >
-                {generatingCard ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <Download className="h-3.5 w-3.5" />
-                )}
-              </button>
-            )}
             <button
               type="button"
               onClick={onToggleMobileCollapse}
-              className="relative inline-flex h-8 items-center gap-1 rounded-full bg-[#FF4D1C] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#E53E10]"
+              className="relative inline-flex h-9 items-center gap-1 rounded-full bg-[#FF4D1C] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#E53E10]"
             >
               <span>Filter</span>
               {extraFilters.length > 0 && (
@@ -531,7 +563,8 @@ export function KineticQuizBar({
             <div
               ref={presetScrollRef}
               onScroll={updatePresetScrollState}
-              className="flex items-center gap-1.5 overflow-x-auto pb-0.5 pr-6 no-scrollbar sm:pr-0"
+              style={getHorizontalMaskStyle(canScrollPresetsLeft, canScrollPresetsRight)}
+              className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar"
             >
               {QUICK_PRESETS.map((preset) => (
                 <button
@@ -546,29 +579,25 @@ export function KineticQuizBar({
             </div>
 
             {canScrollPresetsLeft && (
-              <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center bg-gradient-to-r from-[#161618] via-[#161618]/85 to-transparent pr-5">
-                <button
-                  type="button"
-                  onClick={() => scrollPresetsBy(-220)}
-                  aria-label="Geser preset ke kiri"
-                  className="pointer-events-auto hidden h-6 w-6 items-center justify-center rounded-full bg-white/[0.14] text-white backdrop-blur-sm transition-colors hover:bg-white/[0.24] sm:inline-flex"
-                >
-                  <ChevronLeft className="h-3.5 w-3.5" />
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => scrollPresetsBy(-220)}
+                aria-label="Geser preset ke kiri"
+                className="absolute left-0 top-1/2 hidden h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full bg-[#2A2A2D]/90 text-white shadow-sm ring-1 ring-white/15 backdrop-blur-md transition-colors hover:bg-[#3A3A3D] sm:inline-flex"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+              </button>
             )}
 
             {canScrollPresetsRight && (
-              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center justify-end bg-gradient-to-l from-[#161618] via-[#161618]/85 to-transparent pl-6">
-                <button
-                  type="button"
-                  onClick={() => scrollPresetsBy(220)}
-                  aria-label="Geser preset ke kanan"
-                  className="pointer-events-auto hidden h-6 w-6 items-center justify-center rounded-full bg-white/[0.14] text-white backdrop-blur-sm transition-colors hover:bg-white/[0.24] sm:inline-flex"
-                >
-                  <ChevronRight className="h-3.5 w-3.5" />
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => scrollPresetsBy(220)}
+                aria-label="Geser preset ke kanan"
+                className="absolute right-0 top-1/2 hidden h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full bg-[#2A2A2D]/90 text-white shadow-sm ring-1 ring-white/15 backdrop-blur-md transition-colors hover:bg-[#3A3A3D] sm:inline-flex"
+              >
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
             )}
           </div>
         )}
@@ -630,7 +659,12 @@ export function KineticQuizBar({
 
                 {/* Secondary Utility Row */}
                 <div className="relative border-t border-white/[0.08] pt-2.5">
-                  <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto pr-6 no-scrollbar sm:flex-wrap sm:pr-0">
+                  <div
+                    ref={utilityScrollRef}
+                    onScroll={updateUtilityScrollState}
+                    style={getHorizontalMaskStyle(canScrollUtilityLeft, canScrollUtilityRight)}
+                    className="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap"
+                  >
                     <button
                       type="button"
                       onClick={handleCopyShareLink}
@@ -638,15 +672,6 @@ export function KineticQuizBar({
                     >
                       {copiedLink ? <Check className="h-3 w-3 text-[#34D399]" /> : <Share2 className="h-3 w-3" />}
                       {copiedLink ? 'Tersalin' : 'Salin'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleDownloadShareCard}
-                      disabled={generatingCard}
-                      className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-white/[0.08] px-3 text-[11px] font-medium text-white/90 transition-colors hover:bg-white/[0.15] disabled:opacity-60"
-                    >
-                      {generatingCard ? <Loader2 className="h-3 w-3 animate-spin" /> : <Download className="h-3 w-3" />}
-                      Kartu
                     </button>
                     <a
                       href={buildWhatsAppShareUrl(topResults, answers)}
@@ -681,7 +706,6 @@ export function KineticQuizBar({
                       Katalog
                     </Link>
                   </div>
-                  <div className="pointer-events-none absolute inset-y-0 right-0 w-7 bg-gradient-to-l from-[#161618] via-[#161618]/80 to-transparent sm:hidden" />
                 </div>
               </div>
             ) : (
@@ -733,11 +757,19 @@ export function KineticQuizBar({
                       const val = Number(e.target.value);
                       onBudgetChange(val >= BUDGET_MAX ? null : val);
                     }}
+                    style={{
+                      background: `linear-gradient(to right, #FF4D1C 0%, #FF4D1C ${budgetFillPct}%, rgba(255,255,255,0.18) ${budgetFillPct}%, rgba(255,255,255,0.18) 100%)`,
+                    }}
                     className="budget-slider-dark w-full"
                     aria-label="Batas kisaran budget maksimal dalam Rupiah"
                   />
                   <div className="relative mt-2.5 min-w-0">
-                    <div className="flex flex-nowrap gap-1.5 overflow-x-auto pr-6 no-scrollbar sm:flex-wrap sm:pr-0">
+                    <div
+                      ref={budgetScrollRef}
+                      onScroll={updateBudgetScrollState}
+                      style={getHorizontalMaskStyle(canScrollBudgetLeft, canScrollBudgetRight)}
+                      className="flex flex-nowrap gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap"
+                    >
                       {BUDGET_PRESETS.map((preset) => {
                         const selected = activeBudget === preset.value;
                         return (
@@ -756,7 +788,6 @@ export function KineticQuizBar({
                         );
                       })}
                     </div>
-                    <div className="pointer-events-none absolute inset-y-0 right-0 w-7 bg-gradient-to-l from-[#161618] via-[#161618]/80 to-transparent sm:hidden" />
                   </div>
                 </div>
 

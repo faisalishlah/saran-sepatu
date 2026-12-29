@@ -525,7 +525,7 @@ export function CatalogClient() {
   );
 
   return (
-    <main className="mx-auto max-w-7xl bg-white px-4 pb-[calc(7.5rem+env(safe-area-inset-bottom))] pt-6 sm:px-6 md:pb-24">
+    <main className="mx-auto max-w-7xl bg-white px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-6 sm:px-6 md:pb-24">
       {/* Clean Apple-style Page Header */}
       <div className="flex flex-col justify-between gap-4 border-b border-black/[0.06] pb-5 sm:flex-row sm:items-end">
         <div className="flex items-baseline gap-3">

@@ -25,9 +25,11 @@ export interface HighlightZoneConfig {
 
 export interface MapModeConfig {
   id: MapMode;
+  tier: 'primary' | 'advanced';
   label: string;
   shortLabel: string;
   description: string;
+  axisHint: string;
   xAxisTitle: string;
   yTopLabel: string;
   yBottomLabel: string;
@@ -151,12 +153,14 @@ const SCORE_Y_TICKS: AxisTick[] = [100, 85, 70, 55, 40].map((v) => ({
 export const MAP_MODES: MapModeConfig[] = [
   {
     id: 'price-weight',
-    label: 'Harga × Berat',
-    shortLabel: 'Harga×Berat',
-    description: 'Cari sepatu paling ringan di budget terbaik',
+    tier: 'primary',
+    label: 'Harga × Ringan',
+    shortLabel: 'Ringan',
+    description: 'Cari sepatu paling ringan di budget kamu',
+    axisHint: '↑ Lebih ringan · → Lebih mahal',
     xAxisTitle: 'KISARAN HARGA: ~Rp 250rb → ~Rp 4,5 jt',
-    yTopLabel: 'RINGAN & CEPAT ↑',
-    yBottomLabel: '↓ EMPUK & MAX',
+    yTopLabel: 'LEBIH RINGAN ↑',
+    yBottomLabel: '↓ LEBIH BERAT',
     xTicks: PRICE_TICKS,
     yTicks: WEIGHT_Y_TICKS,
     usesPriceX: true,
@@ -171,12 +175,14 @@ export const MAP_MODES: MapModeConfig[] = [
   },
   {
     id: 'price-stack',
-    label: 'Harga × Bantalan',
-    shortLabel: 'Harga×Stack',
-    description: 'Bandingkan ketebalan midsole terhadap harga',
+    tier: 'primary',
+    label: 'Harga × Empuk',
+    shortLabel: 'Empuk',
+    description: 'Cari bantalan paling tebal & empuk di budget kamu',
+    axisHint: '↑ Lebih empuk · → Lebih mahal',
     xAxisTitle: 'KISARAN HARGA: ~Rp 250rb → ~Rp 4,5 jt',
-    yTopLabel: 'STACK MAX & EMPUK ↑',
-    yBottomLabel: '↓ RENDAH & LINCAH',
+    yTopLabel: 'LEBIH EMPUK ↑',
+    yBottomLabel: '↓ SOL TIPIS',
     xTicks: PRICE_TICKS,
     yTicks: STACK_Y_TICKS,
     usesPriceX: true,
@@ -190,33 +196,15 @@ export const MAP_MODES: MapModeConfig[] = [
     },
   },
   {
-    id: 'weight-stack',
-    label: 'Berat × Bantalan',
-    shortLabel: 'Karakter',
-    description: 'Temukan sweet spot ringan tapi tetap tebal & empuk',
-    xAxisTitle: 'BERAT: 180g (Sangat Ringan) → 310g (Max Proteksi)',
-    yTopLabel: 'STACK MAX (46mm) ↑',
-    yBottomLabel: '↓ RENDAH & GROUNDED',
-    xTicks: WEIGHT_X_TICKS,
-    yTicks: STACK_Y_TICKS,
-    usesPriceX: false,
-    highlightZone: {
-      label: 'Super-Light Max Zone',
-      leftPct: 5,
-      topPct: 4,
-      widthPct: weightToPct(238, 'x') - 5,
-      heightPct: stackToYPct(37) - 4,
-      tone: 'blaze',
-    },
-  },
-  {
     id: 'price-score',
-    label: 'Harga × Cocok',
-    shortLabel: 'Value Fit',
-    description: 'Visualisasi efisiensi skor rekomendasi vs Rupiah',
+    tier: 'primary',
+    label: 'Paling Cocok',
+    shortLabel: 'Paling Cocok',
+    description: 'Lihat sepatu paling cocok dengan harga paling masuk akal',
+    axisHint: '↑ Paling cocok · → Lebih mahal',
     xAxisTitle: 'KISARAN HARGA: ~Rp 250rb → ~Rp 4,5 jt',
-    yTopLabel: 'SKOR COCOK TINGGI ↑',
-    yBottomLabel: '↓ SKOR LEBIH RENDAH',
+    yTopLabel: 'PALING COCOK ↑',
+    yBottomLabel: '↓ KURANG COCOK',
     xTicks: PRICE_TICKS,
     yTicks: SCORE_Y_TICKS,
     usesPriceX: true,
@@ -230,13 +218,37 @@ export const MAP_MODES: MapModeConfig[] = [
     },
   },
   {
+    id: 'weight-stack',
+    tier: 'advanced',
+    label: 'Ringan × Empuk',
+    shortLabel: 'Berat×Empuk',
+    description: 'Cari sepatu ringan yang solnya tetap tebal & empuk',
+    axisHint: '↑ Lebih empuk · → Lebih berat',
+    xAxisTitle: 'BERAT: 180g (Sangat Ringan) → 310g (Max Proteksi)',
+    yTopLabel: 'LEBIH EMPUK (46mm) ↑',
+    yBottomLabel: '↓ SOL TIPIS',
+    xTicks: WEIGHT_X_TICKS,
+    yTicks: STACK_Y_TICKS,
+    usesPriceX: false,
+    highlightZone: {
+      label: 'Super-Light Max Zone',
+      leftPct: 5,
+      topPct: 4,
+      widthPct: weightToPct(238, 'x') - 5,
+      heightPct: stackToYPct(37) - 4,
+      tone: 'blaze',
+    },
+  },
+  {
     id: 'drop-stack',
-    label: 'Drop × Bantalan',
-    shortLabel: 'Geometri',
-    description: 'Pilih geometri ramah midfoot atau heel-striker',
+    tier: 'advanced',
+    label: 'Drop × Empuk',
+    shortLabel: 'Drop×Empuk',
+    description: 'Bandingkan beda tinggi tumit (drop) & tebal bantalan',
+    axisHint: '↑ Lebih empuk · → Drop tinggi',
     xAxisTitle: 'HEEL-TO-TOE DROP: 0mm (Natural) → 12mm (Heel Strike)',
-    yTopLabel: 'STACK MAX (46mm) ↑',
-    yBottomLabel: '↓ RENDAH & LINCAH',
+    yTopLabel: 'LEBIH EMPUK (46mm) ↑',
+    yBottomLabel: '↓ SOL TIPIS',
     xTicks: DROP_X_TICKS,
     yTicks: STACK_Y_TICKS,
     usesPriceX: false,
@@ -250,6 +262,9 @@ export const MAP_MODES: MapModeConfig[] = [
     },
   },
 ];
+
+export const PRIMARY_MAP_MODES = MAP_MODES.filter((m) => m.tier === 'primary');
+export const ADVANCED_MAP_MODES = MAP_MODES.filter((m) => m.tier === 'advanced');
 
 export function getMapModeConfig(mode: MapMode): MapModeConfig {
   return MAP_MODES.find((m) => m.id === mode) ?? MAP_MODES[0];

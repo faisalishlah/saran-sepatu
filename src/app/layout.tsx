@@ -4,7 +4,6 @@ import { Inter, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { CompareProvider } from '@/context/CompareContext';
 import { TopNav } from '@/components/TopNav';
-import { MobileBottomNav } from '@/components/MobileBottomNav';
 import { GlobalSearchModal } from '@/components/GlobalSearchModal';
 import { CompareTray } from '@/components/CompareTray';
 import { RUNNING_SHOES, getAllBrands } from '@/data/categories/running';
@@ -154,7 +153,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div id="main-content" className="pt-14">{children}</div>
           <GlobalSearchModal />
           <CompareTray />
-          <MobileBottomNav />
         </CompareProvider>
       </body>
     </html>

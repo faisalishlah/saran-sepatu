@@ -4,6 +4,7 @@ import React, { useCallback, useDeferredValue, useEffect, useMemo, useRef, useSt
 import Link from 'next/link';
 import {
   ArrowRight,
+  ChevronDown,
   Map as MapIcon,
   List,
   Scale,
@@ -18,7 +19,8 @@ import {
 } from 'lucide-react';
 import type { FinderAnswers, MatchResult, RunningShoe } from '@/lib/types';
 import {
-  MAP_MODES,
+  PRIMARY_MAP_MODES,
+  ADVANCED_MAP_MODES,
   computeMapLayout,
   getMapModeConfig,
   priceToXPct,
@@ -108,8 +110,9 @@ export function SpatialValueMap({
   const [viewMode, setViewMode] = useState<'map' | 'list'>('map');
   const [listVisibleCount, setListVisibleCount] = useState(LIST_PAGE_SIZE);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [advancedModesOpen, setAdvancedModesOpen] = useState(false);
   const lastScrollTopRef = useRef(0);
-  const modeTabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const advancedMenuRef = useRef<HTMLDivElement>(null);
 
   // Semantic 2D camera state for zoom, pan, and mobile pinch-to-zoom
   const [camera, setCamera] = useState<MapCamera>(DEFAULT_MAP_CAMERA);
@@ -141,12 +144,40 @@ export function SpatialValueMap({
     stageSizeRef.current = stageSize;
   }, [stageSize]);
 
-  // Keep active map mode tab scrolled into view on narrow screens
+  // Close advanced mode popover on view switch, outside click, or Escape
   useEffect(() => {
-    if (viewMode !== 'map') return;
-    const btn = modeTabRefs.current[mapMode];
-    btn?.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
-  }, [mapMode, viewMode]);
+    if (viewMode === 'list') {
+      setAdvancedModesOpen(false);
+    }
+  }, [viewMode]);
+
+  useEffect(() => {
+    if (!advancedModesOpen) return;
+
+    const handlePointerDown = (e: MouseEvent | TouchEvent) => {
+      if (advancedMenuRef.current && !advancedMenuRef.current.contains(e.target as Node)) {
+        setAdvancedModesOpen(false);
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setAdvancedModesOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('touchstart', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('touchstart', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [advancedModesOpen]);
+
+  const activeAdvancedMode = ADVANCED_MAP_MODES.find((m) => m.id === mapMode) ?? null;
 
   const applyCamera = (next: MapCamera) => {
     cameraRef.current = next;
@@ -793,35 +824,33 @@ export function SpatialValueMap({
             {overBudgetFallback ? 'Terdekat' : `${totalMatched} cocok`}
           </span>
 
-          {/* 5-Axis Segmented Pill (full-width row 2 on mobile so tabs fit unclipped) */}
+          {/* 3+1 Beginner-Friendly Map Mode Segmented Pill */}
           <div
             className={`order-3 w-full sm:order-1 sm:w-auto sm:min-w-0 sm:flex-1 ${
               viewMode === 'list' ? 'hidden sm:block' : 'block'
             }`}
           >
-            <div className="flex items-center overflow-x-auto no-scrollbar">
+            <div className="flex items-center">
               <div
-                className="inline-flex w-full shrink-0 items-center justify-between rounded-full bg-[#F5F5F7] p-0.5 sm:w-auto sm:justify-start"
+                className="inline-flex w-full items-center justify-between gap-0.5 rounded-full bg-[#F5F5F7] p-0.5 sm:w-auto sm:justify-start"
                 role="tablist"
                 aria-label="Mode visualisasi peta"
               >
-                {MAP_MODES.map((m) => {
+                {PRIMARY_MAP_MODES.map((m) => {
                   const active = m.id === mapMode && viewMode === 'map';
                   return (
                     <button
                       key={m.id}
-                      ref={(el) => {
-                        modeTabRefs.current[m.id] = el;
-                      }}
                       type="button"
                       role="tab"
                       aria-selected={active}
                       onClick={() => {
+                        setAdvancedModesOpen(false);
                         onChangeMapMode(m.id);
                         switchViewMode('map');
                       }}
                       title={m.description}
-                      className={`flex-1 whitespace-nowrap rounded-full px-1.5 py-1.5 text-center text-[10px] font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D1C] min-[385px]:px-2 min-[385px]:text-[10.5px] sm:flex-none sm:px-2 sm:py-1 sm:text-[10.5px] md:px-2.5 lg:px-3 lg:text-[11px] ${
+                      className={`flex-1 whitespace-nowrap rounded-full px-2.5 py-1.5 text-center text-[11px] font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D1C] sm:flex-none sm:px-3 sm:py-1 sm:text-[11.5px] ${
                         active
                           ? 'bg-white text-[#1D1D1F] shadow-[0_1px_4px_rgba(0,0,0,0.08)]'
                           : 'text-[#6E6E73] hover:text-[#1D1D1F]'
@@ -832,6 +861,81 @@ export function SpatialValueMap({
                     </button>
                   );
                 })}
+
+                {/* Advanced Technical Specs Popover */}
+                <div ref={advancedMenuRef} className="relative shrink-0">
+                  <button
+                    type="button"
+                    aria-haspopup="menu"
+                    aria-expanded={advancedModesOpen}
+                    aria-controls="advanced-map-modes-menu"
+                    onClick={() => setAdvancedModesOpen((prev) => !prev)}
+                    className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D1C] sm:px-3 sm:py-1 sm:text-[11.5px] ${
+                      activeAdvancedMode && viewMode === 'map'
+                        ? 'bg-white text-[#1D1D1F] shadow-[0_1px_4px_rgba(0,0,0,0.08)]'
+                        : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                    }`}
+                  >
+                    <span>{activeAdvancedMode ? activeAdvancedMode.shortLabel : 'Spek'}</span>
+                    <ChevronDown
+                      className={`h-3 w-3 shrink-0 transition-transform duration-200 ${
+                        advancedModesOpen ? 'rotate-180 text-[#1D1D1F]' : ''
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
+
+                  {advancedModesOpen && (
+                    <div
+                      id="advanced-map-modes-menu"
+                      role="menu"
+                      aria-label="Mode lanjutan (spek teknis)"
+                      className="absolute right-0 top-[calc(100%+8px)] z-50 w-64 rounded-[20px] bg-white/95 p-1.5 shadow-[0_18px_44px_rgba(0,0,0,0.16)] ring-1 ring-black/[0.08] backdrop-blur-xl animate-modal-in sm:left-0 sm:right-auto"
+                    >
+                      <div className="px-2.5 pb-1.5 pt-1 text-[10px] font-semibold uppercase tracking-wider text-[#6E6E73]">
+                        Mode lanjutan (spek teknis)
+                      </div>
+                      <div className="space-y-0.5">
+                        {ADVANCED_MAP_MODES.map((m) => {
+                          const active = m.id === mapMode && viewMode === 'map';
+                          return (
+                            <button
+                              key={m.id}
+                              type="button"
+                              role="menuitemradio"
+                              aria-checked={active}
+                              onClick={() => {
+                                setAdvancedModesOpen(false);
+                                onChangeMapMode(m.id);
+                                switchViewMode('map');
+                              }}
+                              className={`flex w-full items-start gap-2.5 rounded-[14px] px-2.5 py-2 text-left transition-colors ${
+                                active
+                                  ? 'bg-[#FFF4F0] text-[#1D1D1F]'
+                                  : 'text-[#1D1D1F] hover:bg-[#F5F5F7]'
+                              }`}
+                            >
+                              <div className="min-w-0 flex-1">
+                                <div className="text-[12px] font-semibold leading-tight text-[#1D1D1F]">
+                                  {m.label}
+                                </div>
+                                <div className="mt-0.5 text-[10.5px] leading-snug text-[#6E6E73]">
+                                  {m.description}
+                                </div>
+                              </div>
+                              {active && (
+                                <Check
+                                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FF4D1C]"
+                                  aria-hidden="true"
+                                />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </div>
@@ -1230,6 +1334,17 @@ export function SpatialValueMap({
           </div>
           <div className="pointer-events-none absolute bottom-9 left-2 z-20 hidden -rotate-180 items-center font-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-[#86868B] [writing-mode:vertical-rl] sm:flex">
             {modeConfig.yBottomLabel}
+          </div>
+
+          {/* Mobile Plain-Language Axis Orientation Hint */}
+          <div
+            className={`pointer-events-none absolute top-2 z-20 rounded-full bg-white/88 px-2 py-0.5 text-[9.5px] font-medium text-[#6E6E73] ring-1 ring-black/[0.06] backdrop-blur-xs sm:hidden ${
+              budgetPx !== null && stageSize !== null && budgetPx > stageSize.width - 175
+                ? 'left-2.5'
+                : 'right-2.5'
+            }`}
+          >
+            {modeConfig.axisHint}
           </div>
 
           {/* Projected Horizontal Hairline Grid & Y Ticks */}

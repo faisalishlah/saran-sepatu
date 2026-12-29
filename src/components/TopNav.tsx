@@ -3,7 +3,20 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Search, ChevronDown, Repeat2, Shuffle, Info, Check } from 'lucide-react';
+import {
+  Search,
+  ChevronDown,
+  Repeat2,
+  Shuffle,
+  Info,
+  Check,
+  Menu,
+  X,
+  Compass,
+  Grid2X2,
+  BookOpen,
+  Scale,
+} from 'lucide-react';
 import { useCompare } from '@/context/CompareContext';
 import { getEnabledCategories } from '@/data/categories/registry';
 import { BrandLogo } from '@/components/BrandLogo';
@@ -34,10 +47,12 @@ const TOOL_ITEMS = [
 
 export function TopNav() {
   const pathname = usePathname();
-  const { compareSlugs, openSearch } = useCompare();
+  const { compareSlugs, openSearch, isSearchOpen } = useCompare();
   const [toolsOpen, setToolsOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const toolsContainerRef = useRef<HTMLDivElement>(null);
   const toolsButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
 
   const enabledCategories = getEnabledCategories();
   const showCategorySwitcher = enabledCategories.length > 1;
@@ -49,12 +64,39 @@ export function TopNav() {
 
   const isToolsActive = TOOL_ITEMS.some((item) => isActive(item.matchPath));
 
-  // Close popover on route change
+  // Close popover & mobile menu on route change
   useEffect(() => {
     setToolsOpen(false);
+    setMobileMenuOpen(false);
   }, [pathname]);
 
-  // Close popover on outside click or Escape key
+  // Close mobile menu when global search opens
+  useEffect(() => {
+    if (isSearchOpen) setMobileMenuOpen(false);
+  }, [isSearchOpen]);
+
+  // Lock body scroll and close on Escape while mobile menu is open
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setMobileMenuOpen(false);
+        mobileMenuButtonRef.current?.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [mobileMenuOpen]);
+
+  // Close desktop popover on outside click or Escape key
   useEffect(() => {
     if (!toolsOpen) return;
 
@@ -86,25 +128,51 @@ export function TopNav() {
   }, [toolsOpen]);
 
   const navItems = [
-    { href: '/', label: 'Finder', matchPath: '/' },
-    { href: '/katalog', label: 'Katalog', matchPath: '/katalog' },
-    { href: '/panduan', label: 'Panduan', matchPath: '/panduan' },
+    {
+      href: '/',
+      label: 'Finder',
+      description: 'Peta interaktif & kuis',
+      matchPath: '/',
+      icon: Compass,
+    },
+    {
+      href: '/katalog',
+      label: 'Katalog',
+      description: 'Jelajah semua sepatu',
+      matchPath: '/katalog',
+      icon: Grid2X2,
+    },
+    {
+      href: '/panduan',
+      label: 'Panduan',
+      description: 'Rekomendasi pilihan',
+      matchPath: '/panduan',
+      icon: BookOpen,
+    },
     {
       href: compareSlugs.length > 0 ? `/bandingkan/?ids=${compareSlugs.join(',')}` : '/bandingkan',
       label: 'Bandingkan',
+      description: 'Adu spek head-to-head',
       badge: compareSlugs.length > 0 ? compareSlugs.length : undefined,
       matchPath: '/bandingkan',
+      icon: Scale,
     },
   ];
 
   const handleOpenSearch = () => {
     setToolsOpen(false);
+    setMobileMenuOpen(false);
     openSearch();
   };
 
   return (
-    <header className="apple-glass fixed inset-x-0 top-0 z-40 h-14 border-b border-black/[0.06]">
-      <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-6">
+    <>
+      <header
+        className={`apple-glass fixed inset-x-0 top-0 h-14 border-b border-black/[0.06] ${
+          mobileMenuOpen ? 'z-[47]' : 'z-40'
+        }`}
+      >
+        <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-6">
         {/* Left: Brand Mark + Optional Category Switcher + Primary Nav */}
         <div className="flex h-full min-w-0 items-center gap-3 sm:gap-5 lg:gap-8">
           <Link
@@ -249,23 +317,165 @@ export function TopNav() {
           </nav>
         </div>
 
-        {/* Right utility: accessible Search pill */}
-        <div className="flex shrink-0 items-center">
+        {/* Right utility: accessible Search pill + Mobile menu toggle */}
+        <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={handleOpenSearch}
-            className="inline-flex h-9 items-center justify-center gap-2 rounded-full bg-[#F5F5F7] px-3 text-xs font-medium text-[#424245] transition-colors hover:bg-[#E8E8ED] hover:text-[#1D1D1F]"
+            className="inline-flex h-9 items-center justify-center gap-2 rounded-full bg-[#F5F5F7] px-2.5 text-xs font-medium text-[#424245] transition-colors hover:bg-[#E8E8ED] hover:text-[#1D1D1F] max-[350px]:w-9 max-[350px]:px-0 sm:px-3"
             aria-label="Cari sepatu (Ctrl+K)"
             aria-haspopup="dialog"
           >
             <Search className="h-3.5 w-3.5 shrink-0 text-[#6E6E73]" aria-hidden="true" />
-            <span className="whitespace-nowrap">Cari...</span>
+            <span className="hidden whitespace-nowrap min-[351px]:inline">Cari...</span>
             <kbd className="hidden rounded-full bg-white/90 px-1.5 py-0.5 font-mono text-[9.5px] font-semibold text-[#6E6E73] ring-1 ring-black/[0.06] lg:inline">
               ⌘K
             </kbd>
           </button>
+
+          <button
+            ref={mobileMenuButtonRef}
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-nav-drawer"
+            aria-label={mobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
+            className={`relative inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors md:hidden ${
+              mobileMenuOpen
+                ? 'bg-[#1D1D1F] text-white'
+                : 'bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#E8E8ED]'
+            }`}
+          >
+            {mobileMenuOpen ? (
+              <X className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Menu className="h-4 w-4" aria-hidden="true" />
+            )}
+            {!mobileMenuOpen && compareSlugs.length > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#FF4D1C] px-1 font-mono text-[9.5px] font-bold text-white ring-2 ring-white">
+                {compareSlugs.length}
+              </span>
+            )}
+          </button>
         </div>
       </div>
     </header>
+
+      {/* Mobile Apple-Glass Navigation Drawer */}
+      {mobileMenuOpen && (
+        <>
+          <div
+            className="fixed inset-0 top-14 z-[45] bg-black/25 backdrop-blur-[2px] animate-backdrop-in md:hidden"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-hidden="true"
+          />
+          <nav
+            id="mobile-nav-drawer"
+            aria-label="Menu navigasi mobile"
+            className="fixed inset-x-3 top-[calc(3.5rem+0.5rem)] z-[46] max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-[24px] bg-white/95 p-2 shadow-[0_20px_50px_rgba(0,0,0,0.2)] ring-1 ring-black/[0.08] backdrop-blur-xl animate-modal-in md:hidden"
+          >
+            <div className="px-3 pb-1.5 pt-1 text-[10.5px] font-semibold uppercase tracking-wider text-[#6E6E73]">
+              Navigasi
+            </div>
+            <div className="space-y-0.5">
+              {navItems.map((item) => {
+                const active = isActive(item.matchPath);
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.matchPath}
+                    href={item.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    aria-current={active ? 'page' : undefined}
+                    className={`flex items-center gap-3 rounded-[16px] px-3 py-2.5 transition-colors ${
+                      active
+                        ? 'bg-[#FFF4F0] text-[#1D1D1F]'
+                        : 'text-[#1D1D1F] hover:bg-[#F5F5F7]'
+                    }`}
+                  >
+                    <span
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors ${
+                        active
+                          ? 'bg-[#FF4D1C] text-white'
+                          : 'bg-[#F5F5F7] text-[#424245]'
+                      }`}
+                    >
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[13px] font-semibold leading-tight text-[#1D1D1F]">
+                        {item.label}
+                      </span>
+                      <span className="mt-0.5 block truncate text-[11px] text-[#6E6E73]">
+                        {item.description}
+                      </span>
+                    </span>
+                    {item.badge !== undefined && (
+                      <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#FF4D1C] px-1.5 font-mono text-[10px] font-bold text-white">
+                        {item.badge}
+                      </span>
+                    )}
+                    {active && (
+                      <Check
+                        className="h-4 w-4 shrink-0 text-[#FF4D1C]"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+
+            <div className="mx-3 my-2 border-t border-black/[0.06]" />
+            <div className="px-3 pb-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-[#6E6E73]">
+              Alat & Informasi
+            </div>
+            <div className="space-y-0.5">
+              {TOOL_ITEMS.map((item) => {
+                const active = isActive(item.matchPath);
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    aria-current={active ? 'page' : undefined}
+                    className={`flex items-center gap-3 rounded-[16px] px-3 py-2.5 transition-colors ${
+                      active
+                        ? 'bg-[#FFF4F0] text-[#1D1D1F]'
+                        : 'text-[#1D1D1F] hover:bg-[#F5F5F7]'
+                    }`}
+                  >
+                    <span
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors ${
+                        active
+                          ? 'bg-[#FF4D1C] text-white'
+                          : 'bg-[#F5F5F7] text-[#424245]'
+                      }`}
+                    >
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[13px] font-semibold leading-tight text-[#1D1D1F]">
+                        {item.label}
+                      </span>
+                      <span className="mt-0.5 block truncate text-[11px] text-[#6E6E73]">
+                        {item.description}
+                      </span>
+                    </span>
+                    {active && (
+                      <Check
+                        className="h-4 w-4 shrink-0 text-[#FF4D1C]"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+          </nav>
+        </>
+      )}
+    </>
   );
 }

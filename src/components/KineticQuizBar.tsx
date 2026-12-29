@@ -303,7 +303,7 @@ export function KineticQuizBar({
   return (
     <section
       aria-label="Kontrol pencari sepatu lari"
-      className="mx-auto w-full max-w-5xl px-3 pb-2.5 sm:px-6 sm:pb-4"
+      className="mx-auto w-full max-w-5xl px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-4"
     >
       {/* Mobile Collapsed Compact Pill Dock */}
       {mobileCollapsed && (

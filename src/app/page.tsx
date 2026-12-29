@@ -211,7 +211,7 @@ export default function FinderPage() {
   }, [activeDetail]);
 
   return (
-    <main className="relative flex h-[calc(100dvh-3.5rem-3.5rem-1px-env(safe-area-inset-bottom))] flex-col overflow-hidden bg-white md:h-[calc(100dvh-3.5rem)] md:min-h-[620px]">
+    <main className="relative flex h-[calc(100dvh-3.5rem)] flex-col overflow-hidden bg-white md:min-h-[620px]">
       {/* Interactive 2D Spatial Value Map */}
       <div className="relative min-h-0 flex-1">
         <SpatialValueMap

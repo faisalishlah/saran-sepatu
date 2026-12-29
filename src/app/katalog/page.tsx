@@ -15,8 +15,8 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'id_ID',
-    siteName: 'SaranSepatu',
-    title: 'Katalog Sepatu Lari · SaranSepatu',
+    siteName: 'Saran Sepatu',
+    title: 'Katalog Sepatu Lari · Saran Sepatu',
     description: `Jelajahi dan filter ${TOTAL_SHOES} sepatu lari dari ${TOTAL_BRANDS} brand lokal Indonesia dan global berdasarkan harga, warna gelap/full black, berdiri lama/gym, plat, bantalan, dan lebar kaki.`,
     url: 'https://saransepatu.id/katalog',
   },

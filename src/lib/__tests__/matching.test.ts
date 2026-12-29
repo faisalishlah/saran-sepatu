@@ -57,6 +57,11 @@ import {
   isDarkColorway,
   isStandingGymFriendly,
 } from '@/lib/shoe-insights';
+import {
+  BRAND_MARK_LOWER_PATHS,
+  BRAND_MARK_UPPER_PATHS,
+  BRAND_NAME,
+} from '@/lib/brand-mark';
 
 describe('Dataset integrity', () => {
   it('validates 150+ running shoes with consId, sizingAdvice, heavyRunnerFriendly, and explicit price ranges', () => {
@@ -713,6 +718,16 @@ describe('Threads-inspired filters & beginner pace insights', () => {
     const localCount = RUNNING_SHOES.filter((s) => s.brandOrigin === 'local').length;
     expect(localGuide).toBeDefined();
     expect(localGuide.heroLead).toContain(`${localCount} model lokal`);
+  });
+
+  it('exports valid 1B brand mark paths and spaced brand name', () => {
+    expect(BRAND_NAME).toBe('Saran Sepatu');
+    expect(BRAND_MARK_UPPER_PATHS.length).toBe(2);
+    expect(BRAND_MARK_LOWER_PATHS.length).toBe(2);
+    for (const d of [...BRAND_MARK_UPPER_PATHS, ...BRAND_MARK_LOWER_PATHS]) {
+      expect(d.trim().startsWith('M ')).toBe(true);
+      expect(d.trim().endsWith('Z')).toBe(true);
+    }
   });
 });
 

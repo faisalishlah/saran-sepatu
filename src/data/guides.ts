@@ -29,7 +29,7 @@ export const RUNNING_GUIDES: ShoeGuide[] = [
     metaTitle: 'Sepatu Lari Lokal Terbaik 2026 (Ortuseight, 910, Mills, Kanky, Ardiles)',
     metaDescription:
       'Kurasi sepatu lari brand lokal Indonesia terbaik berdasarkan berat, bantalan, dan kisaran harga pasaran. Lengkap dengan panduan ukuran & kekurangan jujur.',
-    heroLead: `Kualitas sepatu lari lokal Indonesia kini mampu bersaing di level latihan harian hingga race day dengan harga jauh lebih ramah kantong. Berikut pilihan terkurasi dari ${LOCAL_SHOE_COUNT} model lokal yang ada di database SaranSepatu.`,
+    heroLead: `Kualitas sepatu lari lokal Indonesia kini mampu bersaing di level latihan harian hingga race day dengan harga jauh lebih ramah kantong. Berikut pilihan terkurasi dari ${LOCAL_SHOE_COUNT} model lokal yang ada di database Saran Sepatu.`,
     buyingTips: [
       'Cek panduan ukuran per model — beberapa brand lokal memakai sizing EU sedikit lebih ramping pada seri tempo/race.',
       'Untuk lari santai harian, prioritaskan sepatu non-plat agar otot kaki tetap adaptif dan awet dipakai tiap hari.',
@@ -73,7 +73,7 @@ export const RUNNING_GUIDES: ShoeGuide[] = [
     faqs: [
       {
         q: 'Apakah ada sepatu lari original yang bagus di bawah Rp 500 ribu?',
-        a: `Ada banyak. Database SaranSepatu memuat ${BUDGET_500K_COUNT} model original ≤ Rp 500.000 dari brand lokal seperti 910 Nineten, Kanky, Mills, Ardiles, dan Specs.`,
+        a: `Ada banyak. Database Saran Sepatu memuat ${BUDGET_500K_COUNT} model original ≤ Rp 500.000 dari brand lokal seperti 910 Nineten, Kanky, Mills, Ardiles, dan Specs.`,
       },
       {
         q: 'Kenapa harga di marketplace bisa berbeda dari angka di panduan?',

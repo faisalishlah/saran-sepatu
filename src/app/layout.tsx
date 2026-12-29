@@ -15,6 +15,7 @@ const TOTAL_BRANDS = getAllBrands().length;
 const inter = Inter({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700', '800'],
+  style: ['normal', 'italic'],
   variable: '--font-inter',
   display: 'swap',
 });
@@ -29,8 +30,8 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL('https://saransepatu.id'),
   title: {
-    default: 'SaranSepatu — Peta Interaktif Pencari Sepatu Lari Indonesia',
-    template: '%s · SaranSepatu',
+    default: 'Saran Sepatu — Peta Interaktif Pencari Sepatu Lari Indonesia',
+    template: '%s · Saran Sepatu',
   },
   description: `Temukan sepatu lari terbaik lewat peta koordinat Harga × Berat & Bantalan dari ${TOTAL_SHOES} model di ${TOTAL_BRANDS} brand lokal Indonesia (Ortuseight, 910, Mills, Kanky, Ardiles, Specs, League, Eagle, Spotec, Unerd) dan global. Lengkap untuk budget Rp 300rb–Rp 500rb, kaki lebar, berdiri lama, panduan ukuran, dan tautan Official Store.`,
   keywords: [
@@ -53,14 +54,14 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'id_ID',
-    siteName: 'SaranSepatu',
-    title: 'SaranSepatu — Peta Interaktif Pencari Sepatu Lari Indonesia',
+    siteName: 'Saran Sepatu',
+    title: 'Saran Sepatu — Peta Interaktif Pencari Sepatu Lari Indonesia',
     description: `Bandingkan ${TOTAL_SHOES} sepatu lari dari ${TOTAL_BRANDS} brand lokal & global lewat peta interaktif, filter budget Rp 300rb–Rp 500rb, kaki lebar, berdiri lama, warna gelap, dan tautan Official Store.`,
     url: 'https://saransepatu.id',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'SaranSepatu — Peta Sepatu Lari Indonesia',
+    title: 'Saran Sepatu — Peta Sepatu Lari Indonesia',
     description: `Temukan sepatu lari lokal & global dari ${TOTAL_SHOES} model (${TOTAL_BRANDS} brand) sesuai bentuk kaki, budget Rp 300rb–Rp 500rb, aktivitas harian, dan pace santai.`,
   },
   alternates: {
@@ -86,15 +87,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     '@graph': [
       {
         '@type': 'WebSite',
-        name: 'SaranSepatu',
+        name: 'Saran Sepatu',
         url: 'https://saransepatu.id',
         inLanguage: 'id-ID',
         description: `Platform rekomendasi, katalog spesifikasi ${TOTAL_SHOES} sepatu lari dari ${TOTAL_BRANDS} brand, builder rotasi 2 sepatu, dan perbandingan sepatu lari untuk pasar Indonesia.`,
       },
       {
         '@type': 'Organization',
-        name: 'SaranSepatu',
+        name: 'Saran Sepatu',
         url: 'https://saransepatu.id',
+        logo: 'https://saransepatu.id/brand/logo-icon.svg',
         email: 'halo@saransepatu.id',
       },
     ],

@@ -3,11 +3,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft, ShieldCheck, Layers, HeartHandshake } from 'lucide-react';
 import { DATA_LAST_UPDATED_ID, WEIGHT_REFERENCE_SIZE } from '@/lib/format';
+import { BrandLogo } from '@/components/BrandLogo';
 
 export const metadata: Metadata = {
   title: 'Tentang & Transparansi Afiliasi',
   description:
-    'Cara kerja algoritma rekomendasi SaranSepatu, sumber spesifikasi, kebijakan privasi tanpa cookie, dan transparansi tautan afiliasi Shopee.',
+    'Cara kerja algoritma rekomendasi Saran Sepatu, sumber spesifikasi, kebijakan privasi tanpa cookie, dan transparansi tautan afiliasi Shopee.',
 };
 
 export default function AboutPage() {
@@ -21,11 +22,14 @@ export default function AboutPage() {
         Finder
       </Link>
 
-      <h1 className="mt-5 font-display text-3xl font-bold tracking-[-0.03em] text-[#1D1D1F] sm:text-4xl">
-        Tentang SaranSepatu
-      </h1>
+      <div className="mt-5">
+        <BrandLogo size="md" className="mb-3" />
+        <h1 className="font-display text-3xl font-bold tracking-[-0.03em] text-[#1D1D1F] sm:text-4xl">
+          Tentang Saran Sepatu
+        </h1>
+      </div>
       <p className="mt-3 text-base leading-relaxed text-[#424245]">
-        <strong>SaranSepatu</strong> adalah panduan independen untuk membantu pelari Indonesia memilih sepatu sesuai kaki, tujuan latihan, dan budget.
+        <strong>Saran Sepatu</strong> adalah panduan independen untuk membantu pelari Indonesia memilih sepatu sesuai kaki, tujuan latihan, dan budget.
       </p>
 
       <div className="mt-8 space-y-4">
@@ -42,7 +46,7 @@ export default function AboutPage() {
             Spesifikasi teknis (berat, drop, stack, tipe plat, busa, panduan ukuran, dan catatan jujur) dikurasi dari publikasi resmi brand dan pengujian komunitas lari. <strong>{WEIGHT_REFERENCE_SIZE}.</strong> Update terakhir: <strong>{DATA_LAST_UPDATED_ID}</strong>.
           </p>
           <p className="mt-2 text-sm leading-relaxed text-[#424245]">
-            Mesin pencocokan menggabungkan filter wajib (medan dan anggaran) dengan skor tertimbang pada tujuan lari, proteksi sendi (BB &gt; 80 kg), stabilitas, lebar kaki, bantalan, tipe plat, dan asal brand. Karena harga berubah setiap hari, SaranSepatu menampilkan <strong>Kisaran Harga Pasaran</strong>. Lihat <Link href="/panduan" className="font-semibold text-[#FF4D1C] hover:underline">Panduan</Link> atau <Link href="/rotasi" className="font-semibold text-[#FF4D1C] hover:underline">Rotasi</Link>.
+            Mesin pencocokan menggabungkan filter wajib (medan dan anggaran) dengan skor tertimbang pada tujuan lari, proteksi sendi (BB &gt; 80 kg), stabilitas, lebar kaki, bantalan, tipe plat, dan asal brand. Karena harga berubah setiap hari, Saran Sepatu menampilkan <strong>Kisaran Harga Pasaran</strong>. Lihat <Link href="/panduan" className="font-semibold text-[#FF4D1C] hover:underline">Panduan</Link> atau <Link href="/rotasi" className="font-semibold text-[#FF4D1C] hover:underline">Rotasi</Link>.
           </p>
         </section>
 

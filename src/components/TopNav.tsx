@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { Search, ChevronDown, Repeat2, Shuffle, Info, Check } from 'lucide-react';
 import { useCompare } from '@/context/CompareContext';
 import { getEnabledCategories } from '@/data/categories/registry';
+import { BrandLogo } from '@/components/BrandLogo';
 
 const TOOL_ITEMS = [
   {
@@ -108,27 +109,10 @@ export function TopNav() {
         <div className="flex h-full min-w-0 items-center gap-3 sm:gap-5 lg:gap-8">
           <Link
             href="/"
-            className="flex shrink-0 items-center gap-2 text-[#1D1D1F] transition-opacity hover:opacity-75"
-            aria-label="SaranSepatu Beranda"
+            className="flex shrink-0 items-center transition-opacity hover:opacity-80"
+            aria-label="Saran Sepatu Beranda"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1D1D1F]">
-              <svg
-                viewBox="0 0 24 24"
-                className="h-3.5 w-3.5"
-                fill="none"
-                stroke="#FFFFFF"
-                strokeWidth="2.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M17 6.5C15.5 5 13 4.5 10.5 5C8 5.5 6.5 7 6.5 8.8C6.5 11.8 11 11.6 14 12.6C16.8 13.5 17.8 15 17.5 16.8C17.1 18.8 14.5 20 11.2 19.6C8.5 19.3 6.8 18 5.8 16.5" />
-                <circle cx="17.5" cy="6.2" r="1.6" fill="#FF4D1C" stroke="none" />
-              </svg>
-            </span>
-            <span className="font-display text-[15px] font-bold tracking-[-0.02em] text-[#1D1D1F]">
-              SaranSepatu
-            </span>
+            <BrandLogo variant="light" size="sm" />
           </Link>
 
           {showCategorySwitcher && (

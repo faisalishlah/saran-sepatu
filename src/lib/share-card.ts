@@ -9,6 +9,11 @@ import {
   formatWeight,
 } from './format';
 import { serializeAnswersToHash } from './url-state';
+import {
+  BRAND_MARK_DARK_PATHS,
+  BRAND_MARK_ORANGE_PATHS,
+  BRAND_NAME,
+} from './brand-mark';
 
 export async function copyFinderResultLink(answers: FinderAnswers): Promise<boolean> {
   if (typeof window === 'undefined') return false;
@@ -109,20 +114,27 @@ export async function generateTop3ShareCardBlob(
   ctx.fillStyle = '#FF4D1C';
   ctx.fillRect(0, 0, W, 10);
 
-  // Brand mark square
+  // Brand mark badge (1B interlocking SS)
   drawRoundedRect(ctx, 64, 52, 54, 54, 14);
-  ctx.fillStyle = '#FF4D1C';
+  ctx.fillStyle = '#2C2C2E';
   ctx.fill();
+  ctx.save();
+  ctx.translate(72.4, 64);
+  ctx.scale(0.3, 0.3);
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = '800 30px Inter, system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('S', 91, 90);
-  ctx.textAlign = 'left';
+  for (const d of BRAND_MARK_DARK_PATHS) {
+    ctx.fill(new Path2D(d));
+  }
+  ctx.fillStyle = '#FF4D1C';
+  for (const d of BRAND_MARK_ORANGE_PATHS) {
+    ctx.fill(new Path2D(d));
+  }
+  ctx.restore();
 
-  // Brand name
+  // Brand name (Font C: italic bold)
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = '800 28px Inter, system-ui, sans-serif';
-  ctx.fillText('SaranSepatu', 134, 89);
+  ctx.font = 'italic 700 28px Inter, system-ui, sans-serif';
+  ctx.fillText(BRAND_NAME, 134, 89);
 
   ctx.fillStyle = '#86868B';
   ctx.font = '600 20px "JetBrains Mono", ui-monospace, monospace';
@@ -313,8 +325,8 @@ export async function shareOrDownloadTop3Card(
   ) {
     try {
       await navigator.share({
-        title: 'Top 3 Rekomendasi Sepatu Lari — SaranSepatu',
-        text: 'Ini Top 3 rekomendasi sepatu lari hasil pencocokan di SaranSepatu!',
+        title: 'Top 3 Rekomendasi Sepatu Lari — Saran Sepatu',
+        text: 'Ini Top 3 rekomendasi sepatu lari hasil pencocokan di Saran Sepatu!',
         files: [file],
       });
       return 'shared';
@@ -350,7 +362,7 @@ export function buildWhatsAppShareUrl(
       : `https://saransepatu.id/${serializeAnswersToHash(answers)}`;
 
   const message = [
-    '*Top 3 Rekomendasi Sepatu Lari — SaranSepatu*',
+    '*Top 3 Rekomendasi Sepatu Lari — Saran Sepatu*',
     `Kriteria: ${criteria}`,
     '',
     ...lines,

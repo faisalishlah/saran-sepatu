@@ -26,6 +26,8 @@ export function serializeAnswersToHash(answers: FinderAnswers): string {
   if (answers.brandOrigin) params.set('origin', answers.brandOrigin);
   if (answers.darkColorOnly) params.set('dark', '1');
   if (answers.standingGymOnly) params.set('dailywear', '1');
+  if (answers.nonCarbonOnly) params.set('noncarbon', '1');
+  if (answers.brands && answers.brands.length > 0) params.set('brands', answers.brands.join(','));
 
   const str = params.toString();
   return str ? `#${str}` : '';
@@ -95,6 +97,22 @@ export function parseAnswersFromHash(hash: string): FinderAnswers {
     answers.standingGymOnly = true;
   }
 
+  const noncarbon = params.get('noncarbon');
+  if (noncarbon === '1' || noncarbon === 'true') {
+    answers.nonCarbonOnly = true;
+  }
+
+  const brands = params.get('brands');
+  if (brands) {
+    const parsedBrands = brands
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean);
+    if (parsedBrands.length > 0) {
+      answers.brands = parsedBrands;
+    }
+  }
+
   return answers;
 }
 
@@ -109,7 +127,9 @@ export function answersToCatalogQuery(answers: FinderAnswers): string {
   if (answers.archSupport && answers.archSupport !== 'any') params.set('arch', answers.archSupport);
   if (answers.cushioning && answers.cushioning !== 'any') params.set('cushion', answers.cushioning);
   if (answers.plate && answers.plate !== 'any') params.set('plate', answers.plate);
+  if (answers.nonCarbonOnly) params.set('noncarbon', '1');
   if (answers.brandOrigin && answers.brandOrigin !== 'any') params.set('origin', answers.brandOrigin);
+  if (answers.brands && answers.brands.length > 0) params.set('brand', answers.brands.join(','));
   if (answers.darkColorOnly) params.set('dark', '1');
   if (answers.standingGymOnly) params.set('dailywear', '1');
 

@@ -72,8 +72,12 @@ function buildFilterPills(answers: FinderAnswers): string[] {
   if (answers.runnerWeight === 'heavy') pills.push('BB ≥ 80 kg');
   if (answers.footWidth === 'wide') pills.push('Kaki Lebar');
   if (answers.archSupport === 'stability') pills.push('Flat Foot / Stabil');
+  if (answers.nonCarbonOnly) pills.push('Non-Karbon');
   if (answers.plate === 'carbon') pills.push('Plat Karbon');
   if (answers.brandOrigin === 'local') pills.push('Brand Lokal ID');
+  if (answers.brands && answers.brands.length > 0) {
+    pills.push(answers.brands.slice(0, 2).join(', '));
+  }
   return pills.slice(0, 5);
 }
 

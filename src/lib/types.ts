@@ -90,6 +90,8 @@ export interface FinderAnswers {
   brandOrigin?: BrandOrigin | 'any';
   darkColorOnly?: boolean;
   standingGymOnly?: boolean;
+  nonCarbonOnly?: boolean;
+  brands?: string[];
 }
 
 export type FinderStepId =
@@ -101,7 +103,9 @@ export type FinderStepId =
   | 'archSupport'
   | 'cushioning'
   | 'plate'
-  | 'brandOrigin';
+  | 'brandOrigin'
+  | 'activity'
+  | 'preferences';
 
 export interface FinderOption {
   value: string;
@@ -115,7 +119,7 @@ export interface FinderStepConfig {
   question: string;
   subtitle: string;
   infoText?: string;
-  type: 'choice' | 'budget';
+  type: 'choice' | 'budget' | 'preferences';
   options?: FinderOption[];
 }
 

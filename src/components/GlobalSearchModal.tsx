@@ -50,10 +50,16 @@ export function GlobalSearchModal() {
         shoe.name,
         shoe.brandOrigin === 'local' ? 'lokal indonesia' : 'global impor',
         shoe.foamTech,
+        shoe.upperMaterial,
+        shoe.summaryId,
+        ...shoe.prosId,
         shoe.colorway.label,
         isDarkColorway(shoe) ? 'hitam full black gelap' : '',
-        isStandingGymFriendly(shoe) ? 'berdiri lama jalan jauh gym kuliah harian' : '',
+        isStandingGymFriendly(shoe) ? 'berdiri lama jalan jauh gym kuliah sekolah kerja kantoran harian' : '',
         isBeginnerFriendly ? 'pemula' : '',
+        shoe.terrain.includes('trail') ? 'hiking gunung muncak' : '',
+        shoe.stackHeelMm >= 38 ? 'sol tebal empuk max cushion' : '',
+        shoe.plate !== 'carbon' ? 'non carbon non-carbon tanpa karbon' : '',
         paceSummary.shortLine,
         shoe.plate === 'carbon'
           ? 'karbon carbon'
@@ -134,7 +140,7 @@ export function GlobalSearchModal() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Cari model, brand, hitam, pemula, gym..."
+            placeholder="Cari model, brand, vibram, full black, hiking..."
             className="w-full bg-transparent text-sm text-[#1D1D1F] placeholder:text-[#86868B] focus:outline-none"
           />
           <button

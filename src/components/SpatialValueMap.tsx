@@ -2,11 +2,13 @@
 
 import React, { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
   ChevronDown,
   Map as MapIcon,
   List,
+  Swords,
   Scale,
   Check,
   Shuffle,
@@ -58,6 +60,14 @@ import {
   formatPriceRange,
 } from '@/lib/format';
 import { ShoeVisual } from './ShoeVisual';
+import { ShoeDuelView } from './ShoeDuelView';
+
+type RemovableFilterKey =
+  | 'darkColorOnly'
+  | 'standingGymOnly'
+  | 'nonCarbonOnly'
+  | 'brandOrigin'
+  | 'brands';
 
 interface SpatialValueMapProps {
   allShoes: RunningShoe[];
@@ -69,7 +79,7 @@ interface SpatialValueMapProps {
   mapMode: MapMode;
   onChangeMapMode: (mode: MapMode) => void;
   onSelectShoe: (shoe: RunningShoe, match?: MatchResult) => void;
-  onRemoveExtraFilter?: (filter: 'darkColorOnly' | 'standingGymOnly') => void;
+  onRemoveExtraFilter?: (filter: RemovableFilterKey) => void;
   onListScrollCollapse?: () => void;
 }
 
@@ -104,10 +114,11 @@ export function SpatialValueMap({
   onRemoveExtraFilter,
   onListScrollCollapse,
 }: SpatialValueMapProps) {
-  const { isInCompare, toggleCompare } = useCompare();
+  const router = useRouter();
+  const { isInCompare, toggleCompare, setCompareList } = useCompare();
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [selectedMobileId, setSelectedMobileId] = useState<string | null>(null);
-  const [viewMode, setViewMode] = useState<'map' | 'list'>('map');
+  const [viewMode, setViewMode] = useState<'map' | 'list' | 'duel'>('map');
   const [listVisibleCount, setListVisibleCount] = useState(LIST_PAGE_SIZE);
   const [copiedLink, setCopiedLink] = useState(false);
   const [advancedModesOpen, setAdvancedModesOpen] = useState(false);
@@ -127,12 +138,26 @@ export function SpatialValueMap({
   const stageSizeRef = useRef<{ width: number; height: number } | null>(null);
   const [motionReady, setMotionReady] = useState(false);
 
-  const extraFilters: Array<{ key: 'darkColorOnly' | 'standingGymOnly'; label: string }> = [];
+  const extraFilters: Array<{ key: RemovableFilterKey; label: string }> = [];
+  if (answers.brands && answers.brands.length > 0) {
+    extraFilters.push({
+      key: 'brands',
+      label:
+        answers.brands.length <= 2
+          ? answers.brands.join(', ')
+          : `${answers.brands.length} Brand`,
+    });
+  } else if (answers.brandOrigin === 'local') {
+    extraFilters.push({ key: 'brandOrigin', label: 'Brand Lokal' });
+  }
   if (answers.standingGymOnly) {
-    extraFilters.push({ key: 'standingGymOnly', label: 'Berdiri Lama / Gym' });
+    extraFilters.push({ key: 'standingGymOnly', label: 'Kerja / Sekolah / Gym' });
   }
   if (answers.darkColorOnly) {
-    extraFilters.push({ key: 'darkColorOnly', label: 'Warna Gelap / Hitam' });
+    extraFilters.push({ key: 'darkColorOnly', label: 'Warna Gelap' });
+  }
+  if (answers.nonCarbonOnly) {
+    extraFilters.push({ key: 'nonCarbonOnly', label: 'Non-Karbon' });
   }
 
   // Keep refs synchronized for native non-passive gesture handlers
@@ -146,7 +171,7 @@ export function SpatialValueMap({
 
   // Close advanced mode popover on view switch, outside click, or Escape
   useEffect(() => {
-    if (viewMode === 'list') {
+    if (viewMode !== 'map') {
       setAdvancedModesOpen(false);
     }
   }, [viewMode]);
@@ -196,13 +221,19 @@ export function SpatialValueMap({
     }
   }, []);
 
-  const switchViewMode = (mode: 'map' | 'list') => {
+  const switchViewMode = (mode: 'map' | 'list' | 'duel') => {
     if (mode !== viewMode) {
       setHoveredId(null);
       setSelectedMobileId(null);
       setViewMode(mode);
       trackEvent('view_mode_switch', { mode });
     }
+  };
+
+  const handleCompareSlugs = (slugs: string[]) => {
+    setCompareList(slugs);
+    trackEvent('compare_open', { count: slugs.length, source: 'duel_finalists' });
+    router.push(`/bandingkan/?ids=${slugs.join(',')}`);
   };
 
   const handleCopyShareLink = async () => {
@@ -827,7 +858,7 @@ export function SpatialValueMap({
           {/* 3+1 Beginner-Friendly Map Mode Segmented Pill */}
           <div
             className={`order-3 w-full sm:order-1 sm:w-auto sm:min-w-0 sm:flex-1 ${
-              viewMode === 'list' ? 'hidden sm:block' : 'block'
+              viewMode !== 'map' ? 'hidden sm:block' : 'block'
             }`}
           >
             <div className="flex items-center">
@@ -941,13 +972,13 @@ export function SpatialValueMap({
           </div>
 
           <div className="order-2 flex shrink-0 items-center gap-2 sm:order-2">
-            {/* Peta | Peringkat Segmented Pill */}
+            {/* Peta | Peringkat | Adu Segmented Pill */}
             <div className="inline-flex shrink-0 items-center rounded-full bg-[#F5F5F7] p-0.5">
               <button
                 type="button"
                 aria-pressed={viewMode === 'map'}
                 onClick={() => switchViewMode('map')}
-                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D1C] sm:px-3 sm:py-1 ${
+                className={`inline-flex items-center gap-1 rounded-full px-2 py-1.5 text-[11px] font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D1C] sm:px-3 sm:py-1 ${
                   viewMode === 'map'
                     ? 'bg-[#FF4D1C] text-white shadow-xs'
                     : 'text-[#6E6E73] hover:text-[#1D1D1F]'
@@ -961,7 +992,7 @@ export function SpatialValueMap({
                 type="button"
                 aria-pressed={viewMode === 'list'}
                 onClick={() => switchViewMode('list')}
-                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D1C] sm:px-3 sm:py-1 ${
+                className={`inline-flex items-center gap-1 rounded-full px-2 py-1.5 text-[11px] font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D1C] sm:px-3 sm:py-1 ${
                   viewMode === 'list'
                     ? 'bg-[#FF4D1C] text-white shadow-xs'
                     : 'text-[#6E6E73] hover:text-[#1D1D1F]'
@@ -970,6 +1001,20 @@ export function SpatialValueMap({
               >
                 <List className="h-3 w-3" />
                 <span>Peringkat</span>
+              </button>
+              <button
+                type="button"
+                aria-pressed={viewMode === 'duel'}
+                onClick={() => switchViewMode('duel')}
+                className={`inline-flex items-center gap-1 rounded-full px-2 py-1.5 text-[11px] font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D1C] sm:px-3 sm:py-1 ${
+                  viewMode === 'duel'
+                    ? 'bg-[#FF4D1C] text-white shadow-xs'
+                    : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                }`}
+                aria-label="Mode adu 1 lawan 1"
+              >
+                <Swords className="h-3 w-3" />
+                <span>Adu</span>
               </button>
             </div>
 
@@ -996,8 +1041,8 @@ export function SpatialValueMap({
           </div>
         </div>
 
-        {/* Removable Non-Step Active Filter Strip in Map View (visible even when mobile dock is collapsed) */}
-        {viewMode === 'map' && extraFilters.length > 0 && (
+        {/* Removable Active Filter Strip in Map & Duel View (visible even when mobile dock is collapsed) */}
+        {(viewMode === 'map' || viewMode === 'duel') && extraFilters.length > 0 && (
           <div className="mt-2 flex flex-wrap items-center gap-1.5 border-t border-black/[0.06] pt-2">
             <span className="text-[10.5px] font-medium text-[#6E6E73]">Filter aktif:</span>
             {extraFilters.map((filter) => (
@@ -1074,7 +1119,7 @@ export function SpatialValueMap({
               const activeChips: Array<{
                 key: string;
                 label: string;
-                filterKey?: 'darkColorOnly' | 'standingGymOnly';
+                filterKey?: RemovableFilterKey;
               }> = [];
               for (const filter of extraFilters) {
                 activeChips.push({
@@ -1110,7 +1155,11 @@ export function SpatialValueMap({
               if (answers.plate && answers.plate !== 'any') {
                 activeChips.push({ key: 'plate', label: PLATE_LABELS[answers.plate] });
               }
-              if (answers.brandOrigin && answers.brandOrigin !== 'any') {
+              if (
+                answers.brandOrigin &&
+                answers.brandOrigin !== 'any' &&
+                !extraFilters.some((f) => f.key === 'brandOrigin')
+              ) {
                 activeChips.push({
                   key: 'origin',
                   label: answers.brandOrigin === 'local' ? 'Lokal ID' : 'Global',
@@ -1314,6 +1363,13 @@ export function SpatialValueMap({
             )}
           </div>
         </div>
+      ) : viewMode === 'duel' ? (
+        <ShoeDuelView
+          results={results}
+          hasAnyAnswer={hasAnyAnswer}
+          onSelectShoe={onSelectShoe}
+          onCompareSlugs={handleCompareSlugs}
+        />
       ) : (
         /* 2D INTERACTIVE SPATIAL MAP (Zoom + Pan + Mobile Pinch-to-Zoom) */
         <div

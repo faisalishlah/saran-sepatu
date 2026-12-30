@@ -84,6 +84,10 @@ function buildReasons(
     reasons.push('Warna gelap / mudah dipadu untuk kuliah & harian');
   }
 
+  if (reasons.length < 2 && answers.brands && answers.brands.length > 0 && answers.brands.includes(shoe.brand)) {
+    reasons.push(`Sesuai pilihan brand ${shoe.brand}`);
+  }
+
   if (promoInBudget && answers.budgetMax) {
     const { min } = getEstimatedPriceRange(shoe);
     reasons.push(`Masuk budget saat promo (mulai ${formatIdrShort(min)})`);
@@ -127,7 +131,18 @@ function buildReasons(
     reasons.push(`Bantalan ${CUSHIONING_LABELS[answers.cushioning].toLowerCase()}`);
   }
 
-  if (reasons.length < 2 && answers.plate && answers.plate !== 'any' && shoe.plate === answers.plate) {
+  if (reasons.length < 2 && answers.nonCarbonOnly && shoe.plate !== 'carbon') {
+    reasons.push(
+      shoe.plate === 'nylon'
+        ? 'Non-karbon (plat nilon fleksibel)'
+        : 'Tanpa plat karbon, nyaman untuk harian'
+    );
+  } else if (
+    reasons.length < 2 &&
+    answers.plate &&
+    answers.plate !== 'any' &&
+    shoe.plate === answers.plate
+  ) {
     reasons.push(PLATE_LABELS[answers.plate]);
   }
 
@@ -211,6 +226,9 @@ export function scoreShoe(
   if (answers.plate && answers.plate !== 'any') {
     totalWeight += WEIGHTS.plate;
     earned += WEIGHTS.plate * plateSimilarity(shoe.plate, answers.plate);
+  } else if (answers.nonCarbonOnly) {
+    totalWeight += WEIGHTS.plate;
+    earned += shoe.plate !== 'carbon' ? WEIGHTS.plate : WEIGHTS.plate * 0.1;
   }
 
   if (answers.brandOrigin && answers.brandOrigin !== 'any') {
@@ -270,24 +288,31 @@ export function matchRunningShoes(shoes: RunningShoe[], answers: FinderAnswers):
       ? shoes.filter((s) => s.terrain.includes(answers.terrain as RunningShoe['terrain'][number]))
       : shoes;
 
+  // 1b. Hard filter: specific brands before budget so tight budgets fall back within chosen brand(s)
+  const brandFiltered =
+    answers.brands && answers.brands.length > 0
+      ? terrainFiltered.filter((s) => answers.brands!.includes(s.brand))
+      : terrainFiltered;
+  const basePool = brandFiltered.length > 0 ? brandFiltered : terrainFiltered;
+
   // 2. Hard filter: budgetMax including promo minimum (graceful fallback if 0 results)
-  let pool = terrainFiltered;
+  let pool = basePool;
   let overBudgetFallback = false;
 
   if (answers.budgetMax && answers.budgetMax > 0) {
     const budgetMax = answers.budgetMax;
-    const withinBudgetOrPromo = terrainFiltered.filter(
+    const withinBudgetOrPromo = basePool.filter(
       (s) => getBudgetMatchStatus(s, budgetMax) !== 'over'
     );
     if (withinBudgetOrPromo.length > 0) {
       pool = withinBudgetOrPromo;
     } else {
       overBudgetFallback = true;
-      pool = [...terrainFiltered].sort((a, b) => a.priceIdr - b.priceIdr);
+      pool = [...basePool].sort((a, b) => a.priceIdr - b.priceIdr);
     }
   }
 
-  // 2b. Graceful filters for daily wear / standing / gym & dark colorway
+  // 2b. Graceful filters for daily wear / standing / gym, dark colorway, non-carbon, carbon, and local origin
   if (answers.standingGymOnly) {
     const standingFiltered = pool.filter(isStandingGymFriendly);
     if (standingFiltered.length > 0) {
@@ -299,6 +324,27 @@ export function matchRunningShoes(shoes: RunningShoe[], answers: FinderAnswers):
     const darkFiltered = pool.filter(isDarkColorway);
     if (darkFiltered.length > 0) {
       pool = darkFiltered;
+    }
+  }
+
+  if (answers.nonCarbonOnly) {
+    const nonCarbonFiltered = pool.filter((s) => s.plate !== 'carbon');
+    if (nonCarbonFiltered.length > 0) {
+      pool = nonCarbonFiltered;
+    }
+  }
+
+  if (answers.plate === 'carbon') {
+    const carbonFiltered = pool.filter((s) => s.plate === 'carbon');
+    if (carbonFiltered.length > 0) {
+      pool = carbonFiltered;
+    }
+  }
+
+  if (answers.brandOrigin === 'local' && !(answers.brands && answers.brands.length > 0)) {
+    const localFiltered = pool.filter((s) => s.brandOrigin === 'local');
+    if (localFiltered.length > 0) {
+      pool = localFiltered;
     }
   }
 
@@ -389,6 +435,40 @@ export function matchRunningShoes(shoes: RunningShoe[], answers: FinderAnswers):
     results: scored,
     totalMatched: overBudgetFallback ? 0 : scored.length,
     overBudgetFallback,
+  };
+}
+
+/**
+ * Counts how many shoes match each of the 6 simplified Finder activities
+ * given current budgetMax and brand filter selections.
+ */
+export function getActivityAvailability(
+  answers: FinderAnswers,
+  shoes: RunningShoe[]
+): Record<string, number> {
+  const pool = shoes.filter((s) => {
+    if (answers.brands && answers.brands.length > 0 && !answers.brands.includes(s.brand)) {
+      return false;
+    }
+    if (
+      answers.budgetMax &&
+      answers.budgetMax > 0 &&
+      getBudgetMatchStatus(s, answers.budgetMax) === 'over'
+    ) {
+      return false;
+    }
+    return true;
+  });
+
+  return {
+    daily: pool.filter((s) => s.terrain.includes('road') && s.useCases.includes('daily')).length,
+    recovery: pool.filter((s) => s.terrain.includes('road') && s.useCases.includes('recovery')).length,
+    allrounder: pool.filter((s) => s.terrain.includes('road') && s.useCases.includes('allrounder')).length,
+    dailywear: pool.filter((s) => s.terrain.includes('road') && isStandingGymFriendly(s)).length,
+    speed: pool.filter(
+      (s) => s.terrain.includes('road') && (s.useCases.includes('tempo') || s.useCases.includes('race'))
+    ).length,
+    trail: pool.filter((s) => s.terrain.includes('trail')).length,
   };
 }
 

@@ -12,7 +12,8 @@ export type AnalyticsEventName =
   | 'catalog_view_mode'
   | 'share_whatsapp'
   | 'price_history_window'
-  | 'price_target_simulate';
+  | 'price_target_simulate'
+  | 'duel_complete';
 
 export type AnalyticsPayload = Record<string, string | number | boolean | null | undefined>;
 

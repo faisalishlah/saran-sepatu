@@ -6,7 +6,7 @@ export const BUDGET_STEP = 50_000;
 export const CORE_STEPS_COUNT = 3;
 
 export const BUDGET_PRESETS: Array<{ label: string; value: number | null }> = [
-  { label: '≤ Rp 350rb', value: 350_000 },
+  { label: '≤ Rp 300rb', value: 300_000 },
   { label: '≤ Rp 400rb', value: 400_000 },
   { label: '≤ Rp 500rb', value: 500_000 },
   { label: '≤ Rp 1 jt', value: 1_000_000 },
@@ -84,255 +84,100 @@ export const RUNNING_FINDER_STEPS: FinderStepConfig[] = [
     type: 'budget',
   },
   {
-    id: 'use',
-    question: 'Tujuan Lari',
-    subtitle: 'Cocokkan karakter sepatu.',
+    id: 'activity',
+    question: 'Dipakai untuk Apa?',
+    subtitle: 'Pilih kebutuhan utama kamu.',
     type: 'choice',
     options: [
       {
         value: 'daily',
-        label: 'Harian / Pemula',
-        description: 'Pemula, easy run 5K–10K, pace santai 6–10',
+        label: 'Pemula / Santai',
+        description: 'Lari tipis-tipis, 2–10K, pace 6–10',
         icon: 'daily',
       },
       {
         value: 'recovery',
-        label: 'Easy / Recovery',
-        description: 'Pace santai 7–10, kaki lelah, super empuk',
+        label: 'Empuk / Jarak Jauh',
+        description: 'Recovery, long run, kaki pegal',
         icon: 'recovery',
-      },
-      {
-        value: 'tempo',
-        label: 'Tempo / Cepat',
-        description: 'Ringan latihan kecepatan',
-        icon: 'tempo',
-      },
-      {
-        value: 'race',
-        label: 'Race Day / Lomba',
-        description: 'Performa 5K–Marathon',
-        icon: 'race',
       },
       {
         value: 'allrounder',
         label: 'Serba Bisa',
-        description: 'Lari santai & cepat',
+        description: '1 sepatu buat harian + cepat',
         icon: 'allrounder',
       },
-    ],
-  },
-  {
-    id: 'terrain',
-    question: 'Medan Lari',
-    subtitle: 'Pola grip & proteksi.',
-    type: 'choice',
-    options: [
       {
-        value: 'road',
-        label: 'Aspal / Jalan Raya',
-        description: 'Trotoar, CFD & rute kota',
-        icon: 'road',
-      },
-      {
-        value: 'trail',
-        label: 'Trail / Alam',
-        description: 'Tanah, batu & jalur bukit',
-        icon: 'trail',
-      },
-      {
-        value: 'track',
-        label: 'Track / Treadmill',
-        description: 'Stadion & indoor gym',
-        icon: 'track',
-      },
-      {
-        value: 'any',
-        label: 'Bebas',
-        description: 'Semua medan',
-        icon: 'any',
-      },
-    ],
-  },
-  {
-    id: 'runnerWeight',
-    question: 'Postur & Lutut',
-    subtitle: 'Proteksi sendi.',
-    infoText:
-      'Pelari dengan berat badan di atas 80 kg (atau yang sedang menjaga lutut) umumnya lebih nyaman dengan midsole tebal ≥ 36 mm, platform stabil, dan busa padat/seimbang yang tidak mudah kempis.',
-    type: 'choice',
-    options: [
-      {
-        value: 'standard',
-        label: 'Standar (< 80 kg)',
-        description: 'Mayoritas bobot pelari',
-        icon: 'daily',
-      },
-      {
-        value: 'heavy',
-        label: 'BB ≥ 80 kg / Aman Lutut',
-        description: 'Prioritas bantalan kokoh',
+        value: 'dailywear',
+        label: 'Kerja / Sekolah / Gym',
+        description: 'Berdiri lama, jalan jauh, kantoran',
         icon: 'heavy',
       },
       {
-        value: 'any',
-        label: 'Bebas',
-        description: 'Semua postur',
-        icon: 'any',
+        value: 'speed',
+        label: 'Cepat / Interval / Lomba',
+        description: 'Sprint, tes 12 menit, 5K–FM',
+        icon: 'race',
+      },
+      {
+        value: 'trail',
+        label: 'Trail / Hiking',
+        description: 'Tanah, bukit, muncak',
+        icon: 'trail',
       },
     ],
   },
   {
-    id: 'footWidth',
-    question: 'Lebar Kaki',
-    subtitle: 'Ruang jari depan.',
-    infoText:
-      'Jika kaki depan sering terasa sesak atau jari kelingking menekan dinding sepatu, pilih Lebar (Wide). Banyak brand lokal Indonesia memiliki potongan yang ramah kaki lebar.',
-    type: 'choice',
-    options: [
-      {
-        value: 'narrow',
-        label: 'Sempit',
-        description: 'Telapak ramping & rapat',
-        icon: 'narrow',
-      },
-      {
-        value: 'normal',
-        label: 'Normal',
-        description: 'Proporsi standar (D/B)',
-        icon: 'normal',
-      },
-      {
-        value: 'wide',
-        label: 'Lebar (Wide)',
-        description: 'Toe-box lebih lega',
-        icon: 'wide',
-      },
-      {
-        value: 'any',
-        label: 'Tidak Yakin',
-        description: 'Semua lebar',
-        icon: 'any',
-      },
-    ],
-  },
-  {
-    id: 'archSupport',
-    question: 'Stabilitas Kaki',
-    subtitle: 'Dukungan lengkungan.',
-    infoText:
-      'Uji basah sederhana: injak kertas dengan kaki basah. Jika hampir seluruh telapak terlihat rata (flat foot) atau pergelangan kaki mudah miring ke dalam, pilih Stabilitas.',
-    type: 'choice',
-    options: [
-      {
-        value: 'neutral',
-        label: 'Netral',
-        description: 'Lengkungan normal–tinggi',
-        icon: 'neutral',
-      },
-      {
-        value: 'stability',
-        label: 'Butuh Stabilitas',
-        description: 'Flat foot / overpronation',
-        icon: 'stability',
-      },
-      {
-        value: 'any',
-        label: 'Tidak Yakin',
-        description: 'Netral & stabil',
-        icon: 'any',
-      },
-    ],
-  },
-  {
-    id: 'cushioning',
-    question: 'Bantalan',
-    subtitle: 'Rasa pijakan.',
-    type: 'choice',
-    options: [
-      {
-        value: 'plush',
-        label: 'Empuk (Plush)',
-        description: 'Lembut redam benturan',
-        icon: 'plush',
-      },
-      {
-        value: 'balanced',
-        label: 'Seimbang',
-        description: 'Nyaman & tetap stabil',
-        icon: 'balanced',
-      },
-      {
-        value: 'firm',
-        label: 'Responsif (Firm)',
-        description: 'Padat & cepat memantul',
-        icon: 'firm',
-      },
-      {
-        value: 'any',
-        label: 'Bebas',
-        description: 'Semua bantalan',
-        icon: 'any',
-      },
-    ],
-  },
-  {
-    id: 'plate',
-    question: 'Plat Midsole',
-    subtitle: 'Dorongan & fleksibilitas.',
-    infoText:
-      'Tanpa plat paling nyaman untuk lari harian. Plat nylon/TPU memberi dorongan halus untuk latihan cepat. Plat karbon dirancang untuk pace tinggi dan lomba.',
-    type: 'choice',
-    options: [
-      {
-        value: 'none',
-        label: 'Tanpa Plat',
-        description: 'Fleksibel & natural',
-        icon: 'plate-none',
-      },
-      {
-        value: 'nylon',
-        label: 'Plat Nylon / TPU',
-        description: 'Dorongan halus tempo',
-        icon: 'plate-nylon',
-      },
-      {
-        value: 'carbon',
-        label: 'Plat Karbon',
-        description: 'Pantulan agresif lomba',
-        icon: 'plate-carbon',
-      },
-      {
-        value: 'any',
-        label: 'Bebas',
-        description: 'Semua konstruksi',
-        icon: 'any',
-      },
-    ],
-  },
-  {
-    id: 'brandOrigin',
-    question: 'Asal Brand',
-    subtitle: 'Lokal atau global.',
-    type: 'choice',
-    options: [
-      {
-        value: 'any',
-        label: 'Semua Brand',
-        description: 'Lokal & global terbaik',
-        icon: 'origin-all',
-      },
-      {
-        value: 'local',
-        label: 'Brand Lokal',
-        description: 'Ortuseight, 910, Mills, Specs, Ardiles, Kanky, League, Eagle, Spotec',
-        icon: 'origin-local',
-      },
-      {
-        value: 'global',
-        label: 'Brand Global',
-        description: 'Nike, Adidas, ASICS, Hoka, NB, Puma, On, dll.',
-        icon: 'origin-global',
-      },
-    ],
+    id: 'preferences',
+    question: 'Preferensi Khusus',
+    subtitle: 'Opsional — pilih satu atau lebih, lalu lihat hasil.',
+    type: 'preferences',
   },
 ];
+
+export function getSelectedActivity(answers: FinderAnswers): string | null {
+  if (answers.terrain === 'trail') return 'trail';
+  if (answers.standingGymOnly) return 'dailywear';
+  if (answers.use === 'daily') return 'daily';
+  if (answers.use === 'recovery') return 'recovery';
+  if (answers.use === 'allrounder') return 'allrounder';
+  if (answers.use === 'tempo' || answers.use === 'race') return 'speed';
+  return null;
+}
+
+export function applyActivityChoice(answers: FinderAnswers, activity: string): FinderAnswers {
+  const next: FinderAnswers = { ...answers };
+  delete next.standingGymOnly;
+
+  switch (activity) {
+    case 'daily':
+      next.terrain = 'road';
+      next.use = 'daily';
+      break;
+    case 'recovery':
+      next.terrain = 'road';
+      next.use = 'recovery';
+      break;
+    case 'allrounder':
+      next.terrain = 'road';
+      next.use = 'allrounder';
+      break;
+    case 'dailywear':
+      next.terrain = 'road';
+      next.use = 'daily';
+      next.standingGymOnly = true;
+      break;
+    case 'speed':
+      next.terrain = 'road';
+      next.use = 'tempo';
+      break;
+    case 'trail':
+      next.terrain = 'trail';
+      next.use = 'any';
+      break;
+    default:
+      break;
+  }
+
+  return next;
+}

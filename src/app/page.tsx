@@ -1,20 +1,18 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { RUNNING_SHOES } from '@/data/categories/running';
-import { RUNNING_FINDER_STEPS, type QuickPreset } from '@/data/categories/running/config';
-import {
-  getOptionAvailability,
-  getRecommendedOption,
-  matchRunningShoes,
-} from '@/lib/matching/running-matcher';
+import { RUNNING_SHOES, getAllBrands } from '@/data/categories/running';
+import { RUNNING_FINDER_STEPS, applyActivityChoice } from '@/data/categories/running/config';
+import { getActivityAvailability, matchRunningShoes } from '@/lib/matching/running-matcher';
 import type { MapMode } from '@/lib/matching/map-layout';
 import { parseAnswersFromHash, serializeAnswersToHash } from '@/lib/url-state';
 import { trackEvent } from '@/lib/analytics';
-import type { FinderAnswers, FinderStepId, MatchResult, RunningShoe } from '@/lib/types';
+import type { FinderAnswers, MatchResult, RunningShoe } from '@/lib/types';
 import { SpatialValueMap } from '@/components/SpatialValueMap';
 import { KineticQuizBar } from '@/components/KineticQuizBar';
 import { ShoeDetailModal } from '@/components/ShoeDetailModal';
+
+const ALL_BRANDS = getAllBrands();
 
 export default function FinderPage() {
   const [answers, setAnswers] = useState<FinderAnswers>({});
@@ -30,7 +28,7 @@ export default function FinderPage() {
   const isMobileViewport = () =>
     typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches;
 
-  // Hydrate answers from URL hash (supports presets, shared links, and extra non-step filters)
+  // Hydrate answers from URL hash (supports shared links and legacy guide hashes)
   useEffect(() => {
     const hydrateFromHash = (resetIfEmpty: boolean) => {
       const parsed = parseAnswersFromHash(window.location.hash);
@@ -45,16 +43,20 @@ export default function FinderPage() {
       }
 
       setAnswers(parsed);
-      const hasExtraFilter = Boolean(parsed.darkColorOnly || parsed.standingGymOnly);
-      const firstUnanswered = RUNNING_FINDER_STEPS.findIndex((step) => {
-        if (step.id === 'budgetMax') return parsed.budgetMax === undefined;
-        return parsed[step.id] === undefined;
-      });
-      const shouldOpenResults =
-        hasExtraFilter || firstUnanswered === -1 || keys.length >= 2;
-      setStepIndex(shouldOpenResults ? RUNNING_FINDER_STEPS.length : firstUnanswered);
-      if (shouldOpenResults && isMobileViewport()) {
-        setMobileBarCollapsed(true);
+      const hasExtraFilter = Boolean(
+        parsed.darkColorOnly ||
+          parsed.standingGymOnly ||
+          parsed.nonCarbonOnly ||
+          (parsed.brands && parsed.brands.length > 0)
+      );
+      const shouldOpenResults = hasExtraFilter || keys.length >= 2;
+      if (shouldOpenResults) {
+        setStepIndex(RUNNING_FINDER_STEPS.length);
+        if (isMobileViewport()) setMobileBarCollapsed(true);
+      } else if (parsed.budgetMax !== undefined) {
+        setStepIndex(1);
+      } else {
+        setStepIndex(0);
       }
     };
 
@@ -79,70 +81,38 @@ export default function FinderPage() {
     [answers]
   );
 
-  const currentStep =
-    stepIndex < RUNNING_FINDER_STEPS.length ? RUNNING_FINDER_STEPS[stepIndex] : null;
+  const activityAvailability = useMemo(
+    () => getActivityAvailability(answers, RUNNING_SHOES),
+    [answers]
+  );
 
-  const availability = useMemo(() => {
-    if (!currentStep || currentStep.type !== 'choice' || !currentStep.options) return {};
-    return getOptionAvailability(
-      currentStep.id,
-      answers,
-      RUNNING_SHOES,
-      currentStep.options.map((o) => o.value)
-    );
-  }, [currentStep, answers]);
-
-  const recommendedValue = useMemo(() => {
-    if (!currentStep) return null;
-    return getRecommendedOption(currentStep.id, answers);
-  }, [currentStep, answers]);
-
-  const hasAnyAnswer = Object.keys(answers).length > 0;
+  const hasAnyAnswer = Object.entries(answers).some(
+    ([, val]) => val !== undefined && (!Array.isArray(val) || val.length > 0)
+  );
   const topResult = matchOutput.results[0] ?? null;
 
-  const handleSelectChoice = (stepId: FinderStepId, value: string) => {
-    const nextAnswers: FinderAnswers = { ...answers, [stepId]: value };
+  const handleSelectActivity = (activityValue: string) => {
+    const nextAnswers = applyActivityChoice(answers, activityValue);
     setAnswers(nextAnswers);
-    trackEvent('quiz_step', { stepId, value, stepIndex: stepIndex + 1 });
+    trackEvent('quiz_step', { stepId: 'activity', value: activityValue, stepIndex: 2 });
+    setStepIndex(2);
+  };
 
-    const nextIdx = Math.min(RUNNING_FINDER_STEPS.length, stepIndex + 1);
-    setStepIndex(nextIdx);
-    if (nextIdx === RUNNING_FINDER_STEPS.length) {
-      const finalMatch = matchRunningShoes(RUNNING_SHOES, nextAnswers);
-      trackEvent('quiz_complete', {
-        matched: finalMatch.totalMatched,
-        topSlug: finalMatch.results[0]?.shoe.slug,
-      });
-      if (isMobileViewport()) {
-        setMobileBarCollapsed(true);
-      }
-    }
+  const handleUpdateAnswers = (updater: (prev: FinderAnswers) => FinderAnswers) => {
+    setAnswers((prev) => updater(prev));
   };
 
   const handleBudgetChange = (value: number | null) => {
     setAnswers((prev) => ({ ...prev, budgetMax: value }));
   };
 
-  const handleRemoveExtraFilter = (filter: 'darkColorOnly' | 'standingGymOnly') => {
+  const handleRemoveExtraFilter = (
+    filter: 'darkColorOnly' | 'standingGymOnly' | 'nonCarbonOnly' | 'brandOrigin' | 'brands'
+  ) => {
     setAnswers((prev) => {
       const next = { ...prev };
       delete next[filter];
       return next;
-    });
-  };
-
-  const handleApplyPreset = (preset: QuickPreset) => {
-    setAnswers(preset.answers);
-    setStepIndex(RUNNING_FINDER_STEPS.length);
-    if (isMobileViewport()) {
-      setMobileBarCollapsed(true);
-    }
-    trackEvent('preset_click', { presetId: preset.id });
-    const finalMatch = matchRunningShoes(RUNNING_SHOES, preset.answers);
-    trackEvent('quiz_complete', {
-      matched: finalMatch.totalMatched,
-      topSlug: finalMatch.results[0]?.shoe.slug,
-      presetId: preset.id,
     });
   };
 
@@ -159,6 +129,8 @@ export default function FinderPage() {
   };
 
   const handleNext = () => {
+    const currentStep =
+      stepIndex < RUNNING_FINDER_STEPS.length ? RUNNING_FINDER_STEPS[stepIndex] : null;
     if (currentStep?.id === 'budgetMax' && answers.budgetMax === undefined) {
       setAnswers((prev) => ({ ...prev, budgetMax: null }));
     }
@@ -212,7 +184,7 @@ export default function FinderPage() {
 
   return (
     <main className="relative flex h-[calc(100dvh-3.5rem)] flex-col overflow-hidden bg-white md:min-h-[620px]">
-      {/* Interactive 2D Spatial Value Map */}
+      {/* Interactive 2D Spatial Value Map + Peringkat + Mode Adu */}
       <div className="relative min-h-0 flex-1">
         <SpatialValueMap
           allShoes={RUNNING_SHOES}
@@ -236,20 +208,20 @@ export default function FinderPage() {
         <KineticQuizBar
           stepIndex={stepIndex}
           answers={answers}
+          allBrands={ALL_BRANDS}
           hasAnyAnswer={hasAnyAnswer}
           activeResult={topResult}
           topResults={matchOutput.results}
           totalMatched={matchOutput.totalMatched}
           overBudgetFallback={matchOutput.overBudgetFallback}
-          availability={availability}
-          recommendedValue={recommendedValue}
+          activityAvailability={activityAvailability}
           mobileCollapsed={mobileBarCollapsed}
           onToggleMobileCollapse={() => setMobileBarCollapsed((prev) => !prev)}
           onJumpToStep={setStepIndex}
-          onSelectChoice={handleSelectChoice}
+          onSelectActivity={handleSelectActivity}
+          onUpdateAnswers={handleUpdateAnswers}
           onBudgetChange={handleBudgetChange}
           onRemoveExtraFilter={handleRemoveExtraFilter}
-          onApplyPreset={handleApplyPreset}
           onFinishEarly={handleFinishEarly}
           onNext={handleNext}
           onBack={handleBack}

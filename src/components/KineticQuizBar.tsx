@@ -7,35 +7,23 @@ import {
   ArrowLeft,
   ArrowRight,
   RotateCcw,
-  Info,
   ExternalLink,
   Scale,
   Grid2X2,
-  Route,
   Mountain,
-  Timer,
   Footprints,
   Heart,
-  Flame,
   Trophy,
   Compass,
-  SlidersHorizontal,
-  ShieldCheck,
-  Layers,
-  Zap,
-  Feather,
-  MapPin,
-  Globe2,
-  Sparkles,
+  Shield,
   Share2,
   Check,
   Repeat2,
-  Shield,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   ChevronUp,
   MessageCircle,
+  Sparkles,
+  Tag,
   X,
 } from 'lucide-react';
 import {
@@ -43,99 +31,69 @@ import {
   BUDGET_MIN,
   BUDGET_PRESETS,
   BUDGET_STEP,
-  CORE_STEPS_COUNT,
-  QUICK_PRESETS,
   RUNNING_FINDER_STEPS,
-  type QuickPreset,
+  getSelectedActivity,
 } from '@/data/categories/running/config';
 import type { FinderAnswers, FinderStepId, MatchResult } from '@/lib/types';
 import { formatIdrShort } from '@/lib/format';
 import { answersToCatalogQuery } from '@/lib/url-state';
 import { getShopeeLink } from '@/lib/affiliate';
-import {
-  buildWhatsAppShareUrl,
-  copyFinderResultLink,
-} from '@/lib/share-card';
+import { buildWhatsAppShareUrl, copyFinderResultLink } from '@/lib/share-card';
 import { trackEvent } from '@/lib/analytics';
 import { useCompare } from '@/context/CompareContext';
 import { ShoeVisual } from './ShoeVisual';
 
+type RemovableFilterKey =
+  | 'darkColorOnly'
+  | 'standingGymOnly'
+  | 'nonCarbonOnly'
+  | 'brandOrigin'
+  | 'brands';
+
 interface KineticQuizBarProps {
   stepIndex: number;
   answers: FinderAnswers;
+  allBrands: string[];
   hasAnyAnswer: boolean;
   activeResult: MatchResult | null;
   topResults: MatchResult[];
   totalMatched: number;
   overBudgetFallback: boolean;
-  availability: Record<string, number>;
-  recommendedValue: string | null;
+  activityAvailability: Record<string, number>;
   mobileCollapsed: boolean;
   onToggleMobileCollapse: () => void;
   onJumpToStep: (idx: number) => void;
-  onSelectChoice: (stepId: FinderStepId, value: string) => void;
+  onSelectActivity: (activity: string) => void;
+  onUpdateAnswers: (updater: (prev: FinderAnswers) => FinderAnswers) => void;
   onBudgetChange: (value: number | null) => void;
-  onRemoveExtraFilter?: (filter: 'darkColorOnly' | 'standingGymOnly') => void;
-  onApplyPreset: (preset: QuickPreset) => void;
+  onRemoveExtraFilter?: (filter: RemovableFilterKey) => void;
   onFinishEarly: () => void;
   onNext: () => void;
   onBack: () => void;
   onReset: () => void;
 }
 
-const SHORT_LABELS: Record<FinderStepId, string> = {
+const SHORT_LABELS: Partial<Record<FinderStepId, string>> = {
   budgetMax: 'Budget',
-  use: 'Tujuan',
-  terrain: 'Medan',
-  runnerWeight: 'Postur',
-  footWidth: 'Lebar',
-  archSupport: 'Stabilitas',
-  cushioning: 'Bantalan',
-  plate: 'Plat',
-  brandOrigin: 'Brand',
+  activity: 'Aktivitas',
+  preferences: 'Preferensi',
 };
 
 function OptionIcon({ icon }: { icon: string }) {
   const cls = 'h-3.5 w-3.5 shrink-0';
   switch (icon) {
-    case 'road':
-      return <Route className={cls} />;
     case 'trail':
       return <Mountain className={cls} />;
-    case 'track':
-      return <Timer className={cls} />;
     case 'daily':
       return <Footprints className={cls} />;
     case 'recovery':
       return <Heart className={cls} />;
-    case 'tempo':
-      return <Flame className={cls} />;
     case 'race':
       return <Trophy className={cls} />;
     case 'allrounder':
       return <Compass className={cls} />;
     case 'heavy':
       return <Shield className={cls} />;
-    case 'narrow':
-    case 'normal':
-    case 'wide':
-      return <SlidersHorizontal className={cls} />;
-    case 'stability':
-      return <ShieldCheck className={cls} />;
-    case 'plush':
-      return <Layers className={cls} />;
-    case 'firm':
-      return <Zap className={cls} />;
-    case 'plate-none':
-      return <Feather className={cls} />;
-    case 'plate-nylon':
-      return <Zap className={cls} />;
-    case 'plate-carbon':
-      return <Trophy className={cls} />;
-    case 'origin-local':
-      return <MapPin className={cls} />;
-    case 'origin-global':
-      return <Globe2 className={cls} />;
     default:
       return <Sparkles className={cls} />;
   }
@@ -158,20 +116,20 @@ function getHorizontalMaskStyle(
 export function KineticQuizBar({
   stepIndex,
   answers,
+  allBrands,
   hasAnyAnswer,
   activeResult,
   topResults,
   totalMatched,
   overBudgetFallback,
-  availability,
-  recommendedValue,
+  activityAvailability,
   mobileCollapsed,
   onToggleMobileCollapse,
   onJumpToStep,
-  onSelectChoice,
+  onSelectActivity,
+  onUpdateAnswers,
   onBudgetChange,
   onRemoveExtraFilter,
-  onApplyPreset,
   onFinishEarly,
   onNext,
   onBack,
@@ -179,11 +137,9 @@ export function KineticQuizBar({
 }: KineticQuizBarProps) {
   const router = useRouter();
   const { setCompareList } = useCompare();
-  const [showInfo, setShowInfo] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
-  const presetScrollRef = useRef<HTMLDivElement>(null);
-  const [canScrollPresetsLeft, setCanScrollPresetsLeft] = useState(false);
-  const [canScrollPresetsRight, setCanScrollPresetsRight] = useState(false);
+  const [brandPickerOpen, setBrandPickerOpen] = useState(false);
+
   const budgetScrollRef = useRef<HTMLDivElement>(null);
   const [canScrollBudgetLeft, setCanScrollBudgetLeft] = useState(false);
   const [canScrollBudgetRight, setCanScrollBudgetRight] = useState(false);
@@ -191,7 +147,8 @@ export function KineticQuizBar({
   const [canScrollUtilityLeft, setCanScrollUtilityLeft] = useState(false);
   const [canScrollUtilityRight, setCanScrollUtilityRight] = useState(false);
 
-  const isComplete = stepIndex >= RUNNING_FINDER_STEPS.length;
+  const totalSteps = RUNNING_FINDER_STEPS.length;
+  const isComplete = stepIndex >= totalSteps;
   const currentStep = isComplete ? null : RUNNING_FINDER_STEPS[stepIndex];
   const activeBudget = answers.budgetMax === undefined ? null : answers.budgetMax;
   const sliderValue = activeBudget ?? BUDGET_MAX;
@@ -199,17 +156,55 @@ export function KineticQuizBar({
     0,
     Math.min(100, ((sliderValue - BUDGET_MIN) / (BUDGET_MAX - BUDGET_MIN)) * 100)
   );
-  const mobileStepTotal = stepIndex < CORE_STEPS_COUNT ? CORE_STEPS_COUNT : RUNNING_FINDER_STEPS.length;
-  const progressPct = isComplete ? 100 : Math.min(100, Math.round(((stepIndex + 1) / mobileStepTotal) * 100));
+  const progressPct = isComplete
+    ? 100
+    : Math.min(100, Math.round(((stepIndex + 1) / totalSteps) * 100));
 
-  const extraFilters: Array<{ key: 'darkColorOnly' | 'standingGymOnly'; label: string }> = [];
+  const selectedActivity = getSelectedActivity(answers);
+  const selectedBrands = answers.brands ?? [];
+
+  const activePreferencesCount =
+    (answers.brandOrigin === 'local' ? 1 : 0) +
+    (selectedBrands.length > 0 ? 1 : 0) +
+    (answers.cushioning === 'plush' ? 1 : 0) +
+    (answers.footWidth === 'wide' ? 1 : 0) +
+    (answers.archSupport === 'stability' ? 1 : 0) +
+    (answers.runnerWeight === 'heavy' ? 1 : 0) +
+    (answers.darkColorOnly ? 1 : 0) +
+    (answers.nonCarbonOnly ? 1 : 0) +
+    (answers.plate === 'carbon' ? 1 : 0);
+
+  const badgeFilterCount =
+    (answers.standingGymOnly ? 1 : 0) + activePreferencesCount;
+
+  const extraFilters: Array<{ key: RemovableFilterKey; label: string }> = [];
+  if (selectedBrands.length > 0) {
+    extraFilters.push({
+      key: 'brands',
+      label:
+        selectedBrands.length <= 2
+          ? selectedBrands.join(', ')
+          : `${selectedBrands.length} Brand`,
+    });
+  } else if (answers.brandOrigin === 'local') {
+    extraFilters.push({ key: 'brandOrigin', label: 'Brand Lokal' });
+  }
   if (answers.standingGymOnly) {
-    extraFilters.push({ key: 'standingGymOnly', label: 'Berdiri Lama / Gym' });
+    extraFilters.push({ key: 'standingGymOnly', label: 'Kerja / Sekolah / Gym' });
   }
   if (answers.darkColorOnly) {
-    extraFilters.push({ key: 'darkColorOnly', label: 'Warna Gelap / Hitam' });
+    extraFilters.push({ key: 'darkColorOnly', label: 'Warna Gelap' });
   }
-  const showPresets = stepIndex === 0 && !hasAnyAnswer;
+  if (answers.nonCarbonOnly) {
+    extraFilters.push({ key: 'nonCarbonOnly', label: 'Non-Karbon' });
+  }
+
+  // Collapse inline brand tray when leaving Step 3
+  useEffect(() => {
+    if (currentStep?.type !== 'preferences') {
+      setBrandPickerOpen(false);
+    }
+  }, [currentStep?.type]);
 
   const updateScrollState = useCallback(
     (
@@ -228,10 +223,6 @@ export function KineticQuizBar({
     []
   );
 
-  const updatePresetScrollState = useCallback(() => {
-    updateScrollState(presetScrollRef.current, setCanScrollPresetsLeft, setCanScrollPresetsRight);
-  }, [updateScrollState]);
-
   const updateBudgetScrollState = useCallback(() => {
     updateScrollState(budgetScrollRef.current, setCanScrollBudgetLeft, setCanScrollBudgetRight);
   }, [updateScrollState]);
@@ -239,16 +230,6 @@ export function KineticQuizBar({
   const updateUtilityScrollState = useCallback(() => {
     updateScrollState(utilityScrollRef.current, setCanScrollUtilityLeft, setCanScrollUtilityRight);
   }, [updateScrollState]);
-
-  useEffect(() => {
-    if (!showPresets) return;
-    const el = presetScrollRef.current;
-    if (!el) return;
-    updatePresetScrollState();
-    const ro = new ResizeObserver(updatePresetScrollState);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [showPresets, mobileCollapsed, updatePresetScrollState]);
 
   useEffect(() => {
     if (currentStep?.type !== 'budget') return;
@@ -270,13 +251,27 @@ export function KineticQuizBar({
     return () => ro.disconnect();
   }, [isComplete, mobileCollapsed, updateUtilityScrollState]);
 
-  const scrollPresetsBy = (delta: number) => {
-    presetScrollRef.current?.scrollBy({ left: delta, behavior: 'smooth' });
-  };
-
   const isStepAnswered = (stepId: FinderStepId) => {
     if (stepId === 'budgetMax') return answers.budgetMax !== undefined;
-    return answers[stepId] !== undefined;
+    if (stepId === 'activity') return selectedActivity !== null;
+    if (stepId === 'preferences') return activePreferencesCount > 0;
+    return false;
+  };
+
+  const handleToggleBrand = (brand: string) => {
+    onUpdateAnswers((prev) => {
+      const current = prev.brands ?? [];
+      const exists = current.includes(brand);
+      const nextBrands = exists ? current.filter((b) => b !== brand) : [...current, brand];
+      const next: FinderAnswers = { ...prev };
+      if (nextBrands.length > 0) {
+        next.brands = nextBrands;
+        delete next.brandOrigin;
+      } else {
+        delete next.brands;
+      }
+      return next;
+    });
   };
 
   const handleCompareTop3 = () => {
@@ -296,9 +291,126 @@ export function KineticQuizBar({
   };
 
   const catalogHref = `/katalog${answersToCatalogQuery(answers)}`;
-  const rotationHref = activeBudget && activeBudget > 0
-    ? `/rotasi/?budget=${Math.min(6_000_000, Math.max(700_000, activeBudget * 2))}`
-    : '/rotasi';
+  const rotationHref =
+    activeBudget && activeBudget > 0
+      ? `/rotasi/?budget=${Math.min(6_000_000, Math.max(700_000, activeBudget * 2))}`
+      : '/rotasi';
+
+  const preferenceChips: Array<{
+    id: string;
+    label: string;
+    active: boolean;
+    onToggle: () => void;
+  }> = [
+    {
+      id: 'local',
+      label: 'Brand Lokal',
+      active: answers.brandOrigin === 'local',
+      onToggle: () =>
+        onUpdateAnswers((prev) => {
+          const next = { ...prev };
+          if (prev.brandOrigin === 'local') {
+            delete next.brandOrigin;
+          } else {
+            next.brandOrigin = 'local';
+            delete next.brands;
+          }
+          return next;
+        }),
+    },
+    {
+      id: 'plush',
+      label: 'Sol Tebal / Empuk',
+      active: answers.cushioning === 'plush',
+      onToggle: () =>
+        onUpdateAnswers((prev) => {
+          const next = { ...prev };
+          if (prev.cushioning === 'plush') delete next.cushioning;
+          else next.cushioning = 'plush';
+          return next;
+        }),
+    },
+    {
+      id: 'wide',
+      label: 'Kaki Lebar',
+      active: answers.footWidth === 'wide',
+      onToggle: () =>
+        onUpdateAnswers((prev) => {
+          const next = { ...prev };
+          if (prev.footWidth === 'wide') delete next.footWidth;
+          else next.footWidth = 'wide';
+          return next;
+        }),
+    },
+    {
+      id: 'stability',
+      label: 'Flat Foot / Stabil',
+      active: answers.archSupport === 'stability',
+      onToggle: () =>
+        onUpdateAnswers((prev) => {
+          const next = { ...prev };
+          if (prev.archSupport === 'stability') delete next.archSupport;
+          else next.archSupport = 'stability';
+          return next;
+        }),
+    },
+    {
+      id: 'heavy',
+      label: 'BB > 80 kg',
+      active: answers.runnerWeight === 'heavy',
+      onToggle: () =>
+        onUpdateAnswers((prev) => {
+          const next = { ...prev };
+          if (prev.runnerWeight === 'heavy') delete next.runnerWeight;
+          else next.runnerWeight = 'heavy';
+          return next;
+        }),
+    },
+    {
+      id: 'dark',
+      label: 'Warna Gelap',
+      active: Boolean(answers.darkColorOnly),
+      onToggle: () =>
+        onUpdateAnswers((prev) => {
+          const next = { ...prev };
+          if (prev.darkColorOnly) delete next.darkColorOnly;
+          else next.darkColorOnly = true;
+          return next;
+        }),
+    },
+    {
+      id: 'noncarbon',
+      label: 'Non-Karbon',
+      active: Boolean(answers.nonCarbonOnly),
+      onToggle: () =>
+        onUpdateAnswers((prev) => {
+          const next = { ...prev };
+          if (prev.nonCarbonOnly) {
+            delete next.nonCarbonOnly;
+          } else {
+            next.nonCarbonOnly = true;
+            if (next.plate === 'carbon') delete next.plate;
+          }
+          return next;
+        }),
+    },
+    {
+      id: 'carbon',
+      label: 'Plat Karbon',
+      active: answers.plate === 'carbon',
+      onToggle: () =>
+        onUpdateAnswers((prev) => {
+          const next = { ...prev };
+          if (prev.plate === 'carbon') {
+            delete next.plate;
+          } else {
+            next.plate = 'carbon';
+            delete next.nonCarbonOnly;
+          }
+          return next;
+        }),
+    },
+  ];
 
   return (
     <section
@@ -340,9 +452,9 @@ export function KineticQuizBar({
               className="relative inline-flex h-9 items-center gap-1 rounded-full bg-[#FF4D1C] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#E53E10]"
             >
               <span>Filter</span>
-              {extraFilters.length > 0 && (
+              {badgeFilterCount > 0 && (
                 <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-white/25 px-1 font-mono-nums text-[9.5px] font-bold text-white">
-                  {extraFilters.length}
+                  {badgeFilterCount}
                 </span>
               )}
               <ChevronUp className="h-3.5 w-3.5" />
@@ -374,7 +486,7 @@ export function KineticQuizBar({
               <span className="font-mono-nums text-[11px] font-bold text-[#FF4D1C]">
                 {isComplete
                   ? 'Hasil'
-                  : `${String(stepIndex + 1).padStart(2, '0')}/${String(mobileStepTotal).padStart(2, '0')}`}
+                  : `${String(stepIndex + 1).padStart(2, '0')}/${String(totalSteps).padStart(2, '0')}`}
               </span>
               {isComplete ? (
                 <>
@@ -388,7 +500,7 @@ export function KineticQuizBar({
                   <>
                     <span className="text-white/25">·</span>
                     <span className="truncate text-xs font-semibold text-white">
-                      {SHORT_LABELS[currentStep.id]}
+                      {SHORT_LABELS[currentStep.id] ?? currentStep.question}
                     </span>
                   </>
                 )
@@ -396,7 +508,7 @@ export function KineticQuizBar({
             </div>
 
             <div className="flex shrink-0 items-center gap-1">
-              {stepIndex >= 2 && !isComplete && (
+              {stepIndex === 1 && (
                 <button
                   type="button"
                   onClick={onFinishEarly}
@@ -408,10 +520,7 @@ export function KineticQuizBar({
               )}
               <button
                 type="button"
-                onClick={() => {
-                  setShowInfo(false);
-                  onBack();
-                }}
+                onClick={onBack}
                 disabled={stepIndex === 0}
                 className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.08] text-white/80 disabled:cursor-not-allowed disabled:opacity-30"
                 aria-label="Langkah sebelumnya"
@@ -420,10 +529,7 @@ export function KineticQuizBar({
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setShowInfo(false);
-                  onReset();
-                }}
+                onClick={onReset}
                 className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.08] text-white/80"
                 aria-label="Ulangi dari awal"
               >
@@ -447,70 +553,53 @@ export function KineticQuizBar({
           </div>
         </div>
 
-        {/* Desktop Interactive Step Breadcrumb Strip */}
+        {/* Desktop Interactive 3-Step Breadcrumb Strip */}
         <div className="mb-2.5 hidden items-center justify-between gap-2 border-b border-white/[0.08] pb-2 sm:flex">
-          <div className="flex min-w-0 items-center gap-1 overflow-x-auto pr-2 no-scrollbar">
+          <div className="flex min-w-0 items-center gap-1.5">
             {RUNNING_FINDER_STEPS.map((step, idx) => {
               const active = idx === stepIndex;
               const answered = isStepAnswered(step.id);
-              const showCoreDivider = idx === CORE_STEPS_COUNT;
               return (
-                <React.Fragment key={step.id}>
-                  {showCoreDivider && (
-                    <span
-                      className="mx-1 hidden h-3.5 w-px shrink-0 bg-white/15 sm:inline-block"
-                      aria-hidden="true"
-                    />
+                <button
+                  key={step.id}
+                  type="button"
+                  onClick={() => onJumpToStep(idx)}
+                  aria-label={`Langkah ${idx + 1}: ${SHORT_LABELS[step.id] ?? step.question}`}
+                  aria-current={active ? 'step' : undefined}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium transition-colors ${
+                    active
+                      ? 'bg-[#FF4D1C] font-semibold text-white'
+                      : answered
+                      ? 'bg-white/[0.1] text-white hover:bg-white/[0.16]'
+                      : 'text-white/60 hover:bg-white/[0.07] hover:text-white'
+                  }`}
+                >
+                  <span className="font-mono text-[9.5px] opacity-80">
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <span>{SHORT_LABELS[step.id] ?? step.question}</span>
+                  {answered && !active && (
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" />
                   )}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowInfo(false);
-                      onJumpToStep(idx);
-                    }}
-                    title={SHORT_LABELS[step.id]}
-                    aria-label={`Langkah ${idx + 1}: ${SHORT_LABELS[step.id]}`}
-                    aria-current={active ? 'step' : undefined}
-                    className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
-                      active
-                        ? 'bg-[#FF4D1C] font-semibold text-white'
-                        : answered
-                        ? 'bg-white/[0.09] text-white hover:bg-white/[0.14]'
-                        : idx >= CORE_STEPS_COUNT
-                        ? 'text-white/40 hover:bg-white/[0.06] hover:text-white/80'
-                        : 'text-white/60 hover:bg-white/[0.06] hover:text-white'
-                    }`}
-                  >
-                    <span className="font-mono text-[9.5px] opacity-80">
-                      {String(idx + 1).padStart(2, '0')}
-                    </span>
-                    <span className="hidden lg:inline">{SHORT_LABELS[step.id]}</span>
-                    {answered && !active && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" />
-                    )}
-                  </button>
-                </React.Fragment>
+                </button>
               );
             })}
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
-            {stepIndex >= 2 && !isComplete && (
+            {stepIndex === 1 && (
               <button
                 type="button"
                 onClick={onFinishEarly}
                 className="inline-flex h-7 items-center gap-1 rounded-full bg-white/[0.12] px-3 text-[11px] font-semibold text-white transition-colors hover:bg-white/[0.2]"
               >
-                <span>Hasil</span>
+                <span>Lihat Hasil</span>
                 <ArrowRight className="h-3 w-3" />
               </button>
             )}
             <button
               type="button"
-              onClick={() => {
-                setShowInfo(false);
-                onBack();
-              }}
+              onClick={onBack}
               disabled={stepIndex === 0}
               className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/[0.08] text-white/80 transition-colors hover:bg-white/[0.16] hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
               aria-label="Langkah sebelumnya"
@@ -519,27 +608,24 @@ export function KineticQuizBar({
             </button>
             <button
               type="button"
-              onClick={() => {
-                setShowInfo(false);
-                onReset();
-              }}
+              onClick={onReset}
               className="inline-flex h-7 items-center gap-1 rounded-full bg-white/[0.08] px-2.5 text-[11px] font-medium text-white/80 transition-colors hover:bg-white/[0.16] hover:text-white"
               aria-label="Ulangi dari awal"
             >
               <RotateCcw className="h-3 w-3" />
-              <span className="hidden sm:inline">Reset</span>
+              <span>Reset</span>
             </button>
           </div>
         </div>
 
-        {/* Active Non-Step Filter Chips (darkColorOnly / standingGymOnly) */}
-        {extraFilters.length > 0 && (
+        {/* Active Filter Chips inside Completed Console */}
+        {isComplete && extraFilters.length > 0 && (
           <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
             <span className="text-[10px] font-medium text-white/50">Filter aktif:</span>
             {extraFilters.map((filter) => (
               <span
                 key={filter.key}
-                className="inline-flex h-7 items-center gap-1 rounded-full bg-[#FF4D1C]/20 pl-2.5 pr-1 text-[11px] font-semibold text-[#FFD7CC] ring-1 ring-[#FF4D1C]/45 sm:h-6"
+                className="inline-flex h-6 items-center gap-1 rounded-full bg-[#FF4D1C]/20 pl-2.5 pr-1 text-[10.5px] font-semibold text-[#FFD7CC] ring-1 ring-[#FF4D1C]/45"
               >
                 <span>{filter.label}</span>
                 {onRemoveExtraFilter ? (
@@ -547,7 +633,7 @@ export function KineticQuizBar({
                     type="button"
                     onClick={() => onRemoveExtraFilter(filter.key)}
                     aria-label={`Hapus filter ${filter.label}`}
-                    className="inline-flex h-5 w-5 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-[#FF4D1C] hover:text-white sm:h-4 sm:w-4"
+                    className="inline-flex h-4 w-4 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-[#FF4D1C] hover:text-white"
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -557,53 +643,8 @@ export function KineticQuizBar({
           </div>
         )}
 
-        {/* One-Click Quick Presets Strip with Horizontal Scroll Affordances */}
-        {showPresets && (
-          <div className="relative mb-2.5">
-            <div
-              ref={presetScrollRef}
-              onScroll={updatePresetScrollState}
-              style={getHorizontalMaskStyle(canScrollPresetsLeft, canScrollPresetsRight)}
-              className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar"
-            >
-              {QUICK_PRESETS.map((preset) => (
-                <button
-                  key={preset.id}
-                  type="button"
-                  onClick={() => onApplyPreset(preset)}
-                  className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-white/[0.07] px-3 text-[11px] font-medium text-white/90 transition-colors hover:bg-[#FF4D1C] hover:text-white sm:h-auto sm:py-1"
-                >
-                  <span>{preset.label}</span>
-                </button>
-              ))}
-            </div>
-
-            {canScrollPresetsLeft && (
-              <button
-                type="button"
-                onClick={() => scrollPresetsBy(-220)}
-                aria-label="Geser preset ke kiri"
-                className="absolute left-0 top-1/2 hidden h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full bg-[#2A2A2D]/90 text-white shadow-sm ring-1 ring-white/15 backdrop-blur-md transition-colors hover:bg-[#3A3A3D] sm:inline-flex"
-              >
-                <ChevronLeft className="h-3.5 w-3.5" />
-              </button>
-            )}
-
-            {canScrollPresetsRight && (
-              <button
-                type="button"
-                onClick={() => scrollPresetsBy(220)}
-                aria-label="Geser preset ke kanan"
-                className="absolute right-0 top-1/2 hidden h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full bg-[#2A2A2D]/90 text-white shadow-sm ring-1 ring-white/15 backdrop-blur-md transition-colors hover:bg-[#3A3A3D] sm:inline-flex"
-              >
-                <ChevronRight className="h-3.5 w-3.5" />
-              </button>
-            )}
-          </div>
-        )}
-
         <div key={isComplete ? 'done' : currentStep?.id} className="animate-step-in">
-          {/* Completed Summary Console */}
+          {/* COMPLETED SUMMARY CONSOLE */}
           {isComplete ? (
             activeResult ? (
               <div className="flex flex-col gap-3">
@@ -724,6 +765,7 @@ export function KineticQuizBar({
               </div>
             )
           ) : currentStep?.type === 'budget' ? (
+            /* STEP 1: PURE BUDGET (No confusing shortcut row) */
             <div>
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <div className="font-display text-sm font-bold tracking-tight text-white sm:text-base">
@@ -801,80 +843,156 @@ export function KineticQuizBar({
                 </button>
               </div>
             </div>
+          ) : currentStep?.type === 'preferences' ? (
+            /* STEP 3: MULTI-SELECT PREFERENCES + INLINE BRAND PICKER */
+            <div>
+              <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+                <div className="flex flex-wrap items-baseline gap-2">
+                  <span className="font-display text-sm font-bold tracking-tight text-white sm:text-base">
+                    {currentStep.question}
+                  </span>
+                  <span className="text-[11px] text-white/50">Opsional · boleh pilih lebih dari 1</span>
+                </div>
+                <span className="hidden font-mono-nums text-[11px] text-white/50 sm:inline">
+                  {overBudgetFallback ? 'Terdekat' : `${totalMatched} cocok`}
+                </span>
+              </div>
+
+              <div className="flex flex-col gap-2.5 lg:flex-row lg:items-end lg:justify-between">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap gap-1.5">
+                    {preferenceChips.map((chip) => (
+                      <button
+                        key={chip.id}
+                        type="button"
+                        aria-pressed={chip.active}
+                        onClick={chip.onToggle}
+                        className={`inline-flex h-8 items-center gap-1 rounded-full px-3 text-[11px] font-semibold transition-colors ${
+                          chip.active
+                            ? 'bg-[#FF4D1C] text-white'
+                            : 'bg-white/[0.08] text-white/85 hover:bg-white/[0.16] hover:text-white'
+                        }`}
+                      >
+                        {chip.active && <Check className="h-3 w-3 shrink-0" />}
+                        <span>{chip.label}</span>
+                      </button>
+                    ))}
+
+                    <button
+                      type="button"
+                      aria-expanded={brandPickerOpen}
+                      onClick={() => setBrandPickerOpen((prev) => !prev)}
+                      className={`inline-flex h-8 items-center gap-1 rounded-full px-3 text-[11px] font-semibold transition-colors ${
+                        selectedBrands.length > 0
+                          ? 'bg-[#FF4D1C] text-white'
+                          : brandPickerOpen
+                          ? 'bg-white/[0.2] text-white'
+                          : 'bg-white/[0.1] text-white/90 hover:bg-white/[0.18]'
+                      }`}
+                    >
+                      <Tag className="h-3 w-3 shrink-0" />
+                      <span>
+                        {selectedBrands.length > 0
+                          ? `Brand (${selectedBrands.length})`
+                          : 'Pilih Brand'}
+                      </span>
+                      <ChevronDown
+                        className={`h-3 w-3 transition-transform ${brandPickerOpen ? 'rotate-180' : ''}`}
+                      />
+                    </button>
+                  </div>
+
+                  {brandPickerOpen && (
+                    <div className="mt-2 rounded-2xl bg-white/[0.06] p-2 ring-1 ring-white/[0.08]">
+                      <div className="mb-1.5 flex items-center justify-between px-1">
+                        <span className="text-[10px] font-medium text-white/55">
+                          Pilih satu atau beberapa brand ({allBrands.length})
+                        </span>
+                        {selectedBrands.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onUpdateAnswers((prev) => {
+                                const next = { ...prev };
+                                delete next.brands;
+                                return next;
+                              })
+                            }
+                            className="text-[10px] font-semibold text-[#FF8A65] hover:text-white"
+                          >
+                            Reset
+                          </button>
+                        )}
+                      </div>
+                      <div className="flex max-h-[104px] flex-wrap gap-1.5 overflow-y-auto pr-1 no-scrollbar">
+                        {allBrands.map((brand) => {
+                          const picked = selectedBrands.includes(brand);
+                          return (
+                            <button
+                              key={brand}
+                              type="button"
+                              aria-pressed={picked}
+                              onClick={() => handleToggleBrand(brand)}
+                              className={`inline-flex h-7 items-center rounded-full px-2.5 text-[10.5px] font-medium transition-colors ${
+                                picked
+                                  ? 'bg-[#FF4D1C] font-semibold text-white'
+                                  : 'bg-white/[0.08] text-white/80 hover:bg-white/[0.16] hover:text-white'
+                              }`}
+                            >
+                              {brand}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={onNext}
+                  className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#FF4D1C] px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#E53E10] sm:min-h-0 sm:py-2 sm:text-[13px]"
+                >
+                  <span>
+                    Lihat Hasil ({overBudgetFallback ? 'Terdekat' : totalMatched})
+                  </span>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
           ) : (
+            /* STEP 2: ACTIVITY (6 Plain-Indonesian Options) */
             currentStep && (
               <div>
-                <div className="mb-2.5 flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="font-display text-sm font-bold tracking-tight text-white sm:text-base">
-                      {currentStep.question}
-                    </span>
-                    {stepIndex >= CORE_STEPS_COUNT && (
-                      <span className="hidden rounded-full bg-white/[0.1] px-2 py-0.5 text-[9.5px] font-medium text-white/60 sm:inline">
-                        Opsional
-                      </span>
-                    )}
-                    {currentStep.infoText && (
-                      <button
-                        type="button"
-                        onClick={() => setShowInfo((p) => !p)}
-                        aria-expanded={showInfo}
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/[0.08] text-white/60 transition-colors hover:bg-white/[0.16] hover:text-white sm:h-5 sm:w-5"
-                        aria-label="Penjelasan"
-                      >
-                        <Info className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
-                      </button>
-                    )}
-                  </div>
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <span className="font-display text-sm font-bold tracking-tight text-white sm:text-base">
+                    {currentStep.question}
+                  </span>
                   <span className="hidden font-mono-nums text-[11px] text-white/45 sm:inline">
-                    {totalMatched}
+                    {overBudgetFallback ? 'Terdekat' : `${totalMatched} cocok`}
                   </span>
                 </div>
 
-                {showInfo && currentStep.infoText && (
-                  <div className="mb-2.5 rounded-2xl bg-white/[0.08] px-3.5 py-2 text-[11px] leading-relaxed text-white/80">
-                    {currentStep.infoText}
-                  </div>
-                )}
-
-                <div
-                  className={`grid gap-2 ${
-                    (currentStep.options?.length ?? 0) === 5
-                      ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5'
-                      : (currentStep.options?.length ?? 0) === 3
-                      ? 'grid-cols-1 sm:grid-cols-3'
-                      : 'grid-cols-2 sm:grid-cols-4'
-                  }`}
-                >
-                  {currentStep.options?.map((option, optIdx) => {
-                    const selected = answers[currentStep.id] === option.value;
-                    const count = availability[option.value] ?? 1;
-                    const disabled = option.value !== 'any' && count === 0;
-                    const isSuggested = recommendedValue === option.value && !disabled;
-                    const spanFullLastMobile =
-                      currentStep.options?.length === 5 && optIdx === 4
-                        ? 'col-span-2 sm:col-span-1'
-                        : '';
+                <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 sm:gap-2">
+                  {currentStep.options?.map((option) => {
+                    const selected = selectedActivity === option.value;
+                    const count = activityAvailability[option.value] ?? 0;
 
                     return (
                       <button
                         key={option.value}
                         type="button"
-                        disabled={disabled}
-                        onClick={() => {
-                          setShowInfo(false);
-                          onSelectChoice(currentStep.id, option.value);
-                        }}
-                        className={`group relative flex min-h-[44px] items-center gap-2 rounded-2xl px-3 py-2 text-left transition-all sm:gap-2.5 sm:py-2.5 ${spanFullLastMobile} ${
-                          disabled
-                            ? 'cursor-not-allowed bg-white/[0.03] opacity-30'
-                            : selected
+                        onClick={() => onSelectActivity(option.value)}
+                        className={`group flex min-h-[42px] items-center gap-2 rounded-2xl px-2.5 py-1.5 text-left transition-all sm:min-h-[48px] sm:gap-2.5 sm:px-3 sm:py-2 ${
+                          selected
                             ? 'bg-[#FF4D1C]/20 text-white ring-1 ring-[#FF4D1C]'
+                            : count === 0
+                            ? 'bg-white/[0.04] text-white/60 hover:bg-white/[0.1]'
                             : 'bg-white/[0.07] text-white hover:bg-white/[0.13]'
                         }`}
                       >
                         <span
-                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors ${
+                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-colors sm:h-7 sm:w-7 ${
                             selected
                               ? 'bg-[#FF4D1C] text-white'
                               : 'bg-white/[0.08] text-white/80 group-hover:text-white'
@@ -883,20 +1001,11 @@ export function KineticQuizBar({
                           <OptionIcon icon={option.icon} />
                         </span>
                         <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-1">
-                            <span className="line-clamp-2 text-[11px] font-semibold leading-snug sm:text-xs">
-                              {option.label}
-                            </span>
-                            {isSuggested && (
-                              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#34D399]" title="Direkomendasikan" />
-                            )}
+                          <div className="truncate text-[11px] font-semibold leading-tight sm:text-xs">
+                            {option.label}
                           </div>
-                          <div className="truncate font-mono-nums text-[10px] text-white/50">
-                            {disabled
-                              ? '0'
-                              : option.value === 'any'
-                              ? 'Semua'
-                              : `${count}`}
+                          <div className="truncate text-[9.5px] text-white/50 sm:text-[10px]">
+                            <span className="font-mono-nums">{count}</span> · {option.description}
                           </div>
                         </div>
                       </button>

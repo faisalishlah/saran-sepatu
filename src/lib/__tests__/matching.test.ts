@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { RUNNING_SHOES, getShoeBySlug } from '@/data/categories/running';
+import { BUDGET_PRESETS, RUNNING_FINDER_STEPS } from '@/data/categories/running/config';
 import { RunningShoesArraySchema } from '@/lib/schema';
 import {
+  getActivityAvailability,
   getOptionAvailability,
   getRecommendedOption,
   matchRunningShoes,
 } from '@/lib/matching/running-matcher';
+import { buildDuelPool, computeDuelAdvantages } from '@/components/ShoeDuelView';
 import { findSimilarShoes } from '@/lib/matching/similarity';
 import { buildShoeRotations } from '@/lib/matching/rotation-builder';
 import {
@@ -731,5 +734,89 @@ describe('Threads-inspired filters & beginner pace insights', () => {
     }
   });
 });
+
+describe('3-step Finder, survey filters, and Mode Adu helpers', () => {
+  it('exposes exactly 3 clean Finder steps starting with <= Rp 300rb preset', () => {
+    expect(RUNNING_FINDER_STEPS.map((s) => s.id)).toEqual([
+      'budgetMax',
+      'activity',
+      'preferences',
+    ]);
+    expect(BUDGET_PRESETS[0].value).toBe(300_000);
+    expect(BUDGET_PRESETS[0].label).toContain('300rb');
+  });
+
+  it('strictly filters by brands (keeping fallback within chosen brand), nonCarbonOnly, and local origin', () => {
+    const asicsTight = matchRunningShoes(RUNNING_SHOES, {
+      brands: ['ASICS'],
+      budgetMax: 500_000,
+    });
+    expect(asicsTight.results.length).toBeGreaterThan(0);
+    expect(asicsTight.results.every((r) => r.shoe.brand === 'ASICS')).toBe(true);
+    expect(asicsTight.overBudgetFallback).toBe(true);
+
+    const nonCarbon = matchRunningShoes(RUNNING_SHOES, {
+      nonCarbonOnly: true,
+      use: 'daily',
+      terrain: 'road',
+    });
+    expect(nonCarbon.results.length).toBeGreaterThan(10);
+    expect(nonCarbon.results.every((r) => r.shoe.plate !== 'carbon')).toBe(true);
+
+    const localOnly = matchRunningShoes(RUNNING_SHOES, {
+      brandOrigin: 'local',
+      budgetMax: 1_000_000,
+    });
+    expect(localOnly.results.length).toBeGreaterThan(10);
+    expect(localOnly.results.every((r) => r.shoe.brandOrigin === 'local')).toBe(true);
+  });
+
+  it('round-trips nonCarbonOnly and brands through URL hash and catalog query', () => {
+    const answers = {
+      budgetMax: 1_000_000,
+      nonCarbonOnly: true,
+      brands: ['ASICS', 'Ortuseight'],
+    };
+    const hash = serializeAnswersToHash(answers);
+    expect(hash).toContain('noncarbon=1');
+    expect(hash).toContain('brands=ASICS%2COrtuseight');
+
+    const parsed = parseAnswersFromHash(hash);
+    expect(parsed.nonCarbonOnly).toBe(true);
+    expect(parsed.brands).toEqual(['ASICS', 'Ortuseight']);
+
+    const catalogQuery = answersToCatalogQuery(answers);
+    expect(catalogQuery).toContain('noncarbon=1');
+    expect(catalogQuery).toContain('brand=ASICS%2COrtuseight');
+  });
+
+  it('computes activity counts including trail and dailywear', () => {
+    const counts = getActivityAvailability({}, RUNNING_SHOES);
+    expect(counts.daily).toBeGreaterThan(10);
+    expect(counts.recovery).toBeGreaterThan(5);
+    expect(counts.allrounder).toBeGreaterThan(10);
+    expect(counts.dailywear).toBeGreaterThan(5);
+    expect(counts.speed).toBeGreaterThan(10);
+    expect(counts.trail).toBeGreaterThanOrEqual(12);
+  });
+
+  it('builds diverse Mode Adu pool and computes readable spec advantages', () => {
+    const output = matchRunningShoes(RUNNING_SHOES, { terrain: 'road' });
+    const pool = buildDuelPool(output.results, 6);
+    expect(pool.length).toBe(6);
+    const uniqueBrands = new Set(pool.map((p) => p.shoe.brand));
+    expect(uniqueBrands.size).toBeGreaterThanOrEqual(5);
+
+    const budgetLocal = getShoeBySlug('ortuseight-hyperblast-2-0')!;
+    const premiumGlobal = getShoeBySlug('nike-vaporfly-3')!;
+    const localAdv = computeDuelAdvantages(budgetLocal, premiumGlobal);
+    expect(localAdv.some((a) => a.label.startsWith('Hemat '))).toBe(true);
+    expect(localAdv.length).toBeLessThanOrEqual(2);
+
+    const racerAdv = computeDuelAdvantages(premiumGlobal, budgetLocal);
+    expect(racerAdv.some((a) => a.label.includes('Lebih Ringan'))).toBe(true);
+  });
+});
+
 
 

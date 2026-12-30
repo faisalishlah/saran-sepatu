@@ -102,6 +102,7 @@ export function CatalogClient() {
   const [archSupport, setArchSupport] = useState<ArchSupport | ''>('');
   const [cushioning, setCushioning] = useState<Cushioning | ''>('');
   const [plate, setPlate] = useState<PlateType | ''>('');
+  const [nonCarbonOnly, setNonCarbonOnly] = useState<boolean>(false);
   const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
   const [viewMode, setViewMode] = useState<'grid' | 'index'>('grid');
 
@@ -139,6 +140,7 @@ export function CatalogClient() {
     const a = searchParams.get('arch') as ArchSupport | null;
     const c = searchParams.get('cushion') as Cushioning | null;
     const p = searchParams.get('plate') as PlateType | null;
+    const nc = searchParams.get('noncarbon');
     const o = searchParams.get('origin') as BrandOrigin | null;
     const b = searchParams.get('brand');
     const q = searchParams.get('q');
@@ -161,6 +163,7 @@ export function CatalogClient() {
     setArchSupport(a && ['neutral', 'stability'].includes(a) ? a : '');
     setCushioning(c && ['plush', 'balanced', 'firm'].includes(c) ? c : '');
     setPlate(p && ['none', 'nylon', 'carbon'].includes(p) ? p : '');
+    setNonCarbonOnly(nc === '1' || nc === 'true');
     setOrigin(o && ['local', 'global'].includes(o) ? o : '');
     setSelectedBrands(
       b
@@ -192,6 +195,7 @@ export function CatalogClient() {
     archSupport,
     cushioning,
     plate,
+    nonCarbonOnly,
   ]);
 
   const toggleBrand = (brand: string) => {
@@ -214,6 +218,7 @@ export function CatalogClient() {
     setArchSupport('');
     setCushioning('');
     setPlate('');
+    setNonCarbonOnly(false);
     setSortBy('popular');
     setVisibleCount(PAGE_SIZE);
     router.replace('/katalog/', { scroll: false });
@@ -235,12 +240,19 @@ export function CatalogClient() {
       if (archSupport && shoe.archSupport !== archSupport) return false;
       if (cushioning && shoe.cushioning !== cushioning) return false;
       if (plate && shoe.plate !== plate) return false;
+      if (nonCarbonOnly && shoe.plate === 'carbon') return false;
 
       if (q) {
-        const hay = `${shoe.brand} ${shoe.name} ${shoe.foamTech} ${shoe.colorway.label} ${
+        const hay = `${shoe.brand} ${shoe.name} ${shoe.foamTech} ${shoe.upperMaterial} ${
+          shoe.summaryId
+        } ${shoe.prosId.join(' ')} ${shoe.colorway.label} ${
           isDarkColorway(shoe) ? 'hitam full black gelap' : ''
         } ${
-          isStandingGymFriendly(shoe) ? 'berdiri lama jalan jauh gym kuliah harian' : ''
+          isStandingGymFriendly(shoe) ? 'berdiri lama jalan jauh gym kuliah sekolah kerja kantoran harian' : ''
+        } ${shoe.terrain.includes('trail') ? 'hiking gunung muncak' : ''} ${
+          shoe.stackHeelMm >= 38 ? 'sol tebal empuk max cushion' : ''
+        } ${
+          shoe.plate !== 'carbon' ? 'non carbon non-carbon tanpa karbon' : ''
         } ${shoe.brandOrigin === 'local' ? 'lokal indonesia' : 'global'}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
@@ -278,6 +290,7 @@ export function CatalogClient() {
     archSupport,
     cushioning,
     plate,
+    nonCarbonOnly,
     sortBy,
   ]);
 
@@ -298,7 +311,8 @@ export function CatalogClient() {
     (footWidth ? 1 : 0) +
     (archSupport ? 1 : 0) +
     (cushioning ? 1 : 0) +
-    (plate ? 1 : 0);
+    (plate ? 1 : 0) +
+    (nonCarbonOnly ? 1 : 0);
 
   const renderFilterSidebarContent = () => (
     <div>
@@ -415,6 +429,15 @@ export function CatalogClient() {
               className="h-3.5 w-3.5 rounded accent-[#FF4D1C]"
             />
             <span>Warna Gelap / Full Black</span>
+          </label>
+          <label className="flex cursor-pointer items-center gap-2 rounded-2xl bg-white px-3 py-2.5 text-xs font-medium text-[#1D1D1F] transition-colors hover:bg-black/[0.03]">
+            <input
+              type="checkbox"
+              checked={nonCarbonOnly}
+              onChange={(e) => setNonCarbonOnly(e.target.checked)}
+              className="h-3.5 w-3.5 rounded accent-[#FF4D1C]"
+            />
+            <span>Non-Karbon (Tanpa Plat Karbon)</span>
           </label>
         </div>
       </FilterGroup>
@@ -721,6 +744,16 @@ export function CatalogClient() {
               className="inline-flex items-center gap-1 rounded-full bg-[#F5F5F7] px-3 py-1 text-xs font-semibold text-[#1D1D1F]"
             >
               Warna Gelap / Hitam
+              <X className="h-3 w-3" />
+            </button>
+          )}
+          {nonCarbonOnly && (
+            <button
+              type="button"
+              onClick={() => setNonCarbonOnly(false)}
+              className="inline-flex items-center gap-1 rounded-full bg-[#F5F5F7] px-3 py-1 text-xs font-semibold text-[#1D1D1F]"
+            >
+              Non-Karbon
               <X className="h-3 w-3" />
             </button>
           )}

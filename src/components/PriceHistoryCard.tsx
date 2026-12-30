@@ -1,24 +1,30 @@
 'use client';
 
 import React, { useId, useMemo, useRef, useState } from 'react';
-import { Bell, BellRing, ChevronDown, ChevronUp, RotateCcw } from 'lucide-react';
+import { Bell, BellRing, ChevronDown, ChevronUp, ExternalLink, RotateCcw } from 'lucide-react';
 import type { RunningShoe } from '@/lib/types';
 import { formatIdr, formatIdrShort, getEstimatedPriceRange } from '@/lib/format';
 import { trackEvent } from '@/lib/analytics';
 import {
+  PRICE_SOURCE_DISPLAY,
   WINDOW_SHORT_LABELS,
   analyzePriceHistory,
   evaluateTargetPrice,
+  formatIsoDateId,
   generateSimulatedPriceHistory,
   getDefaultTargetPrice,
   getPriceRoundStep,
+  getRealPriceHistoryPoints,
+  getRealPriceRecord,
   type BuyVerdictKind,
   type PriceRangeWindow,
+  type RealPricePoint,
 } from '@/lib/price-history';
 
 export interface PriceHistoryCardProps {
   shoe: RunningShoe;
   variant?: 'compact' | 'full';
+  mode?: 'real' | 'simulated';
 }
 
 const WINDOW_OPTIONS: PriceRangeWindow[] = ['30d', '90d', '180d'];
@@ -58,36 +64,198 @@ const VERDICT_STYLES: Record<
   },
 };
 
-export function PriceHistoryCard({ shoe, variant = 'compact' }: PriceHistoryCardProps) {
-  return <PriceHistoryCardInner key={shoe.slug} shoe={shoe} variant={variant} />;
+export function PriceHistoryCard({
+  shoe,
+  variant = 'compact',
+  mode = 'real',
+}: PriceHistoryCardProps) {
+  if (mode === 'real') {
+    const realRecord = getRealPriceRecord(shoe.slug);
+    const realPoints = getRealPriceHistoryPoints(shoe.slug);
+    if (!realRecord || realPoints.length === 0) {
+      return null;
+    }
+    if (realPoints.length === 1) {
+      return (
+        <RealPriceDayOneCard
+          shoe={shoe}
+          latest={realRecord.latest}
+          variant={variant}
+        />
+      );
+    }
+  }
+
+  return (
+    <PriceHistoryCardInner
+      key={`${shoe.slug}-${mode}`}
+      shoe={shoe}
+      variant={variant}
+      mode={mode}
+    />
+  );
+}
+
+function RealPriceDayOneCard({
+  shoe,
+  latest,
+  variant,
+}: {
+  shoe: RunningShoe;
+  latest: RealPricePoint;
+  variant: 'compact' | 'full';
+}) {
+  const isFull = variant === 'full';
+  const dateInfo = formatIsoDateId(latest.date);
+  const sourceShort =
+    latest.source === 'official_web'
+      ? 'Web Resmi'
+      : latest.source === 'shopee_api'
+      ? 'Shopee API'
+      : 'Shopee Official';
+  const hasDiscount =
+    typeof latest.regularPriceIdr === 'number' && latest.regularPriceIdr > latest.priceIdr;
+  const discountPct = hasDiscount
+    ? Math.round(((latest.regularPriceIdr! - latest.priceIdr) / latest.regularPriceIdr!) * 100)
+    : 0;
+  const hasSizeCounts =
+    typeof latest.availableSizes === 'number' && typeof latest.totalSizes === 'number' && latest.totalSizes > 0;
+
+  return (
+    <div
+      className={
+        isFull
+          ? 'rounded-[24px] bg-[#F5F5F7] p-5 sm:p-6'
+          : 'rounded-[20px] bg-[#F5F5F7] p-3.5 sm:p-4'
+      }
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[#6E6E73]">
+            Harga Terpantau
+          </h3>
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#ECFDF5] px-2 py-0.5 text-[10px] font-semibold text-[#047857]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" />
+            Real · {sourceShort}
+          </span>
+        </div>
+        <span className="font-mono-nums text-[10.5px] font-medium text-[#86868B]">
+          {dateInfo.fullDateLabel}
+        </span>
+      </div>
+
+      <div className="mt-2.5 flex flex-wrap items-end justify-between gap-2">
+        <div className="flex flex-wrap items-baseline gap-2">
+          <span className="font-mono-nums text-xl font-bold tracking-[-0.02em] text-[#1D1D1F] sm:text-2xl">
+            {formatIdr(latest.priceIdr)}
+          </span>
+          {hasDiscount && (
+            <>
+              <span className="font-mono-nums text-xs text-[#86868B] line-through">
+                {formatIdr(latest.regularPriceIdr!)}
+              </span>
+              <span className="rounded-full bg-[#ECFDF5] px-1.5 py-0.5 font-mono-nums text-[10px] font-bold text-[#047857]">
+                -{discountPct}%
+              </span>
+            </>
+          )}
+        </div>
+
+        <span
+          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold ${
+            latest.inStock
+              ? 'bg-white text-[#047857] ring-1 ring-[#059669]/20'
+              : 'bg-amber-50 text-amber-800 ring-1 ring-amber-200'
+          }`}
+        >
+          {latest.inStock
+            ? hasSizeCounts
+              ? `Tersedia · ${latest.availableSizes}/${latest.totalSizes} ukuran`
+              : 'Tersedia di Web Resmi'
+            : 'Stok web resmi habis'}
+        </span>
+      </div>
+
+      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6E6E73]">
+        <span>Grafik tren harga otomatis muncul mulai hari ke-2 pantauan.</span>
+        {latest.productUrl && (
+          <a
+            href={latest.productUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() =>
+              trackEvent('affiliate_click', {
+                marketplace: 'official_web_price_check',
+                slug: shoe.slug,
+                brand: shoe.brand,
+              })
+            }
+            className="inline-flex shrink-0 items-center gap-1 font-semibold text-[#1D1D1F] transition-colors hover:text-[#FF4D1C]"
+          >
+            Lihat di Web Resmi
+            <ExternalLink className="h-3 w-3" aria-hidden="true" />
+          </a>
+        )}
+      </div>
+    </div>
+  );
 }
 
 function PriceHistoryCardInner({
   shoe,
   variant = 'compact',
+  mode = 'real',
 }: {
   shoe: RunningShoe;
   variant: 'compact' | 'full';
+  mode: 'real' | 'simulated';
 }) {
   const isFull = variant === 'full';
+  const isSimulated = mode === 'simulated';
   const rawId = useId();
   const gradientId = `price-hist-grad-${rawId.replace(/:/g, '')}`;
   const plotRef = useRef<HTMLDivElement | null>(null);
 
-  const allPoints = useMemo(() => generateSimulatedPriceHistory(shoe, 180), [shoe]);
+  const realRecord = useMemo(
+    () => (isSimulated ? null : getRealPriceRecord(shoe.slug)),
+    [isSimulated, shoe.slug]
+  );
+  const allPoints = useMemo(
+    () =>
+      isSimulated
+        ? generateSimulatedPriceHistory(shoe, 180)
+        : getRealPriceHistoryPoints(shoe.slug),
+    [isSimulated, shoe]
+  );
+  const sourceLabel = useMemo(() => {
+    if (isSimulated) return 'Simulasi · Shopee Official';
+    return realRecord ? PRICE_SOURCE_DISPLAY[realRecord.latest.source] : 'Pantauan Real';
+  }, [isSimulated, realRecord]);
+
   const roundStep = useMemo(() => getPriceRoundStep(shoe), [shoe]);
   const { min: rangeMin, max: rangeMax } = useMemo(() => getEstimatedPriceRange(shoe), [shoe]);
 
   const sliderMin = useMemo(
-    () => Math.max(roundStep, Math.round((rangeMin * 0.9) / roundStep) * roundStep),
-    [rangeMin, roundStep]
+    () => Math.max(roundStep, Math.round((Math.min(rangeMin, allPoints[0]?.priceIdr ?? rangeMin) * 0.9) / roundStep) * roundStep),
+    [rangeMin, allPoints, roundStep]
   );
   const sliderMax = useMemo(
-    () => Math.max(sliderMin + roundStep, Math.round(rangeMax / roundStep) * roundStep),
-    [rangeMax, roundStep, sliderMin]
+    () =>
+      Math.max(
+        sliderMin + roundStep,
+        Math.round(Math.max(rangeMax, allPoints[allPoints.length - 1]?.priceIdr ?? rangeMax) / roundStep) * roundStep
+      ),
+    [rangeMax, allPoints, roundStep, sliderMin]
   );
 
-  const baseline90 = useMemo(() => analyzePriceHistory(allPoints, '90d'), [allPoints]);
+  const baseline90 = useMemo(
+    () =>
+      analyzePriceHistory(allPoints, '90d', undefined, {
+        isSimulated,
+        sourceLabel,
+      }),
+    [allPoints, isSimulated, sourceLabel]
+  );
 
   const [windowKey, setWindowKey] = useState<PriceRangeWindow>('90d');
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
@@ -98,8 +266,12 @@ function PriceHistoryCardInner({
   const [simulatedDropActive, setSimulatedDropActive] = useState<boolean>(false);
 
   const baselineAnalysis = useMemo(
-    () => analyzePriceHistory(allPoints, windowKey),
-    [allPoints, windowKey]
+    () =>
+      analyzePriceHistory(allPoints, windowKey, undefined, {
+        isSimulated,
+        sourceLabel,
+      }),
+    [allPoints, windowKey, isSimulated, sourceLabel]
   );
 
   const analysis = useMemo(
@@ -107,9 +279,10 @@ function PriceHistoryCardInner({
       analyzePriceHistory(
         allPoints,
         windowKey,
-        simulatedDropActive ? targetPrice : undefined
+        isSimulated && simulatedDropActive ? targetPrice : undefined,
+        { isSimulated, sourceLabel }
       ),
-    [allPoints, windowKey, simulatedDropActive, targetPrice]
+    [allPoints, windowKey, isSimulated, simulatedDropActive, targetPrice, sourceLabel]
   );
 
   const isPriceDrop = targetPrice < baselineAnalysis.currentPrice;
@@ -128,7 +301,6 @@ function PriceHistoryCardInner({
 
   const verdictStyle = VERDICT_STYLES[analysis.verdict];
 
-  // Include targetPrice in vertical scale when target panel is open so dashed line stays visible
   const { minScale, maxScale } = useMemo(() => {
     let lo = analysis.lowestPrice;
     let hi = analysis.highestPrice;
@@ -185,7 +357,7 @@ function PriceHistoryCardInner({
 
   const midIndex = Math.floor(lastIndex / 2);
   const firstLabel = points[0]?.label ?? '';
-  const midLabel = points[midIndex]?.label ?? '';
+  const midLabel = points.length >= 3 ? points[midIndex]?.label ?? '' : '';
   const lastLabel = points[lastIndex]?.label ?? '';
 
   const updateIndexFromClientX = (clientX: number) => {
@@ -265,6 +437,8 @@ function PriceHistoryCardInner({
       ? Math.max(0, Math.min(100, ((targetPrice - sliderMin) / (sliderMax - sliderMin)) * 100))
       : 50;
 
+  const latestDateLabel = realRecord ? formatIsoDateId(realRecord.latest.date).fullDateLabel : '';
+
   return (
     <div
       className={
@@ -279,9 +453,16 @@ function PriceHistoryCardInner({
           <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[#86868B]">
             Riwayat Harga
           </h3>
-          <span className="rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-semibold text-[#6E6E73] ring-1 ring-black/[0.05]">
-            Simulasi
-          </span>
+          {isSimulated ? (
+            <span className="rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-semibold text-[#6E6E73] ring-1 ring-black/[0.05]">
+              Simulasi
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#ECFDF5] px-2 py-0.5 text-[10px] font-semibold text-[#047857]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" />
+              Terpantau Real
+            </span>
+          )}
         </div>
 
         <div
@@ -355,7 +536,7 @@ function PriceHistoryCardInner({
           style={{ touchAction: 'pan-y' }}
           tabIndex={0}
           role="img"
-          aria-label={`Grafik simulasi riwayat harga ${shoe.brand} ${shoe.name} ${WINDOW_SHORT_LABELS[windowKey]}, terendah ${formatIdr(analysis.lowestPrice)}, rata-rata ${formatIdr(analysis.averagePrice)}, tertinggi ${formatIdr(analysis.highestPrice)}`}
+          aria-label={`Grafik ${isSimulated ? 'simulasi ' : ''}riwayat harga ${shoe.brand} ${shoe.name} ${WINDOW_SHORT_LABELS[windowKey]}, terendah ${formatIdr(analysis.lowestPrice)}, rata-rata ${formatIdr(analysis.averagePrice)}, tertinggi ${formatIdr(analysis.highestPrice)}`}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerLeave={handlePointerLeave}
@@ -374,7 +555,6 @@ function PriceHistoryCardInner({
               </linearGradient>
             </defs>
 
-            {/* Subtle horizontal gridlines */}
             <line
               x1={0}
               y1={SVG_HEIGHT * 0.28}
@@ -396,7 +576,6 @@ function PriceHistoryCardInner({
               vectorEffect="non-scaling-stroke"
             />
 
-            {/* Average reference line */}
             <line
               x1={0}
               y1={(avgYPct / 100) * SVG_HEIGHT}
@@ -409,7 +588,6 @@ function PriceHistoryCardInner({
               vectorEffect="non-scaling-stroke"
             />
 
-            {/* Target reference line */}
             {showTargetPanel && (
               <line
                 x1={0}
@@ -424,7 +602,6 @@ function PriceHistoryCardInner({
               />
             )}
 
-            {/* Area fill & crisp curve */}
             {areaPath && <path d={areaPath} fill={`url(#${gradientId})`} />}
             {linePath && (
               <path
@@ -439,7 +616,6 @@ function PriceHistoryCardInner({
             )}
           </svg>
 
-          {/* Right-aligned Avg pill */}
           <span
             className="pointer-events-none absolute right-0 -translate-y-1/2 rounded-full bg-[#F5F5F7]/95 px-1.5 py-0.5 font-mono-nums text-[9.5px] font-medium text-[#6E6E73] backdrop-blur-xs"
             style={{ top: `${Math.max(8, Math.min(90, avgYPct))}%` }}
@@ -447,7 +623,6 @@ function PriceHistoryCardInner({
             Avg {formatIdrShort(analysis.averagePrice)}
           </span>
 
-          {/* Left-aligned Target pill */}
           {showTargetPanel && (
             <span
               className="pointer-events-none absolute left-0 -translate-y-1/2 rounded-full bg-[#FF4D1C] px-1.5 py-0.5 font-mono-nums text-[9.5px] font-semibold text-white shadow-xs"
@@ -457,7 +632,6 @@ function PriceHistoryCardInner({
             </span>
           )}
 
-          {/* Lowest point emerald dot + tag */}
           <div
             className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2"
             style={{ left: `${lowXPct}%`, top: `${lowYPct}%` }}
@@ -474,7 +648,6 @@ function PriceHistoryCardInner({
             )}
           </div>
 
-          {/* Current (latest) point dot */}
           {!isScrubbing && (
             <span
               className={`pointer-events-none absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-white shadow-xs ${verdictStyle.dotBg}`}
@@ -482,7 +655,6 @@ function PriceHistoryCardInner({
             />
           )}
 
-          {/* Scrub crosshair & active white-ringed dot */}
           {isScrubbing && (
             <>
               <div
@@ -497,7 +669,6 @@ function PriceHistoryCardInner({
           )}
         </div>
 
-        {/* Bottom X-axis labels */}
         <div className="mt-2 flex items-center justify-between font-mono-nums text-[10px] text-[#86868B]">
           <span>{firstLabel}</span>
           <span>{midLabel}</span>
@@ -536,8 +707,8 @@ function PriceHistoryCardInner({
         </div>
       </div>
 
-      {/* Simulated Price-Drop Alert Banner */}
-      {simulatedDropActive && (
+      {/* Simulated Price-Drop Alert Banner (only in simulated mode) */}
+      {isSimulated && simulatedDropActive && (
         <div className="mt-2.5 flex items-center justify-between gap-2.5 rounded-[18px] bg-[#161618] px-3.5 py-2.5 text-white shadow-sm sm:rounded-full sm:py-2">
           <div className="flex min-w-0 items-center gap-2 text-[11px] font-medium leading-snug">
             <BellRing className="h-3.5 w-3.5 shrink-0 text-[#34D399]" />
@@ -560,7 +731,7 @@ function PriceHistoryCardInner({
         </div>
       )}
 
-      {/* Interactive Target Harga Simulator */}
+      {/* Interactive Target Harga Evaluator */}
       <div className="mt-2.5">
         {!showTargetPanel ? (
           <button
@@ -589,24 +760,25 @@ function PriceHistoryCardInner({
               </div>
 
               <div className="flex items-center gap-1.5">
-                {simulatedDropActive ? (
-                  <button
-                    type="button"
-                    onClick={handleResetSimulation}
-                    className="inline-flex h-7 items-center gap-1 rounded-full bg-[#F5F5F7] px-3 text-[11px] font-semibold text-[#1D1D1F] transition-colors hover:bg-[#E8E8ED]"
-                  >
-                    <RotateCcw className="h-3 w-3" />
-                    Reset
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={handleSimulateDrop}
-                    className="inline-flex h-7 items-center gap-1 rounded-full bg-[#1D1D1F] px-3 text-[11px] font-semibold text-white transition-colors hover:bg-[#FF4D1C]"
-                  >
-                    {isPriceDrop ? 'Tes Harga Turun' : 'Tes Notifikasi'}
-                  </button>
-                )}
+                {isSimulated &&
+                  (simulatedDropActive ? (
+                    <button
+                      type="button"
+                      onClick={handleResetSimulation}
+                      className="inline-flex h-7 items-center gap-1 rounded-full bg-[#F5F5F7] px-3 text-[11px] font-semibold text-[#1D1D1F] transition-colors hover:bg-[#E8E8ED]"
+                    >
+                      <RotateCcw className="h-3 w-3" />
+                      Reset
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={handleSimulateDrop}
+                      className="inline-flex h-7 items-center gap-1 rounded-full bg-[#1D1D1F] px-3 text-[11px] font-semibold text-white transition-colors hover:bg-[#FF4D1C]"
+                    >
+                      {isPriceDrop ? 'Tes Harga Turun' : 'Tes Notifikasi'}
+                    </button>
+                  ))}
                 {!isFull && (
                   <button
                     type="button"
@@ -628,7 +800,7 @@ function PriceHistoryCardInner({
                 step={roundStep}
                 value={targetPrice}
                 onChange={(e) => setTargetPrice(Number(e.target.value))}
-                aria-label="Atur simulasi target harga"
+                aria-label="Atur target harga"
                 className="budget-slider w-full"
                 style={{
                   background: `linear-gradient(to right, #FF4D1C 0%, #FF4D1C ${sliderProgressPct}%, #E5E5EA ${sliderProgressPct}%, #E5E5EA 100%)`,
@@ -645,7 +817,9 @@ function PriceHistoryCardInner({
 
       {/* Micro footer */}
       <p className="mt-2.5 text-center font-mono text-[10px] text-[#86868B]">
-        Simulasi · siap API Shopee Affiliate
+        {isSimulated
+          ? 'Simulasi · siap API Shopee Affiliate'
+          : `Pantauan ${sourceLabel}${latestDateLabel ? ` · Update ${latestDateLabel}` : ''}`}
       </p>
     </div>
   );

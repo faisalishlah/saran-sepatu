@@ -42,6 +42,10 @@ export const RunningShoeSchema = z.object({
   priceIdr: z.number().int().positive(),
   priceMinIdr: z.number().int().positive().optional(),
   priceMaxIdr: z.number().int().positive().optional(),
+  priceUpdatedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Format tanggal harus YYYY-MM-DD').optional(),
+  priceSource: z.enum(['shopee_api', 'shopee_manual', 'official_web', 'estimated']).optional(),
+  availability: z.enum(['available', 'limited', 'discontinued']).optional(),
+  replacedBySlug: z.string().regex(/^[a-z0-9-]+$/, 'replacedBySlug hanya boleh huruf kecil, angka, dan tanda hubung').optional(),
   terrain: z.array(z.enum(['road', 'trail', 'track'])).min(1),
   useCases: z
     .array(z.enum(['daily', 'recovery', 'tempo', 'race', 'allrounder']))
@@ -98,6 +102,23 @@ export const RunningShoesArraySchema = z.array(RunningShoeSchema).superRefine((s
       });
     }
     seenSlugs.add(shoe.slug);
+  });
+
+  shoes.forEach((shoe, index) => {
+    if (!shoe.replacedBySlug) return;
+    if (shoe.replacedBySlug === shoe.slug) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `replacedBySlug tidak boleh merujuk ke dirinya sendiri: ${shoe.slug}`,
+        path: [index, 'replacedBySlug'],
+      });
+    } else if (!seenSlugs.has(shoe.replacedBySlug)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `replacedBySlug tidak ditemukan di dataset: ${shoe.replacedBySlug}`,
+        path: [index, 'replacedBySlug'],
+      });
+    }
   });
 });
 

@@ -1,3 +1,4 @@
+import rawPriceSnapshots from '@/data/categories/running/price-snapshots.json';
 import { formatIdrShort, getEstimatedPriceRange } from '@/lib/format';
 import type { RunningShoe } from '@/lib/types';
 
@@ -23,6 +24,45 @@ const ID_MONTHS = [
 
 export type PriceRangeWindow = '30d' | '90d' | '180d';
 export type BuyVerdictKind = 'great_deal' | 'fair_price' | 'wait_promo';
+export type RealPriceSource = 'official_web' | 'shopee_manual' | 'shopee_api';
+
+export const PRICE_SOURCE_DISPLAY: Record<RealPriceSource, string> = {
+  official_web: 'Web Resmi Brand',
+  shopee_manual: 'Shopee Official (Terverifikasi)',
+  shopee_api: 'Shopee Official API',
+};
+
+const SOURCE_PRIORITY: Record<RealPriceSource, number> = {
+  official_web: 1,
+  shopee_manual: 2,
+  shopee_api: 3,
+};
+
+export interface RealPricePoint {
+  date: string;
+  priceIdr: number;
+  regularPriceIdr?: number;
+  source: RealPriceSource;
+  inStock: boolean;
+  availableSizes?: number;
+  totalSizes?: number;
+  productUrl?: string;
+  storeName?: string;
+  note?: string;
+}
+
+export interface RealShoePriceRecord {
+  latest: RealPricePoint;
+  history: RealPricePoint[];
+}
+
+interface RealPriceSnapshotFile {
+  schemaVersion: number;
+  lastRunAt: string | null;
+  bySlug: Record<string, RealShoePriceRecord>;
+}
+
+const PRICE_SNAPSHOTS = rawPriceSnapshots as unknown as RealPriceSnapshotFile;
 
 export interface PriceSnapshot {
   date: string;
@@ -50,7 +90,7 @@ export interface PriceHistoryAnalysis {
   verdict: BuyVerdictKind;
   verdictLabel: string;
   verdictShort: string;
-  isSimulated: true;
+  isSimulated: boolean;
   sourceLabel: string;
 }
 
@@ -251,13 +291,105 @@ export function generateSimulatedPriceHistory(
   return points;
 }
 
+export function formatIsoDateId(isoDate: string): {
+  label: string;
+  fullDateLabel: string;
+} {
+  const parts = isoDate.split('-');
+  if (parts.length !== 3) {
+    return { label: isoDate, fullDateLabel: isoDate };
+  }
+  const year = Number(parts[0]);
+  const monthIdx = Number(parts[1]) - 1;
+  const day = Number(parts[2]);
+  const monthName = ID_MONTHS[monthIdx];
+  if (!Number.isInteger(year) || !Number.isInteger(day) || !monthName) {
+    return { label: isoDate, fullDateLabel: isoDate };
+  }
+  return {
+    label: `${day} ${monthName}`,
+    fullDateLabel: `${day} ${monthName} ${year}`,
+  };
+}
+
+function parseIsoUtcMs(isoDate: string): number | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
+  if (!match) return null;
+  return Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+}
+
+export function getRealPriceLastRunAt(): string | null {
+  return PRICE_SNAPSHOTS.lastRunAt ?? null;
+}
+
+export function getRealPriceRecord(slug: string): RealShoePriceRecord | null {
+  const record = PRICE_SNAPSHOTS.bySlug?.[slug];
+  if (!record || !record.latest) return null;
+  return record;
+}
+
+export function getRealPriceHistoryPoints(slug: string): PriceSnapshot[] {
+  const record = getRealPriceRecord(slug);
+  if (!record || !Array.isArray(record.history) || record.history.length === 0) {
+    return [];
+  }
+
+  // Deduplicate by date, preferring higher-fidelity source (shopee_api > shopee_manual > official_web)
+  const byDate = new Map<string, RealPricePoint>();
+  for (const pt of record.history) {
+    if (!pt || !pt.date || !Number.isFinite(pt.priceIdr) || pt.priceIdr <= 0) continue;
+    const prev = byDate.get(pt.date);
+    if (!prev || SOURCE_PRIORITY[pt.source] >= SOURCE_PRIORITY[prev.source]) {
+      byDate.set(pt.date, pt);
+    }
+  }
+
+  const sorted = Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date));
+  return sorted.map((pt) => {
+    const { label, fullDateLabel } = formatIsoDateId(pt.date);
+    return {
+      date: pt.date,
+      label,
+      fullDateLabel,
+      priceIdr: pt.priceIdr,
+      ...(pt.note ? { event: pt.note } : {}),
+    };
+  });
+}
+
+export function hasRealPriceHistory(slug: string): boolean {
+  return getRealPriceHistoryPoints(slug).length >= 2;
+}
+
 export function analyzePriceHistory(
   allPoints: PriceSnapshot[],
   window: PriceRangeWindow,
-  overrideLatestPrice?: number
+  overrideLatestPrice?: number,
+  options?: { isSimulated?: boolean; sourceLabel?: string }
 ): PriceHistoryAnalysis {
+  const isSimulated = options?.isSimulated ?? true;
+  const sourceLabel = options?.sourceLabel ?? 'Simulasi · Shopee Official';
   const days = WINDOW_DAYS[window];
-  const sliced = allPoints.slice(-days).map((point) => ({ ...point }));
+
+  let sliced: PriceSnapshot[];
+  if (isSimulated) {
+    sliced = allPoints.slice(-days).map((point) => ({ ...point }));
+  } else {
+    const sorted = [...allPoints]
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .map((point) => ({ ...point }));
+    const latestMs = sorted.length > 0 ? parseIsoUtcMs(sorted[sorted.length - 1].date) : null;
+    if (latestMs !== null) {
+      const cutoffMs = latestMs - (days - 1) * DAY_MS;
+      const inWindow = sorted.filter((point) => {
+        const ms = parseIsoUtcMs(point.date);
+        return ms === null ? true : ms >= cutoffMs;
+      });
+      sliced = inWindow.length > 0 ? inWindow : sorted.slice(-days);
+    } else {
+      sliced = sorted.slice(-days);
+    }
+  }
 
   if (sliced.length === 0) {
     return {
@@ -277,8 +409,8 @@ export function analyzePriceHistory(
       verdict: 'fair_price',
       verdictLabel: 'Harga Wajar',
       verdictShort: 'Data belum tersedia',
-      isSimulated: true,
-      sourceLabel: 'Simulasi · Shopee Official',
+      isSimulated,
+      sourceLabel,
     };
   }
 
@@ -368,8 +500,8 @@ export function analyzePriceHistory(
     verdict,
     verdictLabel,
     verdictShort,
-    isSimulated: true,
-    sourceLabel: 'Simulasi · Shopee Official',
+    isSimulated,
+    sourceLabel,
   };
 }
 
@@ -380,6 +512,20 @@ export function getShoePriceHistory(
 ): PriceHistoryAnalysis {
   const allPoints = generateSimulatedPriceHistory(shoe, 180);
   return analyzePriceHistory(allPoints, window, overrideLatestPrice);
+}
+
+export function getRealShoePriceHistory(
+  shoe: RunningShoe,
+  window: PriceRangeWindow = '90d'
+): PriceHistoryAnalysis | null {
+  const record = getRealPriceRecord(shoe.slug);
+  const allPoints = getRealPriceHistoryPoints(shoe.slug);
+  if (!record || allPoints.length < 2) return null;
+  const sourceLabel = PRICE_SOURCE_DISPLAY[record.latest.source];
+  return analyzePriceHistory(allPoints, window, undefined, {
+    isSimulated: false,
+    sourceLabel,
+  });
 }
 
 export function getDefaultTargetPrice(

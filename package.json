@@ -10,6 +10,9 @@
     "test": "vitest run",
     "data:validate": "node scripts/validate-data.mjs",
     "data:import": "node scripts/import-csv.mjs",
+    "prices:track": "node scripts/track-prices.mjs --sync-shoes",
+    "prices:track:dry": "node scripts/track-prices.mjs --dry-run",
+    "prices:import": "node scripts/import-price-snapshots.mjs",
     "images:check": "node scripts/check-images.mjs --write"
   },
   "dependencies": {

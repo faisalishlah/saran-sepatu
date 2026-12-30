@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const DATA_PATH = path.resolve(process.cwd(), 'src/data/categories/running/shoes.json');
+const SNAPSHOTS_PATH = path.resolve(process.cwd(), 'src/data/categories/running/price-snapshots.json');
 
 const ENUMS = {
   category: ['running'],
@@ -12,8 +13,12 @@ const ENUMS = {
   archSupport: ['neutral', 'stability'],
   cushioning: ['plush', 'balanced', 'firm'],
   plate: ['none', 'nylon', 'carbon'],
+  availability: ['available', 'limited', 'discontinued'],
+  priceSource: ['shopee_api', 'shopee_manual', 'official_web', 'estimated'],
 };
 
+const SNAPSHOT_SOURCES = ['official_web', 'shopee_manual', 'shopee_api'];
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const HEX_RE = /^#[0-9A-Fa-f]{6}$/;
 const SLUG_RE = /^[a-z0-9-]+$/;
 
@@ -38,6 +43,8 @@ function validateShoes() {
   let globalCount = 0;
   let budget500kCount = 0;
   let heavyFriendlyCount = 0;
+  let limitedCount = 0;
+  let discontinuedCount = 0;
   let minPrice = Infinity;
   let maxPrice = -Infinity;
 
@@ -60,6 +67,24 @@ function validateShoes() {
     if (!ENUMS.brandOrigin.includes(shoe.brandOrigin)) errors.push(`${label} brandOrigin tidak valid`);
     if (shoe.brandOrigin === 'local') localCount += 1;
     if (shoe.brandOrigin === 'global') globalCount += 1;
+
+    if (shoe.availability !== undefined) {
+      if (!ENUMS.availability.includes(shoe.availability)) {
+        errors.push(`${label} availability tidak valid: ${shoe.availability}`);
+      } else if (shoe.availability === 'limited') {
+        limitedCount += 1;
+      } else if (shoe.availability === 'discontinued') {
+        discontinuedCount += 1;
+      }
+    }
+
+    if (shoe.priceSource !== undefined && !ENUMS.priceSource.includes(shoe.priceSource)) {
+      errors.push(`${label} priceSource tidak valid: ${shoe.priceSource}`);
+    }
+
+    if (shoe.priceUpdatedAt !== undefined && !ISO_DATE_RE.test(shoe.priceUpdatedAt)) {
+      errors.push(`${label} priceUpdatedAt harus berformat YYYY-MM-DD: ${shoe.priceUpdatedAt}`);
+    }
 
     if (!Number.isInteger(shoe.priceIdr) || shoe.priceIdr <= 0) {
       errors.push(`${label} priceIdr harus integer positif`);
@@ -161,6 +186,71 @@ function validateShoes() {
     }
   });
 
+  // Cross-validate replacedBySlug
+  raw.forEach((shoe, i) => {
+    if (!shoe.replacedBySlug) return;
+    const label = `[#${i} ${shoe?.slug ?? 'unknown'}]`;
+    if (shoe.replacedBySlug === shoe.slug) {
+      errors.push(`${label} replacedBySlug tidak boleh merujuk ke dirinya sendiri`);
+    } else if (!seenSlugs.has(shoe.replacedBySlug)) {
+      errors.push(`${label} replacedBySlug tidak ditemukan di shoes.json: ${shoe.replacedBySlug}`);
+    }
+  });
+
+  // Validate real price snapshots file if present
+  let realTrackedCount = 0;
+  let realPointsCount = 0;
+  if (fs.existsSync(SNAPSHOTS_PATH)) {
+    let snapshots;
+    try {
+      snapshots = JSON.parse(fs.readFileSync(SNAPSHOTS_PATH, 'utf8'));
+    } catch (err) {
+      errors.push(`[price-snapshots.json] JSON tidak valid: ${err.message}`);
+    }
+
+    if (snapshots) {
+      if (typeof snapshots.bySlug !== 'object' || snapshots.bySlug === null || Array.isArray(snapshots.bySlug)) {
+        errors.push('[price-snapshots.json] bySlug harus berupa objek');
+      } else {
+        for (const [slug, record] of Object.entries(snapshots.bySlug)) {
+          if (!seenSlugs.has(slug)) {
+            errors.push(`[price-snapshots.json ${slug}] slug tidak ditemukan di shoes.json`);
+          }
+          if (!record || !Array.isArray(record.history)) {
+            errors.push(`[price-snapshots.json ${slug}] history harus berupa array`);
+            continue;
+          }
+          realTrackedCount += 1;
+          for (let idx = 0; idx < record.history.length; idx += 1) {
+            const pt = record.history[idx];
+            realPointsCount += 1;
+            const ptLabel = `[price-snapshots.json ${slug} #${idx}]`;
+            if (!pt || !ISO_DATE_RE.test(pt.date || '')) {
+              errors.push(`${ptLabel} date harus YYYY-MM-DD`);
+            }
+            if (!Number.isInteger(pt?.priceIdr) || pt.priceIdr <= 0) {
+              errors.push(`${ptLabel} priceIdr harus integer positif`);
+            }
+            if (!SNAPSHOT_SOURCES.includes(pt?.source)) {
+              errors.push(`${ptLabel} source tidak valid: ${pt?.source}`);
+            }
+            if (typeof pt?.inStock !== 'boolean') {
+              errors.push(`${ptLabel} inStock harus boolean`);
+            }
+          }
+          if (record.latest) {
+            const lt = record.latest;
+            const ltLabel = `[price-snapshots.json ${slug} latest]`;
+            if (!ISO_DATE_RE.test(lt.date || '')) errors.push(`${ltLabel} date harus YYYY-MM-DD`);
+            if (!Number.isInteger(lt.priceIdr) || lt.priceIdr <= 0) errors.push(`${ltLabel} priceIdr harus integer positif`);
+            if (!SNAPSHOT_SOURCES.includes(lt.source)) errors.push(`${ltLabel} source tidak valid: ${lt.source}`);
+            if (typeof lt.inStock !== 'boolean') errors.push(`${ltLabel} inStock harus boolean`);
+          }
+        }
+      }
+    }
+  }
+
   if (errors.length > 0) {
     console.error('Validasi dataset GAGAL:\n' + errors.map((e) => ` - ${e}`).join('\n'));
     process.exit(1);
@@ -175,6 +265,9 @@ function validateShoes() {
   );
   console.log(
     `Cakupan tambahan: ${budget500kCount} model ≤ Rp 500rb | ${heavyFriendlyCount} ramah BB >80kg`
+  );
+  console.log(
+    `Status stok: ${limitedCount} limited | ${discontinuedCount} discontinued | ${realTrackedCount} sepatu terpantau real (${realPointsCount} snapshot)`
   );
   console.log(`Rentang harga: Rp ${minPrice.toLocaleString('id-ID')} – Rp ${maxPrice.toLocaleString('id-ID')}`);
 }

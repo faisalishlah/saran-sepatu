@@ -108,6 +108,7 @@ export function findSimilarShoes(
 
   const candidates = allShoes.filter((candidate) => {
     if (candidate.id === baseShoe.id) return false;
+    if (candidate.availability === 'discontinued') return false;
     if (cheaperOnly && candidate.priceIdr >= baseShoe.priceIdr) return false;
     if (localOnly && candidate.brandOrigin !== 'local') return false;
     if (lighterOnly && candidate.weightGrams >= baseShoe.weightGrams) return false;

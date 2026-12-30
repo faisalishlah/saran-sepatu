@@ -6,6 +6,7 @@ import { ExternalLink, Scale, Check, Shuffle, ShieldCheck } from 'lucide-react';
 import type { RunningShoe } from '@/lib/types';
 import {
   MARKETPLACE_SAFETY_TIP,
+  getShopeeAuthorizedStoreLink,
   getShopeeLink,
   getShopeeOfficialStoreLink,
 } from '@/lib/affiliate';
@@ -24,7 +25,7 @@ export function TrackedShopeeLink({
   href: string;
   slug: string;
   source: string;
-  marketplace?: 'shopee' | 'shopee_official_store';
+  marketplace?: 'shopee' | 'shopee_official_store' | 'shopee_authorized_store';
   className?: string;
   ariaLabel?: string;
   children: React.ReactNode;
@@ -57,19 +58,36 @@ export function ShoePageActions({ shoe }: { shoe: RunningShoe }) {
   const shopeeOfficialStoreUrl = hasDirectShopeeProduct
     ? null
     : getShopeeOfficialStoreLink(shoe);
+  const authorizedStore =
+    hasDirectShopeeProduct || shopeeOfficialStoreUrl
+      ? null
+      : getShopeeAuthorizedStoreLink(shoe);
+  const primaryStoreCta = shopeeOfficialStoreUrl
+    ? {
+        url: shopeeOfficialStoreUrl,
+        label: 'Official Store Shopee',
+        marketplace: 'shopee_official_store' as const,
+      }
+    : authorizedStore
+    ? {
+        url: authorizedStore.url,
+        label: authorizedStore.storeName,
+        marketplace: 'shopee_authorized_store' as const,
+      }
+    : null;
 
   return (
     <div className="space-y-2.5">
-      {shopeeOfficialStoreUrl ? (
+      {primaryStoreCta ? (
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <TrackedShopeeLink
-            href={shopeeOfficialStoreUrl}
+            href={primaryStoreCta.url}
             slug={shoe.slug}
             source="detail_page"
-            marketplace="shopee_official_store"
+            marketplace={primaryStoreCta.marketplace}
             className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-[#FF4D1C] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#E53E10]"
           >
-            Official Store Shopee
+            {primaryStoreCta.label}
             <ExternalLink className="h-3.5 w-3.5" />
           </TrackedShopeeLink>
           <TrackedShopeeLink

@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { RUNNING_SHOES, getShoeBySlug } from '@/data/categories/running';
+import {
+  ACTIVE_RUNNING_SHOES,
+  RUNNING_SHOES,
+  getShoeBySlug,
+} from '@/data/categories/running';
 import { BUDGET_PRESETS, RUNNING_FINDER_STEPS } from '@/data/categories/running/config';
 import { RunningShoesArraySchema } from '@/lib/schema';
 import {
@@ -14,6 +18,7 @@ import { buildShoeRotations } from '@/lib/matching/rotation-builder';
 import {
   getBlibliLink,
   getOfficialStoreLink,
+  getShopeeAuthorizedStoreLink,
   getShopeeLink,
   getShopeeOfficialStoreLink,
   getTikTokShopLink,
@@ -51,9 +56,12 @@ import {
 import { buildWhatsAppShareUrl } from '@/lib/share-card';
 import { RUNNING_GUIDES, getGuideCuratedShoes } from '@/data/guides';
 import {
+  analyzePriceHistory,
   evaluateTargetPrice,
   generateSimulatedPriceHistory,
+  getRealPriceRecord,
   getShoePriceHistory,
+  hasRealPriceHistory,
 } from '@/lib/price-history';
 import {
   getBeginnerPaceSummary,
@@ -206,7 +214,7 @@ describe('Hybrid running shoe matcher', () => {
     );
     expect(plateCounts.none).toBeGreaterThan(0);
     expect(plateCounts.carbon).toBe(0);
-    expect(plateCounts.any).toBe(RUNNING_SHOES.length);
+    expect(plateCounts.any).toBe(ACTIVE_RUNNING_SHOES.length);
   });
 
   it('returns contextual recommendations for quiz steps', () => {
@@ -302,16 +310,19 @@ describe('Similarity engine (Cari Sepatu Mirip)', () => {
 });
 
 describe('Affiliate & URL state helpers', () => {
-  it('builds Official/Mall-filtered Shopee, Tokopedia, Blibli, TikTok, and Official Web links', () => {
+  it('builds clean Shopee search fallback without official_mall=1 or original, plus other marketplace links', () => {
     const shoe = getShoeBySlug('ortuseight-hyperblast-2-0')!;
-    expect(getShopeeLink(shoe)).toContain('official_mall=1');
+    const shopee = getShopeeLink(shoe);
+    expect(shopee).toContain('https://shopee.co.id/search?keyword=');
+    expect(shopee).not.toContain('official_mall=1');
+    expect(shopee.toLowerCase()).not.toContain('original');
     expect(getTokopediaLink(shoe)).toContain('shop_tier=2');
     expect(getBlibliLink(shoe)).toContain('official=true');
     expect(getTikTokShopLink(shoe)).toContain('https://www.tiktok.com/search?q=');
     expect(getOfficialStoreLink(shoe)).toContain('https://ortuseight.com');
   });
 
-  it('maps 147+ shoes to s.shopee.co.id Official Store affiliate URLs and returns null for unmapped brands', () => {
+  it('maps 147+ shoes to s.shopee.co.id Official Store affiliate URLs and routes Brooks/On to Sport Station', () => {
     const mapped = RUNNING_SHOES.filter((s) =>
       getShopeeOfficialStoreLink(s)?.startsWith('https://s.shopee.co.id/')
     );
@@ -330,8 +341,19 @@ describe('Affiliate & URL state helpers', () => {
       'https://s.shopee.co.id/3qPn8I9h7A'
     );
 
-    expect(getShopeeOfficialStoreLink(getShoeBySlug('brooks-ghost-16')!)).toBeNull();
-    expect(getShopeeOfficialStoreLink(getShoeBySlug('on-cloudmonster-2')!)).toBeNull();
+    const brooks = getShoeBySlug('brooks-ghost-16')!;
+    const onShoe = getShoeBySlug('on-cloudmonster-2')!;
+    expect(getShopeeOfficialStoreLink(brooks)).toBeNull();
+    expect(getShopeeOfficialStoreLink(onShoe)).toBeNull();
+    expect(getShopeeAuthorizedStoreLink(brooks)).toEqual({
+      url: 'https://s.shopee.co.id/6VQYH2N0l6',
+      storeName: 'Sport Station Shopee',
+    });
+    expect(getShopeeAuthorizedStoreLink(onShoe)).toEqual({
+      url: 'https://s.shopee.co.id/6VQYH2N0l6',
+      storeName: 'Sport Station Shopee',
+    });
+    expect(getShopeeAuthorizedStoreLink(getShoeBySlug('asics-novablast-5')!)).toBeNull();
   });
 
   it('round-trips finder answers including runnerWeight through URL hash and catalog query', () => {
@@ -817,6 +839,81 @@ describe('3-step Finder, survey filters, and Mode Adu helpers', () => {
     expect(racerAdv.some((a) => a.label.includes('Lebih Ringan'))).toBe(true);
   });
 });
+
+describe('Availability filtering & real price tracker', () => {
+  it('excludes discontinued shoes from ACTIVE_RUNNING_SHOES, Finder, Similarity, and Rotation', () => {
+    const nanoknit = getShoeBySlug('mills-enermax-nanoknit')!;
+    expect(nanoknit.availability).toBe('discontinued');
+    expect(nanoknit.replacedBySlug).toBe('mills-enermax-stream');
+    expect(ACTIVE_RUNNING_SHOES.some((s) => s.slug === 'mills-enermax-nanoknit')).toBe(false);
+
+    const finderRes = matchRunningShoes(RUNNING_SHOES, { budgetMax: 500_000, use: 'daily' });
+    expect(finderRes.results.some((r) => r.shoe.slug === 'mills-enermax-nanoknit')).toBe(false);
+
+    const similarRes = findSimilarShoes(getShoeBySlug('mills-enermax-stream')!, RUNNING_SHOES, {
+      limit: 50,
+    });
+    expect(similarRes.some((r) => r.shoe.slug === 'mills-enermax-nanoknit')).toBe(false);
+
+    const rotationRes = buildShoeRotations(RUNNING_SHOES, {
+      totalBudget: 900_000,
+      preset: 'daily-speed',
+      brandMix: 'local',
+      limit: 20,
+    });
+    expect(
+      rotationRes.pairs.some(
+        (p) =>
+          p.slotA.shoe.slug === 'mills-enermax-nanoknit' ||
+          p.slotB.shoe.slug === 'mills-enermax-nanoknit'
+      )
+    ).toBe(false);
+  });
+
+  it('keeps limited shoes in results with lower score than an equivalent available shoe', () => {
+    const haze15 = getShoeBySlug('910-nineten-haze-1-5')!;
+    expect(haze15.availability).toBe('limited');
+    expect(haze15.replacedBySlug).toBe('910-nineten-haze-2-0');
+
+    const cloneAvailable = { ...haze15, id: 'clone-avail', slug: 'clone-avail', availability: 'available' as const };
+    const matched = matchRunningShoes([haze15, cloneAvailable], { use: 'daily', terrain: 'road' });
+    const limitedEntry = matched.results.find((r) => r.shoe.slug === haze15.slug)!;
+    const availEntry = matched.results.find((r) => r.shoe.slug === cloneAvailable.slug)!;
+    expect(limitedEntry).toBeDefined();
+    expect(limitedEntry.score).toBeLessThan(availEntry.score);
+  });
+
+  it('loads verified real price snapshots and analyzes multi-day real series accurately', () => {
+    const trackedCount = RUNNING_SHOES.filter((s) => getRealPriceRecord(s.slug) !== null).length;
+    expect(trackedCount).toBeGreaterThan(20);
+
+    // Mizuno Neo Vista must not false-match Neo Vista 2
+    expect(getRealPriceRecord('mizuno-neo-vista')).toBeNull();
+
+    // Day-1 single snapshot should not claim full multi-day chart history
+    const omega = getShoeBySlug('mills-treximo-omega')!;
+    expect(getRealPriceRecord(omega.slug)).not.toBeNull();
+    expect(hasRealPriceHistory(omega.slug)).toBe(false);
+    expect(hasRealPriceHistory('non-existent-slug')).toBe(false);
+
+    const syntheticRealSeries = [
+      { date: '2026-12-20', label: '20 Des', fullDateLabel: '20 Des 2026', priceIdr: 550_000 },
+      { date: '2026-12-25', label: '25 Des', fullDateLabel: '25 Des 2026', priceIdr: 499_000 },
+      { date: '2026-12-30', label: '30 Des', fullDateLabel: '30 Des 2026', priceIdr: 449_000 },
+    ];
+    const analysis = analyzePriceHistory(syntheticRealSeries, '30d', undefined, {
+      isSimulated: false,
+      sourceLabel: 'Web Resmi Brand',
+    });
+    expect(analysis.isSimulated).toBe(false);
+    expect(analysis.sourceLabel).toBe('Web Resmi Brand');
+    expect(analysis.lowestPrice).toBe(449_000);
+    expect(analysis.highestPrice).toBe(550_000);
+    expect(analysis.averagePrice).toBe(499_333);
+    expect(analysis.verdict).toBe('great_deal');
+  });
+});
+
 
 
 

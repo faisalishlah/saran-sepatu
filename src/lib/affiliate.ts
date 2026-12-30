@@ -33,6 +33,22 @@ export const SHOPEE_OFFICIAL_STORE_LINKS: Record<string, string> = {
   Unerd: 'https://s.shopee.co.id/AKdGqGdztT',
 };
 
+export const SHOPEE_SPORT_STATION_LINK = 'https://s.shopee.co.id/6VQYH2N0l6';
+
+export const SHOPEE_AUTHORIZED_STORE_LINKS: Record<
+  string,
+  { url: string; storeName: string }
+> = {
+  Brooks: {
+    url: SHOPEE_SPORT_STATION_LINK,
+    storeName: 'Sport Station Shopee',
+  },
+  On: {
+    url: SHOPEE_SPORT_STATION_LINK,
+    storeName: 'Sport Station Shopee',
+  },
+};
+
 export function getShopeeOfficialStoreLink(shoe: RunningShoe): string | null {
   const official = shoe.buyLinks.officialStoreUrl;
   if (
@@ -45,12 +61,24 @@ export function getShopeeOfficialStoreLink(shoe: RunningShoe): string | null {
   return SHOPEE_OFFICIAL_STORE_LINKS[shoe.brand] ?? null;
 }
 
+export function getShopeeAuthorizedStoreLink(
+  shoe: RunningShoe
+): { url: string; storeName: string } | null {
+  if (getShopeeOfficialStoreLink(shoe)) return null;
+  return SHOPEE_AUTHORIZED_STORE_LINKS[shoe.brand] ?? null;
+}
+
 export function getShopeeLink(shoe: RunningShoe): string {
   if (shoe.buyLinks.shopeeUrl) {
     return shoe.buyLinks.shopeeUrl;
   }
-  const keyword = shoe.buyLinks.shopeeQuery ?? `${shoe.brand} ${shoe.name} original`;
-  return `https://shopee.co.id/search?keyword=${encodeURIComponent(keyword)}&official_mall=1`;
+  const rawKeyword = shoe.buyLinks.shopeeQuery ?? `${shoe.brand} ${shoe.name}`;
+  const cleanKeyword = rawKeyword
+    .replace(/\boriginal\b/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const keyword = cleanKeyword || `${shoe.brand} ${shoe.name}`;
+  return `https://shopee.co.id/search?keyword=${encodeURIComponent(keyword)}`;
 }
 
 export function getTikTokShopLink(shoe: RunningShoe): string {

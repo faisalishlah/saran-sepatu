@@ -261,9 +261,12 @@ export function scoreShoe(
     );
   }
 
+  const availabilityPenalty = shoe.availability === 'limited' ? -5 : 0;
+
   if (totalWeight === 0) {
     const budgetPenalty = budgetStatus === 'promo' ? -6 : budgetStatus === 'over' ? -12 : 0;
-    const raw = 72 + (shoe.popularityScore / 100) * 20 + specBonus + budgetPenalty;
+    const raw =
+      72 + (shoe.popularityScore / 100) * 20 + specBonus + budgetPenalty + availabilityPenalty;
     return Math.max(20, Math.min(98, Math.round(raw)));
   }
 
@@ -277,16 +280,21 @@ export function scoreShoe(
       : 3.5;
 
   const prefScore = (earned / totalWeight) * 84;
-  const raw = prefScore + popBonus + specBonus + budgetBonus;
+  const raw = prefScore + popBonus + specBonus + budgetBonus + availabilityPenalty;
   return Math.max(20, Math.min(99, Math.round(raw)));
 }
 
 export function matchRunningShoes(shoes: RunningShoe[], answers: FinderAnswers): MatchOutput {
+  const activeShoes = shoes.filter((s) => s.availability !== 'discontinued');
+  const workingShoes = activeShoes.length > 0 ? activeShoes : shoes;
+
   // 1. Hard filter: terrain
   const terrainFiltered =
     answers.terrain && answers.terrain !== 'any'
-      ? shoes.filter((s) => s.terrain.includes(answers.terrain as RunningShoe['terrain'][number]))
-      : shoes;
+      ? workingShoes.filter((s) =>
+          s.terrain.includes(answers.terrain as RunningShoe['terrain'][number])
+        )
+      : workingShoes;
 
   // 1b. Hard filter: specific brands before budget so tight budgets fall back within chosen brand(s)
   const brandFiltered =
@@ -447,6 +455,7 @@ export function getActivityAvailability(
   shoes: RunningShoe[]
 ): Record<string, number> {
   const pool = shoes.filter((s) => {
+    if (s.availability === 'discontinued') return false;
     if (answers.brands && answers.brands.length > 0 && !answers.brands.includes(s.brand)) {
       return false;
     }
@@ -482,11 +491,13 @@ export function getOptionAvailability(
   shoes: RunningShoe[],
   optionValues: string[]
 ): Record<string, number> {
+  const activeShoes = shoes.filter((s) => s.availability !== 'discontinued');
+  const workingShoes = activeShoes.length > 0 ? activeShoes : shoes;
   const counts: Record<string, number> = {};
 
   for (const val of optionValues) {
     if (val === 'any') {
-      counts[val] = shoes.length;
+      counts[val] = workingShoes.length;
       continue;
     }
 
@@ -500,7 +511,7 @@ export function getOptionAvailability(
     if (stepId === 'plate') candidateAnswers.plate = val as FinderAnswers['plate'];
     if (stepId === 'brandOrigin') candidateAnswers.brandOrigin = val as FinderAnswers['brandOrigin'];
 
-    const filtered = shoes.filter((shoe) => {
+    const filtered = workingShoes.filter((shoe) => {
       if (
         candidateAnswers.terrain &&
         candidateAnswers.terrain !== 'any' &&

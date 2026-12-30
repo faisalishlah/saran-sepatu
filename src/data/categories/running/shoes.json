@@ -364,7 +364,9 @@
       "noteId": "True to size dengan ruang jari ramah kaki lokal."
     },
     "heavyRunnerFriendly": false,
-    "isDarkPhoto": false
+    "isDarkPhoto": false,
+    "availability": "limited",
+    "replacedBySlug": "910-nineten-haze-2-0"
   },
   {
     "id": "run-07",
@@ -424,7 +426,9 @@
       "noteId": "Toe-box agak ramping; kaki normal bisa TTS, kaki lebar sebaiknya +0,5."
     },
     "heavyRunnerFriendly": false,
-    "isDarkPhoto": true
+    "isDarkPhoto": true,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "run-08",
@@ -473,9 +477,9 @@
       "shopeeQuery": "910 Nineten Geist Ekiden original",
       "tiktokQuery": "910 Geist Ekiden",
       "tokopediaQuery": "910 Nineten Geist Ekiden original",
-      "officialStoreUrl": "https://910.id/products/910-geist-ekiden-swift-polo-white"
+      "officialStoreUrl": "https://910.id/products/geist-ekiden-hitam-putih"
     },
-    "priceMinIdr": 400000,
+    "priceMinIdr": 335930,
     "priceMaxIdr": 550000,
     "consId": [
       "Sensasi pijakan dan fit bisa berbeda tiap bentuk kaki — cek ukuran cm sebelum membeli",
@@ -486,7 +490,9 @@
       "noteId": "Potongan depan ramping untuk tempo/race; pertimbangkan +0,5 ukuran."
     },
     "heavyRunnerFriendly": false,
-    "isDarkPhoto": true
+    "isDarkPhoto": true,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "run-09",
@@ -546,7 +552,9 @@
       "noteId": "True to size dengan heel cup stabil untuk daily/long run."
     },
     "heavyRunnerFriendly": true,
-    "isDarkPhoto": false
+    "isDarkPhoto": false,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "run-10",
@@ -607,7 +615,9 @@
       "noteId": "Naik +0,5 ukuran agar kuku jari aman saat menuruni jalur trail."
     },
     "heavyRunnerFriendly": false,
-    "isDarkPhoto": true
+    "isDarkPhoto": true,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "run-11",
@@ -667,7 +677,9 @@
       "noteId": "Racing fit cenderung rapat; naik +0,5 ukuran agar nyaman di jarak jauh."
     },
     "heavyRunnerFriendly": false,
-    "isDarkPhoto": false
+    "isDarkPhoto": false,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "run-12",
@@ -717,7 +729,7 @@
       "tokopediaQuery": "Mills Enermax Dynaplate original",
       "officialStoreUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-enermax-dynaplate-white-black-off-white-9100710"
     },
-    "priceMinIdr": 450000,
+    "priceMinIdr": 329400,
     "priceMaxIdr": 600000,
     "consId": [
       "Terasa kaku jika dipakai jogging santai di pace lambat",
@@ -729,7 +741,9 @@
       "noteId": "Racing fit cenderung rapat; naik +0,5 ukuran agar nyaman di jarak jauh."
     },
     "heavyRunnerFriendly": false,
-    "isDarkPhoto": false
+    "isDarkPhoto": false,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "run-13",
@@ -778,7 +792,7 @@
       "tokopediaQuery": "Mills Treximo Omega original",
       "officialStoreUrl": "https://mills.co.id/products/mills-sepatu-treximo-omega-blue-neon-green-9100116"
     },
-    "priceMinIdr": 250000,
+    "priceMinIdr": 244300,
     "priceMaxIdr": 400000,
     "consId": [
       "Responsivitas dan keawetan busa standar untuk jarak > 10 km",
@@ -789,7 +803,9 @@
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
     "heavyRunnerFriendly": true,
-    "isDarkPhoto": false
+    "isDarkPhoto": false,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "run-14",
@@ -837,7 +853,7 @@
       "tiktokQuery": "Mills Enermax Cushion M2",
       "tokopediaQuery": "Mills Enermax Cushion M2 original"
     },
-    "priceMinIdr": 500000,
+    "priceMinIdr": 479200,
     "priceMaxIdr": 650000,
     "consId": [
       "Sensasi pijakan dan fit bisa berbeda tiap bentuk kaki — cek ukuran cm sebelum membeli",
@@ -848,7 +864,9 @@
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
     "heavyRunnerFriendly": true,
-    "isDarkPhoto": false
+    "isDarkPhoto": false,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "run-15",
@@ -907,7 +925,9 @@
       "noteId": "Toe-box agak ramping; kaki normal bisa TTS, kaki lebar sebaiknya +0,5."
     },
     "heavyRunnerFriendly": false,
-    "isDarkPhoto": true
+    "isDarkPhoto": true,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "run-16",
@@ -957,7 +977,7 @@
       "tokopediaQuery": "Specs Coanda SV Subs1 original",
       "officialStoreUrl": "https://www.specs.id/"
     },
-    "priceMinIdr": 525000,
+    "priceMinIdr": 449880,
     "priceMaxIdr": 749800,
     "consId": [
       "Kurang fleksibel untuk sekadar jalan kaki santai seharian",
@@ -968,7 +988,9 @@
       "noteId": "Toe-box agak ramping; kaki normal bisa TTS, kaki lebar sebaiknya +0,5."
     },
     "heavyRunnerFriendly": true,
-    "isDarkPhoto": true
+    "isDarkPhoto": true,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "run-17",
@@ -1017,7 +1039,7 @@
       "tokopediaQuery": "Specs Ignition Streak SV original",
       "officialStoreUrl": "https://www.specs.id/"
     },
-    "priceMinIdr": 650000,
+    "priceMinIdr": 399900,
     "priceMaxIdr": 850000,
     "consId": [
       "Sensasi pijakan dan fit bisa berbeda tiap bentuk kaki — cek ukuran cm sebelum membeli",
@@ -1028,7 +1050,9 @@
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
     "heavyRunnerFriendly": false,
-    "isDarkPhoto": false
+    "isDarkPhoto": false,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "run-18",
@@ -1318,7 +1342,7 @@
       "tokopediaQuery": "Kanky Story Honjo original",
       "officialStoreUrl": "https://www.kanky.com/"
     },
-    "priceMinIdr": 269000,
+    "priceMinIdr": 268800,
     "priceMaxIdr": 359000,
     "consId": [
       "Responsivitas dan keawetan busa standar untuk jarak > 10 km",
@@ -1329,7 +1353,9 @@
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
     "heavyRunnerFriendly": false,
-    "isDarkPhoto": false
+    "isDarkPhoto": false,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "run-23",
@@ -3365,7 +3391,7 @@
       "tiktokQuery": "Mizuno Neo Vista",
       "tokopediaQuery": "Mizuno Neo Vista original"
     },
-    "priceMinIdr": 2300000,
+    "priceMinIdr": 2099860,
     "priceMaxIdr": 3000000,
     "consId": [
       "Kurang fleksibel untuk sekadar jalan kaki santai seharian",
@@ -3436,7 +3462,9 @@
       "noteId": "True to size; upper knit adaptif mengikuti bentuk kaki."
     },
     "heavyRunnerFriendly": true,
-    "isDarkPhoto": true
+    "isDarkPhoto": true,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "910-haze-veloce",
@@ -3446,7 +3474,7 @@
     "brand": "910 Nineten",
     "brandOrigin": "local",
     "priceIdr": 729900,
-    "priceMinIdr": 600000,
+    "priceMinIdr": 474435,
     "priceMaxIdr": 750000,
     "terrain": [
       "road",
@@ -3498,7 +3526,9 @@
       "noteId": "Toe-box agak ramping; kaki normal bisa TTS, kaki lebar sebaiknya +0,5."
     },
     "heavyRunnerFriendly": false,
-    "isDarkPhoto": false
+    "isDarkPhoto": false,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "910-haze-meridian",
@@ -3558,7 +3588,9 @@
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
     "heavyRunnerFriendly": true,
-    "isDarkPhoto": false
+    "isDarkPhoto": false,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "910-haze-tempo-2-0",
@@ -3619,7 +3651,9 @@
       "noteId": "Toe-box agak ramping; kaki normal bisa TTS, kaki lebar sebaiknya +0,5."
     },
     "heavyRunnerFriendly": false,
-    "isDarkPhoto": false
+    "isDarkPhoto": false,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "910-geist-ekiden-elite-x2",
@@ -3679,7 +3713,9 @@
       "noteId": "Racing fit ketat; naik +0,5 untuk kenyamanan jarak 21K–42K."
     },
     "heavyRunnerFriendly": false,
-    "isDarkPhoto": false
+    "isDarkPhoto": false,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "910-aurorun-stride",
@@ -3689,7 +3725,7 @@
     "brand": "910 Nineten",
     "brandOrigin": "local",
     "priceIdr": 729900,
-    "priceMinIdr": 600000,
+    "priceMinIdr": 437940,
     "priceMaxIdr": 750000,
     "terrain": [
       "road"
@@ -3738,7 +3774,9 @@
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
     "heavyRunnerFriendly": true,
-    "isDarkPhoto": false
+    "isDarkPhoto": false,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "910-yuza-mars-jezero",
@@ -3798,7 +3836,9 @@
       "noteId": "Naik +0,5 ukuran untuk ruang jari ekstra saat menuruni jalur trail."
     },
     "heavyRunnerFriendly": false,
-    "isDarkPhoto": true
+    "isDarkPhoto": true,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "910-haze-strike-pro",
@@ -3858,7 +3898,9 @@
       "noteId": "Toe-box agak ramping; kaki normal bisa TTS, kaki lebar sebaiknya +0,5."
     },
     "heavyRunnerFriendly": false,
-    "isDarkPhoto": false
+    "isDarkPhoto": false,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "mills-enerpro-r26",
@@ -3918,7 +3960,9 @@
       "noteId": "Racing fit cenderung rapat; naik +0,5 ukuran agar nyaman di jarak jauh."
     },
     "heavyRunnerFriendly": false,
-    "isDarkPhoto": false
+    "isDarkPhoto": false,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "mills-enerstrike-zenith-m2",
@@ -3978,7 +4022,9 @@
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
     "heavyRunnerFriendly": false,
-    "isDarkPhoto": false
+    "isDarkPhoto": false,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "mills-dynaplate-rush-m2",
@@ -4039,7 +4085,9 @@
       "noteId": "Toe-box agak ramping; kaki normal bisa TTS, kaki lebar sebaiknya +0,5."
     },
     "heavyRunnerFriendly": false,
-    "isDarkPhoto": false
+    "isDarkPhoto": false,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "mills-treximo-fury",
@@ -4098,7 +4146,9 @@
       "noteId": "Toe-box agak ramping; kaki normal bisa TTS, kaki lebar sebaiknya +0,5."
     },
     "heavyRunnerFriendly": false,
-    "isDarkPhoto": false
+    "isDarkPhoto": false,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "mills-treximo-wave",
@@ -4147,7 +4197,7 @@
       "shopeeQuery": "Mills Treximo Wave original",
       "tiktokQuery": "Mills Treximo Wave",
       "tokopediaQuery": "Mills Treximo Wave original",
-      "officialStoreUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-treximo-axelo-white-acid-green-wave-green-9109206"
+      "officialStoreUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-treximo-wave-all-black-9108505"
     },
     "consId": [
       "Responsivitas dan keawetan busa standar untuk jarak > 10 km",
@@ -4158,7 +4208,9 @@
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
     "heavyRunnerFriendly": false,
-    "isDarkPhoto": false
+    "isDarkPhoto": false,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "mills-specter-2-0",
@@ -4217,7 +4269,9 @@
       "noteId": "Toe-box agak ramping; kaki normal bisa TTS, kaki lebar sebaiknya +0,5."
     },
     "heavyRunnerFriendly": false,
-    "isDarkPhoto": false
+    "isDarkPhoto": false,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "ortuseight-hyperblast-2-1",
@@ -4457,7 +4511,9 @@
       "noteId": "Toe-box agak ramping; kaki normal bisa TTS, kaki lebar sebaiknya +0,5."
     },
     "heavyRunnerFriendly": true,
-    "isDarkPhoto": true
+    "isDarkPhoto": true,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "ardiles-nfinity-sense-pro-2-0",
@@ -4515,7 +4571,9 @@
       "noteId": "Toe-box agak ramping; kaki normal bisa TTS, kaki lebar sebaiknya +0,5."
     },
     "heavyRunnerFriendly": true,
-    "isDarkPhoto": false
+    "isDarkPhoto": false,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "ardiles-nfinity-helios",
@@ -4573,7 +4631,9 @@
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
     "heavyRunnerFriendly": false,
-    "isDarkPhoto": false
+    "isDarkPhoto": false,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "kanky-solace",
@@ -4583,7 +4643,7 @@
     "brand": "Kanky",
     "brandOrigin": "local",
     "priceIdr": 398800,
-    "priceMinIdr": 320000,
+    "priceMinIdr": 268800,
     "priceMaxIdr": 430000,
     "terrain": [
       "road"
@@ -4633,7 +4693,9 @@
       "noteId": "Sesuai ukuran standar (True to Size) dan cukup ramah untuk kaki lokal."
     },
     "heavyRunnerFriendly": false,
-    "isDarkPhoto": false
+    "isDarkPhoto": false,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "puma-velocity-nitro-3",
@@ -6305,7 +6367,7 @@
     "brand": "League",
     "brandOrigin": "local",
     "priceIdr": 299000,
-    "priceMinIdr": 215000,
+    "priceMinIdr": 214500,
     "priceMaxIdr": 330000,
     "terrain": [
       "road",
@@ -6356,7 +6418,9 @@
       "tokopediaQuery": "League Mask sepatu lari original",
       "officialStoreUrl": "https://league-world.com/products/league-mask-u-black-grey-sepatu-running-pria"
     },
-    "isDarkPhoto": false
+    "isDarkPhoto": false,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "league-articuno",
@@ -6479,7 +6543,9 @@
       "tokopediaQuery": "League Kumo 2 original",
       "officialStoreUrl": "https://www.league-world.com/"
     },
-    "isDarkPhoto": true
+    "isDarkPhoto": true,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "eagle-fury",
@@ -6659,7 +6725,9 @@
       "tiktokQuery": "Spotec Venture sepatu lari",
       "tokopediaQuery": "Spotec Venture original"
     },
-    "isDarkPhoto": false
+    "isDarkPhoto": false,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "mills-treximo-saga-v2",
@@ -6669,7 +6737,7 @@
     "brand": "Mills",
     "brandOrigin": "local",
     "priceIdr": 449000,
-    "priceMinIdr": 299000,
+    "priceMinIdr": 224500,
     "priceMaxIdr": 469000,
     "terrain": [
       "road",
@@ -6720,7 +6788,9 @@
       "tokopediaQuery": "Mills Treximo Saga V2 original",
       "officialStoreUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-treximo-saga-v2-red-fiesta-black-neon-white-9101210"
     },
-    "isDarkPhoto": false
+    "isDarkPhoto": false,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "mills-enermax-nanoknit",
@@ -6730,7 +6800,7 @@
     "brand": "Mills",
     "brandOrigin": "local",
     "priceIdr": 349000,
-    "priceMinIdr": 250000,
+    "priceMinIdr": 249500,
     "priceMaxIdr": 380000,
     "terrain": [
       "road",
@@ -6780,9 +6850,13 @@
       "shopeeQuery": "Mills Enermax Nanoknit original",
       "tiktokQuery": "Mills Enermax Nanoknit",
       "tokopediaQuery": "Mills Enermax Nanoknit original",
-      "officialStoreUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-enermax-nanoknit-white-green-turquoise-9103107"
+      "officialStoreUrl": "https://mills.co.id/collections/running"
     },
-    "isDarkPhoto": false
+    "isDarkPhoto": false,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web",
+    "availability": "discontinued",
+    "replacedBySlug": "mills-enermax-stream"
   },
   {
     "id": "mills-echo",
@@ -6842,7 +6916,9 @@
       "tokopediaQuery": "Mills Echo sepatu lari original",
       "officialStoreUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-echo-black-white-9702302"
     },
-    "isDarkPhoto": true
+    "isDarkPhoto": true,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "mills-enermax-stream",
@@ -6904,7 +6980,9 @@
       "tokopediaQuery": "Mills Enermax Stream original",
       "officialStoreUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-enermax-stream-black-magenta-white-9103203"
     },
-    "isDarkPhoto": true
+    "isDarkPhoto": true,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "mills-treximo-vision",
@@ -6965,7 +7043,9 @@
       "tokopediaQuery": "Mills Treximo Vision original",
       "officialStoreUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-treximo-vision-black-dk-grey-white-9103405"
     },
-    "isDarkPhoto": true
+    "isDarkPhoto": true,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "mills-treximo-axelo",
@@ -7026,7 +7106,9 @@
       "tokopediaQuery": "Mills Treximo Axelo original",
       "officialStoreUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-treximo-axelo-white-java-cyan-fresh-orange-9109202"
     },
-    "isDarkPhoto": false
+    "isDarkPhoto": false,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "910-nineten-yuza",
@@ -7088,7 +7170,9 @@
       "tokopediaQuery": "910 Nineten Yuza trail original",
       "officialStoreUrl": "https://910.id/products/yuza-abu-muda-abu-tua"
     },
-    "isDarkPhoto": false
+    "isDarkPhoto": false,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "910-nineten-yuza-matterhorn-2-0",
@@ -7098,7 +7182,7 @@
     "brand": "910 Nineten",
     "brandOrigin": "local",
     "priceIdr": 729900,
-    "priceMinIdr": 498000,
+    "priceMinIdr": 474435,
     "priceMaxIdr": 750000,
     "terrain": [
       "trail"
@@ -7149,7 +7233,9 @@
       "tokopediaQuery": "910 Yuza Matterhorn 2.0 original",
       "officialStoreUrl": "https://910.id/products/yuza-matterhorn-2-0-abu-putih-gading-hijau-tosca"
     },
-    "isDarkPhoto": false
+    "isDarkPhoto": false,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "910-nineten-haze-eternal",
@@ -7210,7 +7296,9 @@
       "tokopediaQuery": "910 Nineten Haze Eternal original",
       "officialStoreUrl": "https://910.id/products/haze-eternal-hitam-abu"
     },
-    "isDarkPhoto": true
+    "isDarkPhoto": true,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "kanky-story-gozen",
@@ -7220,7 +7308,7 @@
     "brand": "Kanky",
     "brandOrigin": "local",
     "priceIdr": 308800,
-    "priceMinIdr": 229000,
+    "priceMinIdr": 228800,
     "priceMaxIdr": 329000,
     "terrain": [
       "road",
@@ -7271,7 +7359,9 @@
       "tokopediaQuery": "Kanky Story Gozen original",
       "officialStoreUrl": "https://www.kanky.com/products/750172/sepatu-kanky-__-story-gozen"
     },
-    "isDarkPhoto": true
+    "isDarkPhoto": true,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "kanky-story-honjo-v2",
@@ -7281,7 +7371,7 @@
     "brand": "Kanky",
     "brandOrigin": "local",
     "priceIdr": 388800,
-    "priceMinIdr": 279000,
+    "priceMinIdr": 278800,
     "priceMaxIdr": 399000,
     "terrain": [
       "road",
@@ -7333,7 +7423,9 @@
       "tokopediaQuery": "Kanky Story Honjo V2 original",
       "officialStoreUrl": "https://www.kanky.com/"
     },
-    "isDarkPhoto": true
+    "isDarkPhoto": true,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "ardiles-trail-gerbera-2-0",
@@ -7453,7 +7545,9 @@
       "tiktokQuery": "Ardiles Nfinity Runactive",
       "tokopediaQuery": "Ardiles Nfinity Runactive original"
     },
-    "isDarkPhoto": false
+    "isDarkPhoto": false,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "ortuseight-sierra",
@@ -8185,7 +8279,9 @@
       "tokopediaQuery": "Skechers GO RUN Max Road 6",
       "officialStoreUrl": "https://s.shopee.co.id/60UHgijRPv"
     },
-    "isDarkPhoto": false
+    "isDarkPhoto": false,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "under-armour-infinite-elite-2",
@@ -8621,7 +8717,7 @@
     "brand": "Brodo",
     "brandOrigin": "local",
     "priceIdr": 549000,
-    "priceMinIdr": 350000,
+    "priceMinIdr": 311400,
     "priceMaxIdr": 599000,
     "terrain": [
       "road"
@@ -8671,7 +8767,9 @@
       "tokopediaQuery": "Brodo Active Inizio original",
       "officialStoreUrl": "https://s.shopee.co.id/BWUjm2IWj"
     },
-    "isDarkPhoto": false
+    "isDarkPhoto": false,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "brodo-active-venturi",
@@ -8732,7 +8830,9 @@
       "tokopediaQuery": "Brodo Active Venturi original",
       "officialStoreUrl": "https://s.shopee.co.id/BWUjm2IWj"
     },
-    "isDarkPhoto": true
+    "isDarkPhoto": true,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "astec-monza",
@@ -8973,7 +9073,9 @@
       "tokopediaQuery": "Skechers Max Cushioning Elite 2.0 original",
       "officialStoreUrl": "https://s.shopee.co.id/60UHgijRPv"
     },
-    "isDarkPhoto": true
+    "isDarkPhoto": true,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "kanky-story-nobeta",
@@ -8983,7 +9085,7 @@
     "brand": "Kanky",
     "brandOrigin": "local",
     "priceIdr": 388800,
-    "priceMinIdr": 269000,
+    "priceMinIdr": 268800,
     "priceMaxIdr": 399000,
     "terrain": [
       "road"
@@ -9034,7 +9136,9 @@
       "tokopediaQuery": "Kanky Story Nobeta original",
       "officialStoreUrl": "https://s.shopee.co.id/20y8ui1kyO"
     },
-    "isDarkPhoto": true
+    "isDarkPhoto": true,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "910-nineten-fuuto-revenge",
@@ -9094,7 +9198,9 @@
       "tokopediaQuery": "910 Nineten Fuuto Revenge original",
       "officialStoreUrl": "https://s.shopee.co.id/9ph0F4dtqP"
     },
-    "isDarkPhoto": true
+    "isDarkPhoto": true,
+    "priceUpdatedAt": "2026-12-30",
+    "priceSource": "official_web"
   },
   {
     "id": "unerd-sombra",

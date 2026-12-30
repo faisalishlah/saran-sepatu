@@ -176,7 +176,9 @@ export function buildShoeRotations(
   options: RotationOptions
 ): RotationOutput {
   const limit = options.limit ?? 5;
-  const { slotA, slotB, slotALabel, slotBLabel } = getSlotCandidates(shoes, options.preset);
+  const activeShoes = shoes.filter((s) => s.availability !== 'discontinued');
+  const workingShoes = activeShoes.length > 0 ? activeShoes : shoes;
+  const { slotA, slotB, slotALabel, slotBLabel } = getSlotCandidates(workingShoes, options.preset);
 
   // Limit candidate pool by quality to keep Cartesian pairing blazing fast
   const rankPool = (pool: RunningShoe[], isPrimary: boolean) =>

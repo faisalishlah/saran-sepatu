@@ -1,0 +1,17 @@
+{
+  "jsonLdUrls": {
+    "kanky-story-honjo": "https://www.kanky.com/products/750189/sepatu-kanky-__-story-honjo",
+    "kanky-story-honjo-v2": "https://www.kanky.com/products/854861/sepatu-kanky-__-story-honjo-v2",
+    "kanky-solace": "https://www.kanky.com/products/750184/sepatu-kanky-__-solace",
+    "kanky-story-gozen": "https://www.kanky.com/products/750172/sepatu-kanky-__-story-gozen",
+    "kanky-story-nobeta": "https://www.kanky.com/products/750206/sepatu-kanky-__-story-nobeta",
+    "ardiles-nfinity-sense-pro-2-0": "https://www.ardiles.co.id/products/912841/ardiles-nfinity-sense-pro-2.0-%7C-sepatu-running-karbon-dengan-power-fly-carbon-plate",
+    "ardiles-nfinity-runactive": "https://www.ardiles.co.id/products/912839/ardiles-nfinity-runactive-%7C-sepatu-running-dengan-kenyamanan-upper-maksimal",
+    "ardiles-nfinity-helios": "https://www.ardiles.co.id/products/912838/ardiles-nfinity-helios-%7C-sepatu-running-multifungsi-dengan-cushioning-responsif",
+    "brodo-active-inizio": "https://www.bro.do/products/820738/active-inizio-whisper-green",
+    "brodo-active-venturi": "https://www.bro.do/products/820469/brodo-__-running-shoes-active-venturi-white-sapphire"
+  },
+  "searchOverrides": {
+    "910-nineten-haze-vision": "HAZE VISION 1.0"
+  }
+}

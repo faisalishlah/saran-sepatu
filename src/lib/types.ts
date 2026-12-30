@@ -9,6 +9,8 @@ export type Cushioning = 'plush' | 'balanced' | 'firm';
 export type PlateType = 'none' | 'nylon' | 'carbon';
 export type SizingFit = 'tts' | 'upsize_half' | 'upsize_full' | 'downsize_half';
 export type RunnerWeightProfile = 'standard' | 'heavy';
+export type ShoeAvailability = 'available' | 'limited' | 'discontinued';
+export type PriceDataSource = 'shopee_api' | 'shopee_manual' | 'official_web' | 'estimated';
 
 export interface SizingAdvice {
   fit: SizingFit;
@@ -45,6 +47,10 @@ export interface RunningShoe {
   priceIdr: number;
   priceMinIdr?: number;
   priceMaxIdr?: number;
+  priceUpdatedAt?: string;
+  priceSource?: PriceDataSource;
+  availability?: ShoeAvailability;
+  replacedBySlug?: string;
   terrain: Terrain[];
   useCases: UseCase[];
   footWidth: FootWidth[];

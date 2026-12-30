@@ -26,7 +26,12 @@ import { ShoePageActions } from '@/components/ShoePageActions';
 import { ShoeSpecMeters } from '@/components/ShoeSpecMeters';
 import { ShoeDetailTabs } from '@/components/ShoeDetailTabs';
 import { PriceHistoryCard } from '@/components/PriceHistoryCard';
-import { PRICE_HISTORY_ENABLED } from '@/lib/price-history';
+import {
+  PRICE_HISTORY_ENABLED,
+  PRICE_SOURCE_DISPLAY,
+  formatIsoDateId,
+  getRealPriceRecord,
+} from '@/lib/price-history';
 import { getBeginnerPaceSummary } from '@/lib/shoe-insights';
 
 export function generateStaticParams() {
@@ -72,6 +77,23 @@ export default async function ShoeDetailPage({
       : [];
   const priceRange = getEstimatedPriceRange(shoe);
   const priceTier = getPriceTier(shoe.priceIdr);
+  const realRecord = getRealPriceRecord(shoe.slug);
+  const hasRealOrSimPriceCard = Boolean(realRecord) || PRICE_HISTORY_ENABLED;
+  const replacementShoe = shoe.replacedBySlug ? getShoeBySlug(shoe.replacedBySlug) : undefined;
+  const priceSourceLabel = realRecord
+    ? PRICE_SOURCE_DISPLAY[realRecord.latest.source]
+    : PRICE_SOURCE_LABEL;
+  const priceDateLabel = realRecord
+    ? formatIsoDateId(realRecord.latest.date).fullDateLabel
+    : shoe.priceUpdatedAt
+    ? formatIsoDateId(shoe.priceUpdatedAt).fullDateLabel
+    : DATA_LAST_UPDATED_ID;
+  const schemaAvailability =
+    shoe.availability === 'discontinued'
+      ? 'https://schema.org/OutOfStock'
+      : shoe.availability === 'limited'
+      ? 'https://schema.org/LimitedAvailability'
+      : 'https://schema.org/InStock';
 
   const productJsonLd = {
     '@context': 'https://schema.org',
@@ -84,7 +106,7 @@ export default async function ShoeDetailPage({
       priceCurrency: 'IDR',
       lowPrice: priceRange.min,
       highPrice: priceRange.max,
-      availability: 'https://schema.org/InStock',
+      availability: schemaAvailability,
       url: `https://saransepatu.id/sepatu/${shoe.slug}`,
     },
   };
@@ -167,18 +189,54 @@ export default async function ShoeDetailPage({
             </span>
             <span>·</span>
             <span>{priceTier.label}</span>
+            {shoe.availability === 'discontinued' && (
+              <span className="rounded-full bg-[#E8E8ED] px-2 py-0.5 text-[10.5px] font-semibold text-[#424245]">
+                Stok Habis
+              </span>
+            )}
+            {shoe.availability === 'limited' && (
+              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10.5px] font-semibold text-amber-800">
+                Stok Terbatas
+              </span>
+            )}
           </div>
 
           <h1 className="mt-1.5 font-display text-3xl font-bold tracking-[-0.03em] text-[#1D1D1F] sm:text-4xl">
             {shoe.name}
           </h1>
 
+          {shoe.availability === 'discontinued' && (
+            <div className="mt-3 flex flex-col gap-2 rounded-[20px] bg-amber-50 p-3.5 ring-1 ring-amber-200/70">
+              <div className="flex items-start gap-2 text-xs font-medium text-amber-900">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                <span>
+                  Stok Official Store habis / seri lama — model ini sulit ditemukan di Shopee Official Store.
+                </span>
+              </div>
+              {replacementShoe ? (
+                <Link
+                  href={`/sepatu/${replacementShoe.slug}`}
+                  className="inline-flex w-fit items-center gap-1 rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-[#1D1D1F] ring-1 ring-amber-200 transition-colors hover:bg-[#FFF4F0] hover:text-[#FF4D1C]"
+                >
+                  Lihat Pengganti: {replacementShoe.brand} {replacementShoe.name} →
+                </Link>
+              ) : (
+                <Link
+                  href={`/mirip/?shoe=${shoe.slug}`}
+                  className="inline-flex w-fit items-center gap-1 rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-[#1D1D1F] ring-1 ring-amber-200 transition-colors hover:bg-[#FFF4F0] hover:text-[#FF4D1C]"
+                >
+                  Cari Alternatif Mirip →
+                </Link>
+              )}
+            </div>
+          )}
+
           <div className="mt-3">
             <div className="font-mono-nums text-2xl font-bold text-[#1D1D1F]">
               {formatPriceRange(shoe)}
             </div>
             <p className="mt-1 text-[11px] text-[#86868B]">
-              {PRICE_SOURCE_LABEL} · Update {DATA_LAST_UPDATED_ID}
+              {priceSourceLabel} · Update {priceDateLabel}
             </p>
           </div>
 
@@ -240,10 +298,14 @@ export default async function ShoeDetailPage({
         </div>
       </div>
 
-      {/* Price History Simulation (gated until live API data is connected) */}
-      {PRICE_HISTORY_ENABLED && (
+      {/* Real Price Tracker Card (shows live data when tracked; simulated stays gated off) */}
+      {hasRealOrSimPriceCard && (
         <section className="mt-8">
-          <PriceHistoryCard shoe={shoe} variant="full" />
+          <PriceHistoryCard
+            shoe={shoe}
+            variant="full"
+            mode={realRecord ? 'real' : 'simulated'}
+          />
         </section>
       )}
 

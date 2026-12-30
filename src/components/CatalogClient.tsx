@@ -44,6 +44,7 @@ import {
 } from '@/lib/format';
 import { getShopeeLink } from '@/lib/affiliate';
 import { trackEvent } from '@/lib/analytics';
+import { getRealPriceRecord } from '@/lib/price-history';
 import {
   getBeginnerPaceSummary,
   isDarkColorway,
@@ -103,6 +104,7 @@ export function CatalogClient() {
   const [cushioning, setCushioning] = useState<Cushioning | ''>('');
   const [plate, setPlate] = useState<PlateType | ''>('');
   const [nonCarbonOnly, setNonCarbonOnly] = useState<boolean>(false);
+  const [showDiscontinued, setShowDiscontinued] = useState<boolean>(false);
   const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
   const [viewMode, setViewMode] = useState<'grid' | 'index'>('grid');
 
@@ -196,6 +198,7 @@ export function CatalogClient() {
     cushioning,
     plate,
     nonCarbonOnly,
+    showDiscontinued,
   ]);
 
   const toggleBrand = (brand: string) => {
@@ -219,6 +222,7 @@ export function CatalogClient() {
     setCushioning('');
     setPlate('');
     setNonCarbonOnly(false);
+    setShowDiscontinued(false);
     setSortBy('popular');
     setVisibleCount(PAGE_SIZE);
     router.replace('/katalog/', { scroll: false });
@@ -228,6 +232,7 @@ export function CatalogClient() {
     const q = deferredQuery.trim().toLowerCase();
 
     const list = RUNNING_SHOES.filter((shoe) => {
+      if (shoe.availability === 'discontinued' && !showDiscontinued && !q) return false;
       if (origin && shoe.brandOrigin !== origin) return false;
       if (selectedBrands.length > 0 && !selectedBrands.includes(shoe.brand)) return false;
       if (terrain && !shoe.terrain.includes(terrain)) return false;
@@ -291,6 +296,7 @@ export function CatalogClient() {
     cushioning,
     plate,
     nonCarbonOnly,
+    showDiscontinued,
     sortBy,
   ]);
 
@@ -543,6 +549,19 @@ export function CatalogClient() {
             );
           })}
         </div>
+      </FilterGroup>
+
+      {/* 10. Ketersediaan */}
+      <FilterGroup title="Ketersediaan" defaultOpen={false}>
+        <label className="flex cursor-pointer items-center gap-2 rounded-full px-2.5 py-1.5 text-xs text-[#424245] hover:bg-black/[0.04]">
+          <input
+            type="checkbox"
+            checked={showDiscontinued}
+            onChange={(e) => setShowDiscontinued(e.target.checked)}
+            className="h-3.5 w-3.5 rounded accent-[#FF4D1C]"
+          />
+          <span>Tampilkan seri lama / stok habis</span>
+        </label>
       </FilterGroup>
     </div>
   );
@@ -861,6 +880,7 @@ export function CatalogClient() {
                   <div className="divide-y divide-black/[0.05]">
                     {visibleShoes.map((shoe) => {
                       const compared = isInCompare(shoe.slug);
+                      const isTrackedReal = Boolean(getRealPriceRecord(shoe.slug));
                       return (
                         <div
                           key={shoe.id}
@@ -887,18 +907,37 @@ export function CatalogClient() {
                                     title="Brand Lokal Indonesia"
                                   />
                                 )}
+                                {shoe.availability === 'discontinued' && (
+                                  <span className="shrink-0 rounded-full bg-[#E8E8ED] px-1.5 py-0.5 text-[9px] font-semibold text-[#424245]">
+                                    Stok Habis
+                                  </span>
+                                )}
+                                {shoe.availability === 'limited' && (
+                                  <span className="shrink-0 rounded-full bg-amber-100 px-1.5 py-0.5 text-[9px] font-semibold text-amber-800">
+                                    Terbatas
+                                  </span>
+                                )}
                               </div>
                               <div className="truncate font-display text-[13px] font-bold text-[#1D1D1F] group-hover:text-[#FF4D1C] md:text-sm">
                                 {shoe.name}
                               </div>
                               <div className="mt-0.5 truncate font-mono-nums text-[10.5px] text-[#6E6E73] md:hidden">
-                                {formatPriceApprox(shoe)} · {shoe.weightGrams}g · {shoe.dropMm}mm
+                                {formatPriceApprox(shoe)}
+                                {isTrackedReal ? ' · Real' : ''} · {shoe.weightGrams}g · {shoe.dropMm}mm
                               </div>
                             </div>
                           </button>
 
-                          <div className="hidden min-w-0 items-center whitespace-nowrap font-mono-nums text-xs font-bold text-[#1D1D1F] md:flex">
+                          <div className="hidden min-w-0 items-center gap-1.5 whitespace-nowrap font-mono-nums text-xs font-bold text-[#1D1D1F] md:flex">
                             <span>{formatPriceRange(shoe)}</span>
+                            {isTrackedReal && (
+                              <span
+                                className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-[#ECFDF5] px-1.5 py-0.5 font-sans text-[9px] font-semibold text-[#047857]"
+                                title="Harga terpantau real"
+                              >
+                                Real
+                              </span>
+                            )}
                           </div>
 
                           <div className="hidden items-center whitespace-nowrap font-mono-nums text-xs font-medium text-[#424245] md:flex">
@@ -976,6 +1015,7 @@ export function CatalogClient() {
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                   {visibleShoes.map((shoe) => {
                     const compared = isInCompare(shoe.slug);
+                    const isTrackedReal = Boolean(getRealPriceRecord(shoe.slug));
                     return (
                       <article
                         key={shoe.id}
@@ -988,6 +1028,16 @@ export function CatalogClient() {
                             aria-label={`Lihat detail ${shoe.brand} ${shoe.name}`}
                             className="relative flex h-28 w-[112px] shrink-0 flex-col items-center justify-center bg-[#F5F5F7] p-3 focus:outline-none sm:h-48 sm:w-full sm:p-5"
                           >
+                            {shoe.availability === 'discontinued' && (
+                              <span className="absolute left-2 top-2 rounded-full bg-[#E8E8ED] px-2 py-0.5 text-[9px] font-semibold text-[#424245] sm:left-3 sm:top-3 sm:text-[9.5px]">
+                                Stok Habis
+                              </span>
+                            )}
+                            {shoe.availability === 'limited' && (
+                              <span className="absolute left-2 top-2 rounded-full bg-amber-100 px-2 py-0.5 text-[9px] font-semibold text-amber-800 sm:left-3 sm:top-3 sm:text-[9.5px]">
+                                Stok Terbatas
+                              </span>
+                            )}
                             {shoe.plate !== 'none' && (
                               <span className="absolute right-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-[9px] font-semibold text-[#1D1D1F] shadow-xs sm:right-3 sm:top-3 sm:text-[9.5px]">
                                 {shoe.plate === 'carbon' ? 'Karbon' : 'Nylon'}
@@ -1032,8 +1082,16 @@ export function CatalogClient() {
                               {shoe.name}
                             </button>
 
-                            <div className="mt-1 font-mono-nums text-[12.5px] font-bold text-[#1D1D1F]">
-                              {formatPriceRange(shoe)}
+                            <div className="mt-1 flex items-center gap-1.5 font-mono-nums text-[12.5px] font-bold text-[#1D1D1F]">
+                              <span className="truncate">{formatPriceRange(shoe)}</span>
+                              {isTrackedReal && (
+                                <span
+                                  className="inline-flex shrink-0 items-center rounded-full bg-[#ECFDF5] px-1.5 py-0.5 font-sans text-[9px] font-semibold text-[#047857]"
+                                  title="Harga terpantau real"
+                                >
+                                  Real
+                                </span>
+                              )}
                             </div>
 
                             <div className="mt-1.5 font-mono-nums text-[11px] font-medium text-[#6E6E73]">

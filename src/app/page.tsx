@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { RUNNING_SHOES, getAllBrands } from '@/data/categories/running';
+import { ACTIVE_RUNNING_SHOES, getAllBrands } from '@/data/categories/running';
 import { RUNNING_FINDER_STEPS, applyActivityChoice } from '@/data/categories/running/config';
 import { getActivityAvailability, matchRunningShoes } from '@/lib/matching/running-matcher';
 import type { MapMode } from '@/lib/matching/map-layout';
@@ -77,12 +77,12 @@ export default function FinderPage() {
   }, [answers, hydrated]);
 
   const matchOutput = useMemo(
-    () => matchRunningShoes(RUNNING_SHOES, answers),
+    () => matchRunningShoes(ACTIVE_RUNNING_SHOES, answers),
     [answers]
   );
 
   const activityAvailability = useMemo(
-    () => getActivityAvailability(answers, RUNNING_SHOES),
+    () => getActivityAvailability(answers, ACTIVE_RUNNING_SHOES),
     [answers]
   );
 
@@ -187,7 +187,7 @@ export default function FinderPage() {
       {/* Interactive 2D Spatial Value Map + Peringkat + Mode Adu */}
       <div className="relative min-h-0 flex-1">
         <SpatialValueMap
-          allShoes={RUNNING_SHOES}
+          allShoes={ACTIVE_RUNNING_SHOES}
           results={matchOutput.results}
           totalMatched={matchOutput.totalMatched}
           overBudgetFallback={matchOutput.overBudgetFallback}

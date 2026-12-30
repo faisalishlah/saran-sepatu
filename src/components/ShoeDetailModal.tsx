@@ -18,10 +18,19 @@ import type { MatchBadge, RunningShoe } from '@/lib/types';
 import { ShoeVisual } from './ShoeVisual';
 import { ShoeSpecMeters } from './ShoeSpecMeters';
 import { PriceHistoryCard } from './PriceHistoryCard';
-import { PRICE_HISTORY_ENABLED } from '@/lib/price-history';
+import {
+  PRICE_HISTORY_ENABLED,
+  formatIsoDateId,
+  getRealPriceRecord,
+} from '@/lib/price-history';
+import { getShoeBySlug } from '@/data/categories/running';
 import { getBeginnerPaceSummary } from '@/lib/shoe-insights';
 import { useCompare } from '@/context/CompareContext';
-import { getShopeeLink, getShopeeOfficialStoreLink } from '@/lib/affiliate';
+import {
+  getShopeeAuthorizedStoreLink,
+  getShopeeLink,
+  getShopeeOfficialStoreLink,
+} from '@/lib/affiliate';
 import { trackEvent } from '@/lib/analytics';
 import {
   ARCH_SUPPORT_LABELS,
@@ -90,6 +99,23 @@ export function ShoeDetailModal({
   const shopeeOfficialStoreUrl = hasDirectShopeeProduct
     ? null
     : getShopeeOfficialStoreLink(shoe);
+  const authorizedStore =
+    hasDirectShopeeProduct || shopeeOfficialStoreUrl
+      ? null
+      : getShopeeAuthorizedStoreLink(shoe);
+  const primaryStoreCta = shopeeOfficialStoreUrl
+    ? { url: shopeeOfficialStoreUrl, label: 'Official Store Shopee', marketplace: 'shopee_official_store' }
+    : authorizedStore
+    ? { url: authorizedStore.url, label: authorizedStore.storeName, marketplace: 'shopee_authorized_store' }
+    : null;
+  const realRecord = getRealPriceRecord(shoe.slug);
+  const hasRealOrSimPriceCard = Boolean(realRecord) || PRICE_HISTORY_ENABLED;
+  const replacementShoe = shoe.replacedBySlug ? getShoeBySlug(shoe.replacedBySlug) : undefined;
+  const updatedLabel = realRecord
+    ? formatIsoDateId(realRecord.latest.date).fullDateLabel
+    : shoe.priceUpdatedAt
+    ? formatIsoDateId(shoe.priceUpdatedAt).fullDateLabel
+    : DATA_LAST_UPDATED_ID;
   const priceTier = getPriceTier(shoe.priceIdr);
 
   const specs = [
@@ -130,6 +156,16 @@ export function ShoeDetailModal({
               </span>
               <span aria-hidden="true">·</span>
               <span>{priceTier.label}</span>
+              {shoe.availability === 'discontinued' && (
+                <span className="rounded-full bg-[#E8E8ED] px-2 py-0.5 text-[10px] font-semibold text-[#424245]">
+                  Stok Habis
+                </span>
+              )}
+              {shoe.availability === 'limited' && (
+                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+                  Stok Terbatas
+                </span>
+              )}
               {matchScore !== undefined && (
                 <span className="rounded-full bg-[#FF4D1C] px-2 py-0.5 font-mono-nums text-[10.5px] font-bold text-white">
                   {matchScore}%
@@ -273,23 +309,56 @@ export function ShoeDetailModal({
               </div>
             )}
 
-            {/* Price History Simulation (gated until live API data is connected) */}
-            {PRICE_HISTORY_ENABLED && (
+            {/* Discontinued / Limited stock callout */}
+            {shoe.availability === 'discontinued' && (
+              <div className="mt-4 flex flex-col gap-2 rounded-[20px] bg-amber-50 p-3.5 ring-1 ring-amber-200/70">
+                <div className="flex items-start gap-2 text-xs font-medium text-amber-900">
+                  <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" aria-hidden="true" />
+                  <span>
+                    Stok Official Store habis / seri lama — model ini sulit ditemukan di Shopee Official Store.
+                  </span>
+                </div>
+                {replacementShoe ? (
+                  <Link
+                    href={`/sepatu/${replacementShoe.slug}`}
+                    onClick={onClose}
+                    className="inline-flex w-fit items-center gap-1 rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-[#1D1D1F] ring-1 ring-amber-200 transition-colors hover:bg-[#FFF4F0] hover:text-[#FF4D1C]"
+                  >
+                    Lihat Pengganti: {replacementShoe.brand} {replacementShoe.name} →
+                  </Link>
+                ) : (
+                  <Link
+                    href={`/mirip/?shoe=${shoe.slug}`}
+                    onClick={onClose}
+                    className="inline-flex w-fit items-center gap-1 rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-[#1D1D1F] ring-1 ring-amber-200 transition-colors hover:bg-[#FFF4F0] hover:text-[#FF4D1C]"
+                  >
+                    Cari Alternatif Mirip →
+                  </Link>
+                )}
+              </div>
+            )}
+
+            {/* Real Price Tracker Card (shows live data when tracked; simulated stays gated off) */}
+            {hasRealOrSimPriceCard && (
               <div className="mt-4">
-                <PriceHistoryCard shoe={shoe} variant="compact" />
+                <PriceHistoryCard
+                  shoe={shoe}
+                  variant="compact"
+                  mode={realRecord ? 'real' : 'simulated'}
+                />
               </div>
             )}
 
             {/* Primary Affiliate Buy CTAs */}
-            {shopeeOfficialStoreUrl ? (
+            {primaryStoreCta ? (
               <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <a
-                  href={shopeeOfficialStoreUrl}
+                  href={primaryStoreCta.url}
                   target="_blank"
                   rel="noopener noreferrer sponsored"
                   onClick={() =>
                     trackEvent('affiliate_click', {
-                      marketplace: 'shopee_official_store',
+                      marketplace: primaryStoreCta.marketplace,
                       slug: shoe.slug,
                       brand: shoe.brand,
                       priceIdr: shoe.priceIdr,
@@ -297,7 +366,7 @@ export function ShoeDetailModal({
                   }
                   className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-[#FF4D1C] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#E53E10]"
                 >
-                  Official Store Shopee
+                  {primaryStoreCta.label}
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
                 <a
@@ -343,7 +412,7 @@ export function ShoeDetailModal({
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-1 text-[10.5px] text-[#6E6E73]">
               <span className="inline-flex items-center gap-1">
                 <ShieldCheck className="h-3 w-3 shrink-0 text-[#059669]" aria-hidden="true" />
-                {PRICE_DISCLAIMER_SHORT} · {DATA_LAST_UPDATED_ID}
+                {realRecord ? 'Harga terpantau real' : PRICE_DISCLAIMER_SHORT} · {updatedLabel}
               </span>
             </div>
 

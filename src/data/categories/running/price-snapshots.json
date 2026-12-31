@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "lastRunAt": "2026-12-30T04:30:54.588Z",
+  "lastRunAt": "2026-12-31T11:41:24.978Z",
   "bySlug": {
     "910-nineten-haze-vision": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 499900,
         "source": "official_web",
         "inStock": true,
@@ -23,12 +23,22 @@
           "totalSizes": 9,
           "productUrl": "https://910.id/products/haze-vision-1-0-putih-biru-muda",
           "storeName": "910 Nineten Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 499900,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 9,
+          "totalSizes": 9,
+          "productUrl": "https://910.id/products/haze-vision-1-0-putih-biru-muda",
+          "storeName": "910 Nineten Official Web"
         }
       ]
     },
     "910-nineten-geist-ekiden": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 335930,
         "regularPriceIdr": 479900,
         "source": "official_web",
@@ -49,12 +59,23 @@
           "totalSizes": 10,
           "productUrl": "https://910.id/products/geist-ekiden-hitam-putih",
           "storeName": "910 Nineten Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 335930,
+          "regularPriceIdr": 479900,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 1,
+          "totalSizes": 10,
+          "productUrl": "https://910.id/products/geist-ekiden-hitam-putih",
+          "storeName": "910 Nineten Official Web"
         }
       ]
     },
     "910-nineten-hiroshi": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 749900,
         "source": "official_web",
         "inStock": true,
@@ -73,12 +94,22 @@
           "totalSizes": 10,
           "productUrl": "https://910.id/products/hiroshi-2-0-prysm-pack-putih-prisma",
           "storeName": "910 Nineten Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 749900,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 8,
+          "totalSizes": 10,
+          "productUrl": "https://910.id/products/hiroshi-2-0-prysm-pack-putih-prisma",
+          "storeName": "910 Nineten Official Web"
         }
       ]
     },
     "910-nineten-yuza-evo": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 599900,
         "source": "official_web",
         "inStock": true,
@@ -97,12 +128,22 @@
           "totalSizes": 10,
           "productUrl": "https://910.id/products/yuza-evo-merah-teracota-khaki",
           "storeName": "910 Nineten Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 599900,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 9,
+          "totalSizes": 10,
+          "productUrl": "https://910.id/products/yuza-evo-merah-teracota-khaki",
+          "storeName": "910 Nineten Official Web"
         }
       ]
     },
     "910-nineten-fuze-pro": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 2199900,
         "source": "official_web",
         "inStock": true,
@@ -121,16 +162,26 @@
           "totalSizes": 7,
           "productUrl": "https://910.id/products/geist-ekiden-elite-x-putih-hitam-merah",
           "storeName": "910 Nineten Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 2199900,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 7,
+          "totalSizes": 7,
+          "productUrl": "https://910.id/products/geist-ekiden-elite-x-putih-hitam-merah",
+          "storeName": "910 Nineten Official Web"
         }
       ]
     },
     "910-nineten-haze-2-0": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 549900,
         "source": "official_web",
         "inStock": true,
-        "availableSizes": 8,
+        "availableSizes": 4,
         "totalSizes": 9,
         "productUrl": "https://910.id/products/haze-2-0-putih-abu",
         "storeName": "910 Nineten Official Web"
@@ -145,12 +196,22 @@
           "totalSizes": 9,
           "productUrl": "https://910.id/products/haze-2-0-putih-abu",
           "storeName": "910 Nineten Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 549900,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 4,
+          "totalSizes": 9,
+          "productUrl": "https://910.id/products/haze-2-0-putih-abu",
+          "storeName": "910 Nineten Official Web"
         }
       ]
     },
     "910-nineten-haze-veloce": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 474435,
         "regularPriceIdr": 729900,
         "source": "official_web",
@@ -171,12 +232,23 @@
           "totalSizes": 8,
           "productUrl": "https://910.id/products/haze-veloce-burgundy-navy-merah",
           "storeName": "910 Nineten Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 474435,
+          "regularPriceIdr": 729900,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 7,
+          "totalSizes": 8,
+          "productUrl": "https://910.id/products/haze-veloce-burgundy-navy-merah",
+          "storeName": "910 Nineten Official Web"
         }
       ]
     },
     "910-nineten-haze-meridian": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 799900,
         "source": "official_web",
         "inStock": true,
@@ -195,12 +267,22 @@
           "totalSizes": 10,
           "productUrl": "https://910.id/products/haze-meridian-putih-gading-emas",
           "storeName": "910 Nineten Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 799900,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 10,
+          "totalSizes": 10,
+          "productUrl": "https://910.id/products/haze-meridian-putih-gading-emas",
+          "storeName": "910 Nineten Official Web"
         }
       ]
     },
     "910-nineten-haze-tempo-2-0": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 829900,
         "source": "official_web",
         "inStock": true,
@@ -219,12 +301,22 @@
           "totalSizes": 10,
           "productUrl": "https://910.id/products/haze-tempo-2-0-kuning-hijau-tourqoise-hitam",
           "storeName": "910 Nineten Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 829900,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 7,
+          "totalSizes": 10,
+          "productUrl": "https://910.id/products/haze-tempo-2-0-kuning-hijau-tourqoise-hitam",
+          "storeName": "910 Nineten Official Web"
         }
       ]
     },
     "910-nineten-geist-ekiden-elite-x2": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 1999900,
         "source": "official_web",
         "inStock": true,
@@ -243,12 +335,22 @@
           "totalSizes": 9,
           "productUrl": "https://910.id/products/geist-ekiden-elite-x2-putih-jingga-merah",
           "storeName": "910 Nineten Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 1999900,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 9,
+          "totalSizes": 9,
+          "productUrl": "https://910.id/products/geist-ekiden-elite-x2-putih-jingga-merah",
+          "storeName": "910 Nineten Official Web"
         }
       ]
     },
     "910-nineten-aurorun-stride": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 437940,
         "regularPriceIdr": 729900,
         "source": "official_web",
@@ -269,18 +371,29 @@
           "totalSizes": 8,
           "productUrl": "https://910.id/products/aurorun-stride-mint-hijau-tosca-putih",
           "storeName": "910 Nineten Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 437940,
+          "regularPriceIdr": 729900,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 8,
+          "totalSizes": 8,
+          "productUrl": "https://910.id/products/aurorun-stride-mint-hijau-tosca-putih",
+          "storeName": "910 Nineten Official Web"
         }
       ]
     },
     "910-nineten-yuza-mars-jezero": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 729900,
         "source": "official_web",
         "inStock": true,
-        "availableSizes": 6,
+        "availableSizes": 7,
         "totalSizes": 7,
-        "productUrl": "https://910.id/products/yuza-mars-jezero-cokelat-tan-khaki",
+        "productUrl": "https://910.id/products/yuza-mars-jezero-teal-orange-kuning",
         "storeName": "910 Nineten Official Web"
       },
       "history": [
@@ -293,12 +406,22 @@
           "totalSizes": 7,
           "productUrl": "https://910.id/products/yuza-mars-jezero-cokelat-tan-khaki",
           "storeName": "910 Nineten Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 729900,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 7,
+          "totalSizes": 7,
+          "productUrl": "https://910.id/products/yuza-mars-jezero-teal-orange-kuning",
+          "storeName": "910 Nineten Official Web"
         }
       ]
     },
     "910-nineten-haze-strike-pro": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 405930,
         "regularPriceIdr": 579900,
         "source": "official_web",
@@ -319,12 +442,23 @@
           "totalSizes": 10,
           "productUrl": "https://910.id/products/haze-strike-pro-putih-gading-hijau-tosca-hitam-copy",
           "storeName": "910 Nineten Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 405930,
+          "regularPriceIdr": 579900,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 10,
+          "totalSizes": 10,
+          "productUrl": "https://910.id/products/haze-strike-pro-putih-gading-hijau-tosca-hitam-copy",
+          "storeName": "910 Nineten Official Web"
         }
       ]
     },
     "910-nineten-yuza": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 449900,
         "source": "official_web",
         "inStock": true,
@@ -343,12 +477,22 @@
           "totalSizes": 7,
           "productUrl": "https://910.id/products/yuza-hijau-teal-hitam-abu-orange",
           "storeName": "910 Nineten Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 449900,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 1,
+          "totalSizes": 7,
+          "productUrl": "https://910.id/products/yuza-hijau-teal-hitam-abu-orange",
+          "storeName": "910 Nineten Official Web"
         }
       ]
     },
     "910-nineten-yuza-matterhorn-2-0": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 474435,
         "regularPriceIdr": 729900,
         "source": "official_web",
@@ -369,12 +513,23 @@
           "totalSizes": 10,
           "productUrl": "https://910.id/products/yuza-matterhorn-2-0-abu-putih-gading-hijau-tosca",
           "storeName": "910 Nineten Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 474435,
+          "regularPriceIdr": 729900,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 3,
+          "totalSizes": 10,
+          "productUrl": "https://910.id/products/yuza-matterhorn-2-0-abu-putih-gading-hijau-tosca",
+          "storeName": "910 Nineten Official Web"
         }
       ]
     },
     "910-nineten-haze-eternal": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 529900,
         "source": "official_web",
         "inStock": true,
@@ -393,12 +548,22 @@
           "totalSizes": 9,
           "productUrl": "https://910.id/products/haze-eternal-hitam-abu",
           "storeName": "910 Nineten Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 529900,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 7,
+          "totalSizes": 9,
+          "productUrl": "https://910.id/products/haze-eternal-hitam-abu",
+          "storeName": "910 Nineten Official Web"
         }
       ]
     },
     "910-nineten-fuuto-revenge": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 599900,
         "source": "official_web",
         "inStock": true,
@@ -417,17 +582,27 @@
           "totalSizes": 9,
           "productUrl": "https://910.id/products/fuuto-revenge-triple-black",
           "storeName": "910 Nineten Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 599900,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 8,
+          "totalSizes": 9,
+          "productUrl": "https://910.id/products/fuuto-revenge-triple-black",
+          "storeName": "910 Nineten Official Web"
         }
       ]
     },
     "mills-enermax-dynaplate": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 329400,
         "regularPriceIdr": 549000,
         "source": "official_web",
         "inStock": true,
-        "availableSizes": 2,
+        "availableSizes": 1,
         "totalSizes": 11,
         "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-enermax-dynaplate-white-black-off-white-9100710",
         "storeName": "Mills Official Web"
@@ -443,12 +618,23 @@
           "totalSizes": 11,
           "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-enermax-dynaplate-white-black-off-white-9100710",
           "storeName": "Mills Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 329400,
+          "regularPriceIdr": 549000,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 1,
+          "totalSizes": 11,
+          "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-enermax-dynaplate-white-black-off-white-9100710",
+          "storeName": "Mills Official Web"
         }
       ]
     },
     "mills-treximo-omega": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 244300,
         "regularPriceIdr": 349000,
         "source": "official_web",
@@ -469,12 +655,23 @@
           "totalSizes": 9,
           "productUrl": "https://mills.co.id/products/mills-treximo-omega-whitegold-9100103",
           "storeName": "Mills Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 244300,
+          "regularPriceIdr": 349000,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 7,
+          "totalSizes": 9,
+          "productUrl": "https://mills.co.id/products/mills-treximo-omega-whitegold-9100103",
+          "storeName": "Mills Official Web"
         }
       ]
     },
     "mills-enermax-cushion": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 479200,
         "regularPriceIdr": 599000,
         "source": "official_web",
@@ -495,12 +692,23 @@
           "totalSizes": 11,
           "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-enermax-cushion-m2-white-pine-green-purple-9104004",
           "storeName": "Mills Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 479200,
+          "regularPriceIdr": 599000,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 1,
+          "totalSizes": 11,
+          "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-enermax-cushion-m2-white-pine-green-purple-9104004",
+          "storeName": "Mills Official Web"
         }
       ]
     },
     "mills-enermax-fly": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 611100,
         "regularPriceIdr": 679000,
         "source": "official_web",
@@ -521,12 +729,23 @@
           "totalSizes": 8,
           "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-enerstrike-fly-m3-black-phantom-black-9108905",
           "storeName": "Mills Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 611100,
+          "regularPriceIdr": 679000,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 2,
+          "totalSizes": 8,
+          "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-enerstrike-fly-m3-black-phantom-black-9108905",
+          "storeName": "Mills Official Web"
         }
       ]
     },
     "mills-enerpro-r26": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 1299000,
         "source": "official_web",
         "inStock": true,
@@ -545,12 +764,22 @@
           "totalSizes": 8,
           "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-enerpro-r26-flash-yellow-black-9104603",
           "storeName": "Mills Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 1299000,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 8,
+          "totalSizes": 8,
+          "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-enerpro-r26-flash-yellow-black-9104603",
+          "storeName": "Mills Official Web"
         }
       ]
     },
     "mills-enerstrike-zenith-m2": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 629100,
         "regularPriceIdr": 699000,
         "source": "official_web",
@@ -571,12 +800,23 @@
           "totalSizes": 8,
           "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-enerstrike-zenith-m2-all-white-9106904",
           "storeName": "Mills Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 629100,
+          "regularPriceIdr": 699000,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 5,
+          "totalSizes": 8,
+          "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-enerstrike-zenith-m2-all-white-9106904",
+          "storeName": "Mills Official Web"
         }
       ]
     },
     "mills-dynaplate-rush-m2": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 649000,
         "source": "official_web",
         "inStock": true,
@@ -595,16 +835,26 @@
           "totalSizes": 11,
           "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-dynaplate-rush-m2-white-steel-blue-acid-green-9104906",
           "storeName": "Mills Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 649000,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 5,
+          "totalSizes": 11,
+          "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-dynaplate-rush-m2-white-steel-blue-acid-green-9104906",
+          "storeName": "Mills Official Web"
         }
       ]
     },
     "mills-treximo-fury": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 549000,
         "source": "official_web",
         "inStock": true,
-        "availableSizes": 4,
+        "availableSizes": 6,
         "totalSizes": 11,
         "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-treximo-fury-white-steel-blue-acid-green-9109602",
         "storeName": "Mills Official Web"
@@ -619,12 +869,22 @@
           "totalSizes": 11,
           "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-treximo-fury-white-steel-blue-acid-green-9109602",
           "storeName": "Mills Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 549000,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 6,
+          "totalSizes": 11,
+          "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-treximo-fury-white-steel-blue-acid-green-9109602",
+          "storeName": "Mills Official Web"
         }
       ]
     },
     "mills-treximo-wave": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 449000,
         "source": "official_web",
         "inStock": true,
@@ -643,12 +903,22 @@
           "totalSizes": 10,
           "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-treximo-wave-all-black-9108505",
           "storeName": "Mills Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 449000,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 6,
+          "totalSizes": 10,
+          "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-treximo-wave-all-black-9108505",
+          "storeName": "Mills Official Web"
         }
       ]
     },
     "mills-specter-2-0": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 349000,
         "source": "official_web",
         "inStock": true,
@@ -667,12 +937,22 @@
           "totalSizes": 11,
           "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-specter-2-0-all-black-9101505",
           "storeName": "Mills Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 349000,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 4,
+          "totalSizes": 11,
+          "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-specter-2-0-all-black-9101505",
+          "storeName": "Mills Official Web"
         }
       ]
     },
     "mills-treximo-saga-v2": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 224500,
         "regularPriceIdr": 449000,
         "source": "official_web",
@@ -685,6 +965,17 @@
       "history": [
         {
           "date": "2026-12-30",
+          "priceIdr": 224500,
+          "regularPriceIdr": 449000,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 1,
+          "totalSizes": 11,
+          "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-treximo-saga-v2-red-fiesta-black-neon-white-9101210",
+          "storeName": "Mills Official Web"
+        },
+        {
+          "date": "2026-12-31",
           "priceIdr": 224500,
           "regularPriceIdr": 449000,
           "source": "official_web",
@@ -724,7 +1015,7 @@
     },
     "mills-echo": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 314100,
         "regularPriceIdr": 349000,
         "source": "official_web",
@@ -745,12 +1036,23 @@
           "totalSizes": 11,
           "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-echo-triple-black-9702304",
           "storeName": "Mills Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 314100,
+          "regularPriceIdr": 349000,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 5,
+          "totalSizes": 11,
+          "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-echo-triple-black-9702304",
+          "storeName": "Mills Official Web"
         }
       ]
     },
     "mills-enermax-stream": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 324500,
         "regularPriceIdr": 649000,
         "source": "official_web",
@@ -771,17 +1073,28 @@
           "totalSizes": 11,
           "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-enermax-stream-black-magenta-white-9103203",
           "storeName": "Mills Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 324500,
+          "regularPriceIdr": 649000,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 1,
+          "totalSizes": 11,
+          "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-enermax-stream-black-magenta-white-9103203",
+          "storeName": "Mills Official Web"
         }
       ]
     },
     "mills-treximo-vision": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 319200,
         "regularPriceIdr": 399000,
         "source": "official_web",
         "inStock": true,
-        "availableSizes": 2,
+        "availableSizes": 1,
         "totalSizes": 11,
         "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-treximo-vision-all-white-9103411",
         "storeName": "Mills Official Web"
@@ -797,16 +1110,27 @@
           "totalSizes": 11,
           "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-treximo-vision-all-white-9103411",
           "storeName": "Mills Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 319200,
+          "regularPriceIdr": 399000,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 1,
+          "totalSizes": 11,
+          "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-treximo-vision-all-white-9103411",
+          "storeName": "Mills Official Web"
         }
       ]
     },
     "mills-treximo-axelo": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 499000,
         "source": "official_web",
         "inStock": true,
-        "availableSizes": 4,
+        "availableSizes": 5,
         "totalSizes": 11,
         "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-treximo-axelo-phantom-black-steel-grey-9109204",
         "storeName": "Mills Official Web"
@@ -821,12 +1145,22 @@
           "totalSizes": 11,
           "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-treximo-axelo-phantom-black-steel-grey-9109204",
           "storeName": "Mills Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 499000,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 5,
+          "totalSizes": 11,
+          "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-treximo-axelo-phantom-black-steel-grey-9109204",
+          "storeName": "Mills Official Web"
         }
       ]
     },
     "league-mask": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 214500,
         "regularPriceIdr": 429000,
         "source": "official_web",
@@ -847,12 +1181,23 @@
           "totalSizes": 11,
           "productUrl": "https://league-world.com/products/league-mask-w-grey-purple-sepatu-running-wanita",
           "storeName": "League Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 214500,
+          "regularPriceIdr": 429000,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 7,
+          "totalSizes": 11,
+          "productUrl": "https://league-world.com/products/league-mask-w-grey-purple-sepatu-running-wanita",
+          "storeName": "League Official Web"
         }
       ]
     },
     "league-kumo-2": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 559200,
         "regularPriceIdr": 699000,
         "source": "official_web",
@@ -873,12 +1218,23 @@
           "totalSizes": 10,
           "productUrl": "https://league-world.com/products/league-shoes-running-men-kumo-2-1020524074n",
           "storeName": "League Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 559200,
+          "regularPriceIdr": 699000,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 1,
+          "totalSizes": 10,
+          "productUrl": "https://league-world.com/products/league-shoes-running-men-kumo-2-1020524074n",
+          "storeName": "League Official Web"
         }
       ]
     },
     "skechers-go-run-max-road-6": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 2799000,
         "source": "official_web",
         "inStock": false,
@@ -897,12 +1253,22 @@
           "totalSizes": 7,
           "productUrl": "https://www.skechers.id/products/skechers-go-run-max-road-6-mens-sneakers-blue",
           "storeName": "Skechers ID Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 2799000,
+          "source": "official_web",
+          "inStock": false,
+          "availableSizes": 0,
+          "totalSizes": 7,
+          "productUrl": "https://www.skechers.id/products/skechers-go-run-max-road-6-mens-sneakers-blue",
+          "storeName": "Skechers ID Official Web"
         }
       ]
     },
     "skechers-max-cushioning-elite-2-0": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 1079400,
         "regularPriceIdr": 1799000,
         "source": "official_web",
@@ -923,12 +1289,23 @@
           "totalSizes": 7,
           "productUrl": "https://www.skechers.id/products/skechers-max-cushioning-elite-2-0-womens-running-shoes-white-1",
           "storeName": "Skechers ID Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 1079400,
+          "regularPriceIdr": 1799000,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 7,
+          "totalSizes": 7,
+          "productUrl": "https://www.skechers.id/products/skechers-max-cushioning-elite-2-0-womens-running-shoes-white-1",
+          "storeName": "Skechers ID Official Web"
         }
       ]
     },
     "spotec-venture": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 379900,
         "source": "official_web",
         "inStock": true,
@@ -947,12 +1324,22 @@
           "totalSizes": 10,
           "productUrl": "https://www.spotec.co.id/products/venture-putih-merah",
           "storeName": "Spotec Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 379900,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 10,
+          "totalSizes": 10,
+          "productUrl": "https://www.spotec.co.id/products/venture-putih-merah",
+          "storeName": "Spotec Official Web"
         }
       ]
     },
     "specs-coanda-sv": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 449880,
         "regularPriceIdr": 749800,
         "source": "official_web",
@@ -969,12 +1356,21 @@
           "inStock": true,
           "productUrl": "https://www.fisik.id/specs-sepatu-running-coanda-flymotion-subs1-ecru-fog-orchid-bouquet-spe1040218.html",
           "storeName": "Fisik Sport (Distributor Resmi)"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 449880,
+          "regularPriceIdr": 749800,
+          "source": "official_web",
+          "inStock": true,
+          "productUrl": "https://www.fisik.id/specs-sepatu-running-coanda-flymotion-subs1-ecru-fog-orchid-bouquet-spe1040218.html",
+          "storeName": "Fisik Sport (Distributor Resmi)"
         }
       ]
     },
     "specs-ignition-radar": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 399900,
         "regularPriceIdr": 799800,
         "source": "official_web",
@@ -991,12 +1387,21 @@
           "inStock": true,
           "productUrl": "https://www.fisik.id/specs-sepatu-running-ignition-streak-sv-subs1-white-knockout-pink-shocking-orange-spe1040152.html",
           "storeName": "Fisik Sport (Distributor Resmi)"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 399900,
+          "regularPriceIdr": 799800,
+          "source": "official_web",
+          "inStock": true,
+          "productUrl": "https://www.fisik.id/specs-sepatu-running-ignition-streak-sv-subs1-white-knockout-pink-shocking-orange-spe1040152.html",
+          "storeName": "Fisik Sport (Distributor Resmi)"
         }
       ]
     },
     "specs-airglide": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 359820,
         "regularPriceIdr": 399800,
         "source": "official_web",
@@ -1013,12 +1418,21 @@
           "inStock": true,
           "productUrl": "https://www.fisik.id/specs-sepatu-running-airglide-black-quiet-shade-white-spe1040269.html",
           "storeName": "Fisik Sport (Distributor Resmi)"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 359820,
+          "regularPriceIdr": 399800,
+          "source": "official_web",
+          "inStock": true,
+          "productUrl": "https://www.fisik.id/specs-sepatu-running-airglide-black-quiet-shade-white-spe1040269.html",
+          "storeName": "Fisik Sport (Distributor Resmi)"
         }
       ]
     },
     "kanky-story-honjo": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 268800,
         "regularPriceIdr": 358800,
         "source": "official_web",
@@ -1035,12 +1449,21 @@
           "inStock": true,
           "productUrl": "https://www.kanky.com/products/750189/sepatu-kanky-__-story-honjo",
           "storeName": "Kanky Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 268800,
+          "regularPriceIdr": 358800,
+          "source": "official_web",
+          "inStock": true,
+          "productUrl": "https://www.kanky.com/products/750189/sepatu-kanky-__-story-honjo",
+          "storeName": "Kanky Official Web"
         }
       ]
     },
     "kanky-story-honjo-v2": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 278800,
         "source": "official_web",
         "inStock": true,
@@ -1059,12 +1482,22 @@
           "totalSizes": 35,
           "productUrl": "https://www.kanky.com/products/854861/sepatu-kanky-__-story-honjo-v2",
           "storeName": "Kanky Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 278800,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 20,
+          "totalSizes": 35,
+          "productUrl": "https://www.kanky.com/products/854861/sepatu-kanky-__-story-honjo-v2",
+          "storeName": "Kanky Official Web"
         }
       ]
     },
     "kanky-solace": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 268800,
         "source": "official_web",
         "inStock": true,
@@ -1083,12 +1516,22 @@
           "totalSizes": 42,
           "productUrl": "https://www.kanky.com/products/750184/sepatu-kanky-__-solace",
           "storeName": "Kanky Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 268800,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 3,
+          "totalSizes": 42,
+          "productUrl": "https://www.kanky.com/products/750184/sepatu-kanky-__-solace",
+          "storeName": "Kanky Official Web"
         }
       ]
     },
     "kanky-story-gozen": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 228800,
         "source": "official_web",
         "inStock": true,
@@ -1107,12 +1550,22 @@
           "totalSizes": 36,
           "productUrl": "https://www.kanky.com/products/750172/sepatu-kanky-__-story-gozen",
           "storeName": "Kanky Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 228800,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 23,
+          "totalSizes": 36,
+          "productUrl": "https://www.kanky.com/products/750172/sepatu-kanky-__-story-gozen",
+          "storeName": "Kanky Official Web"
         }
       ]
     },
     "kanky-story-nobeta": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 268800,
         "regularPriceIdr": 388800,
         "source": "official_web",
@@ -1129,12 +1582,21 @@
           "inStock": true,
           "productUrl": "https://www.kanky.com/products/750206/sepatu-kanky-__-story-nobeta",
           "storeName": "Kanky Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 268800,
+          "regularPriceIdr": 388800,
+          "source": "official_web",
+          "inStock": true,
+          "productUrl": "https://www.kanky.com/products/750206/sepatu-kanky-__-story-nobeta",
+          "storeName": "Kanky Official Web"
         }
       ]
     },
     "ardiles-nfinity-sense-pro-2-0": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 849800,
         "source": "official_web",
         "inStock": true,
@@ -1153,12 +1615,22 @@
           "totalSizes": 18,
           "productUrl": "https://www.ardiles.co.id/products/912841/ardiles-nfinity-sense-pro-2.0-%7C-sepatu-running-karbon-dengan-power-fly-carbon-plate",
           "storeName": "Ardiles Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 849800,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 9,
+          "totalSizes": 18,
+          "productUrl": "https://www.ardiles.co.id/products/912841/ardiles-nfinity-sense-pro-2.0-%7C-sepatu-running-karbon-dengan-power-fly-carbon-plate",
+          "storeName": "Ardiles Official Web"
         }
       ]
     },
     "ardiles-nfinity-runactive": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 549800,
         "source": "official_web",
         "inStock": true,
@@ -1177,12 +1649,22 @@
           "totalSizes": 10,
           "productUrl": "https://www.ardiles.co.id/products/912839/ardiles-nfinity-runactive-%7C-sepatu-running-dengan-kenyamanan-upper-maksimal",
           "storeName": "Ardiles Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 549800,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 10,
+          "totalSizes": 10,
+          "productUrl": "https://www.ardiles.co.id/products/912839/ardiles-nfinity-runactive-%7C-sepatu-running-dengan-kenyamanan-upper-maksimal",
+          "storeName": "Ardiles Official Web"
         }
       ]
     },
     "ardiles-nfinity-helios": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 479800,
         "source": "official_web",
         "inStock": true,
@@ -1201,12 +1683,22 @@
           "totalSizes": 14,
           "productUrl": "https://www.ardiles.co.id/products/912838/ardiles-nfinity-helios-%7C-sepatu-running-multifungsi-dengan-cushioning-responsif",
           "storeName": "Ardiles Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 479800,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 8,
+          "totalSizes": 14,
+          "productUrl": "https://www.ardiles.co.id/products/912838/ardiles-nfinity-helios-%7C-sepatu-running-multifungsi-dengan-cushioning-responsif",
+          "storeName": "Ardiles Official Web"
         }
       ]
     },
     "brodo-active-inizio": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 311400,
         "source": "official_web",
         "inStock": true,
@@ -1225,12 +1717,22 @@
           "totalSizes": 6,
           "productUrl": "https://www.bro.do/products/820738/active-inizio-whisper-green",
           "storeName": "Brodo Official Web"
+        },
+        {
+          "date": "2026-12-31",
+          "priceIdr": 311400,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 1,
+          "totalSizes": 6,
+          "productUrl": "https://www.bro.do/products/820738/active-inizio-whisper-green",
+          "storeName": "Brodo Official Web"
         }
       ]
     },
     "brodo-active-venturi": {
       "latest": {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "priceIdr": 427400,
         "source": "official_web",
         "inStock": true,
@@ -1242,6 +1744,16 @@
       "history": [
         {
           "date": "2026-12-30",
+          "priceIdr": 427400,
+          "source": "official_web",
+          "inStock": true,
+          "availableSizes": 2,
+          "totalSizes": 9,
+          "productUrl": "https://www.bro.do/products/820469/brodo-__-running-shoes-active-venturi-white-sapphire",
+          "storeName": "Brodo Official Web"
+        },
+        {
+          "date": "2026-12-31",
           "priceIdr": 427400,
           "source": "official_web",
           "inStock": true,

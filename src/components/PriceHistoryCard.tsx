@@ -5,6 +5,7 @@ import { Bell, BellRing, ChevronDown, ChevronUp, ExternalLink, RotateCcw } from 
 import type { RunningShoe } from '@/lib/types';
 import { formatIdr, formatIdrShort, getEstimatedPriceRange } from '@/lib/format';
 import { trackEvent } from '@/lib/analytics';
+import { useWatchlist } from '@/context/WatchlistContext';
 import {
   PRICE_SOURCE_DISPLAY,
   WINDOW_SHORT_LABELS,
@@ -212,6 +213,8 @@ function PriceHistoryCardInner({
 }) {
   const isFull = variant === 'full';
   const isSimulated = mode === 'simulated';
+  const { getWatchItem, saveWatch } = useWatchlist();
+  const watchItem = getWatchItem(shoe.slug);
   const rawId = useId();
   const gradientId = `price-hist-grad-${rawId.replace(/:/g, '')}`;
   const plotRef = useRef<HTMLDivElement | null>(null);
@@ -760,6 +763,29 @@ function PriceHistoryCardInner({
               </div>
 
               <div className="flex items-center gap-1.5">
+                {!isSimulated && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      saveWatch(shoe.slug, targetPrice);
+                      trackEvent('watchlist_save_target', {
+                        slug: shoe.slug,
+                        targetPrice,
+                      });
+                    }}
+                    className={`inline-flex h-7 items-center gap-1 rounded-full px-3 text-[11px] font-semibold transition-colors ${
+                      watchItem && watchItem.targetPriceIdr === targetPrice
+                        ? 'bg-[#ECFDF5] text-[#047857] ring-1 ring-[#059669]/25'
+                        : 'bg-[#1D1D1F] text-white hover:bg-[#FF4D1C]'
+                    }`}
+                  >
+                    {watchItem && watchItem.targetPriceIdr === targetPrice
+                      ? 'Dipantau ✓'
+                      : watchItem
+                      ? 'Update Target'
+                      : 'Simpan Target'}
+                  </button>
+                )}
                 {isSimulated &&
                   (simulatedDropActive ? (
                     <button

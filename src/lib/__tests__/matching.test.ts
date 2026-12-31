@@ -59,10 +59,17 @@ import {
   analyzePriceHistory,
   evaluateTargetPrice,
   generateSimulatedPriceHistory,
+  getRealPriceHistoryPoints,
   getRealPriceRecord,
   getShoePriceHistory,
   hasRealPriceHistory,
 } from '@/lib/price-history';
+import {
+  draftsToCsv,
+  getPriorityQueueShoes,
+  mergeAdminDrafts,
+  parseSharedShopeeInput,
+} from '@/lib/admin-price-logger';
 import {
   getBeginnerPaceSummary,
   isDarkColorway,
@@ -890,10 +897,12 @@ describe('Availability filtering & real price tracker', () => {
     // Mizuno Neo Vista must not false-match Neo Vista 2
     expect(getRealPriceRecord('mizuno-neo-vista')).toBeNull();
 
-    // Day-1 single snapshot should not claim full multi-day chart history
+    // Single snapshot should not claim chart history; 2+ distinct dates enable real charts
     const omega = getShoeBySlug('mills-treximo-omega')!;
     expect(getRealPriceRecord(omega.slug)).not.toBeNull();
-    expect(hasRealPriceHistory(omega.slug)).toBe(false);
+    const omegaPoints = getRealPriceHistoryPoints(omega.slug);
+    expect(omegaPoints.length).toBeGreaterThanOrEqual(1);
+    expect(hasRealPriceHistory(omega.slug)).toBe(omegaPoints.length >= 2);
     expect(hasRealPriceHistory('non-existent-slug')).toBe(false);
 
     const syntheticRealSeries = [
@@ -913,6 +922,113 @@ describe('Availability filtering & real price tracker', () => {
     expect(analysis.verdict).toBe('great_deal');
   });
 });
+
+describe('Admin price logger pure helpers', () => {
+  it('parses Android Web Share Target Shopee payload into URL, price hint, and matched slug', () => {
+    const parsed = parseSharedShopeeInput(
+      {
+        title: 'Cek Ortuseight Hyperblast 2.1 Original',
+        text: 'Promo hari ini cuma Rp 549.000! https://s.shopee.co.id/abc123XYZ.',
+        url: '',
+      },
+      RUNNING_SHOES
+    );
+    expect(parsed.shopeeUrl).toBe('https://s.shopee.co.id/abc123XYZ');
+    expect(parsed.priceHintIdr).toBe(549_000);
+    expect(parsed.matchedSlug).toBe('ortuseight-hyperblast-2-1');
+  });
+
+  it('merges admin drafts cleanly, preserving older history, preferring shopee_manual, and keeping price invariants', () => {
+    const shoe = getShoeBySlug('mills-treximo-omega')!;
+    const testDate = shoe.priceUpdatedAt ?? '2026-12-31';
+    const baseSnapshots = {
+      schemaVersion: 1,
+      lastRunAt: `${testDate}T00:00:00Z`,
+      bySlug: {
+        [shoe.slug]: {
+          latest: {
+            date: testDate,
+            priceIdr: 244_300,
+            regularPriceIdr: 349_000,
+            source: 'official_web' as const,
+            inStock: true,
+          },
+          history: [
+            {
+              date: testDate,
+              priceIdr: 244_300,
+              regularPriceIdr: 349_000,
+              source: 'official_web' as const,
+              inStock: true,
+            },
+          ],
+        },
+      },
+    };
+
+    const { nextShoes, nextSnapshots, appliedCount } = mergeAdminDrafts(
+      RUNNING_SHOES,
+      baseSnapshots,
+      [
+        {
+          slug: shoe.slug,
+          date: testDate,
+          priceIdr: 229_000,
+          regularPriceIdr: 349_000,
+          source: 'shopee_manual',
+          inStock: true,
+          shopeeUrl: 'https://s.shopee.co.id/testOmega123',
+          availability: 'available',
+          note: 'Flash Sale',
+          updatedAtIso: `${testDate}T10:00:00Z`,
+        },
+      ]
+    );
+
+    expect(appliedCount).toBe(1);
+    const updatedShoe = nextShoes.find((s) => s.slug === shoe.slug)!;
+    expect(updatedShoe.buyLinks.shopeeUrl).toBe('https://s.shopee.co.id/testOmega123');
+    expect(updatedShoe.priceSource).toBe('shopee_manual');
+    if (updatedShoe.priceMinIdr !== undefined) {
+      expect(updatedShoe.priceMinIdr).toBeLessThanOrEqual(updatedShoe.priceIdr);
+    }
+    if (updatedShoe.priceMaxIdr !== undefined) {
+      expect(updatedShoe.priceMaxIdr).toBeGreaterThanOrEqual(updatedShoe.priceIdr);
+    }
+
+    const updatedRec = nextSnapshots.bySlug[shoe.slug];
+    expect(updatedRec.history.length).toBe(2);
+    expect(updatedRec.latest.source).toBe('shopee_manual');
+    expect(updatedRec.latest.priceIdr).toBe(229_000);
+  });
+
+  it('exports RFC-4180 escaped CSV and builds active Shopee priority queue excluding discontinued', () => {
+    const csv = draftsToCsv([
+      {
+        slug: 'ortuseight-hyperblast-2-1',
+        date: '2026-12-31',
+        priceIdr: 549_000,
+        regularPriceIdr: 649_000,
+        source: 'shopee_manual',
+        inStock: true,
+        shopeeUrl: 'https://s.shopee.co.id/xyz',
+        availability: 'available',
+        note: 'Payday, "Live" Promo',
+        updatedAtIso: '2026-12-31T00:00:00Z',
+      },
+    ]);
+    const lines = csv.split('\n');
+    expect(lines[0]).toBe(
+      'slug,date,priceIdr,regularPriceIdr,source,inStock,shopeeUrl,availability,replacedBySlug,note'
+    );
+    expect(lines[1]).toContain('"Payday, ""Live"" Promo"');
+
+    const queue = getPriorityQueueShoes(RUNNING_SHOES, {}, 'priority_shopee');
+    expect(queue.some((s) => s.slug === 'mills-enermax-nanoknit')).toBe(false);
+    expect(queue.length).toBeGreaterThan(100);
+  });
+});
+
 
 
 

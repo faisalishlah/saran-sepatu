@@ -3,6 +3,8 @@ import Script from 'next/script';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { CompareProvider } from '@/context/CompareContext';
+import { PwaProvider } from '@/context/PwaContext';
+import { WatchlistProvider } from '@/context/WatchlistContext';
 import { TopNav } from '@/components/TopNav';
 import { GlobalSearchModal } from '@/components/GlobalSearchModal';
 import { CompareTray } from '@/components/CompareTray';
@@ -33,6 +35,16 @@ export const metadata: Metadata = {
     template: '%s · Saran Sepatu',
   },
   description: `Temukan sepatu lari terbaik lewat peta koordinat Harga × Berat & Bantalan dari ${TOTAL_SHOES} model di ${TOTAL_BRANDS} brand lokal Indonesia (Ortuseight, 910, Mills, Kanky, Ardiles, Specs, League, Eagle, Spotec, Unerd) dan global. Lengkap untuk budget Rp 300rb–Rp 500rb, kaki lebar, berdiri lama, panduan ukuran, dan tautan Official Store.`,
+  manifest: '/manifest.webmanifest',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'Saran Sepatu',
+  },
+  icons: {
+    icon: '/icon.svg',
+    apple: '/icons/apple-touch-icon.png',
+  },
   keywords: [
     'sepatu lari',
     'rekomendasi sepatu lari',
@@ -142,18 +154,22 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </>
         )}
 
-        <CompareProvider>
-          <a
-            href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-[#1D1D1F] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white focus:shadow-lg focus:outline-none"
-          >
-            Langsung ke konten utama
-          </a>
-          <TopNav />
-          <div id="main-content" className="pt-14">{children}</div>
-          <GlobalSearchModal />
-          <CompareTray />
-        </CompareProvider>
+        <PwaProvider>
+          <WatchlistProvider>
+            <CompareProvider>
+              <a
+                href="#main-content"
+                className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-[#1D1D1F] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white focus:shadow-lg focus:outline-none"
+              >
+                Langsung ke konten utama
+              </a>
+              <TopNav />
+              <div id="main-content" className="pt-14">{children}</div>
+              <GlobalSearchModal />
+              <CompareTray />
+            </CompareProvider>
+          </WatchlistProvider>
+        </PwaProvider>
       </body>
     </html>
   );

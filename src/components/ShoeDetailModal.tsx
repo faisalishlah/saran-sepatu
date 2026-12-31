@@ -13,6 +13,8 @@ import {
   AlertTriangle,
   Ruler,
   ShieldCheck,
+  Bell,
+  BellRing,
 } from 'lucide-react';
 import type { MatchBadge, RunningShoe } from '@/lib/types';
 import { ShoeVisual } from './ShoeVisual';
@@ -26,6 +28,7 @@ import {
 import { getShoeBySlug } from '@/data/categories/running';
 import { getBeginnerPaceSummary } from '@/lib/shoe-insights';
 import { useCompare } from '@/context/CompareContext';
+import { useWatchlist } from '@/context/WatchlistContext';
 import {
   getShopeeAuthorizedStoreLink,
   getShopeeLink,
@@ -64,6 +67,7 @@ export function ShoeDetailModal({
   onClose,
 }: ShoeDetailModalProps) {
   const { isInCompare, toggleCompare } = useCompare();
+  const { isWatched, toggleWatch } = useWatchlist();
   const [activeTab, setActiveTab] = useState<'overview' | 'specs'>('overview');
   const scrollBodyRef = useRef<HTMLDivElement>(null);
 
@@ -94,6 +98,7 @@ export function ShoeDetailModal({
   if (!shoe) return null;
 
   const compared = isInCompare(shoe.slug);
+  const watched = isWatched(shoe.slug);
   const shopeeUrl = getShopeeLink(shoe);
   const hasDirectShopeeProduct = Boolean(shoe.buyLinks.shopeeUrl);
   const shopeeOfficialStoreUrl = hasDirectShopeeProduct
@@ -420,6 +425,22 @@ export function ShoeDetailModal({
             <div className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:items-center">
               <button
                 type="button"
+                onClick={() => toggleWatch(shoe.slug)}
+                className={`inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold transition-colors sm:flex-1 ${
+                  watched
+                    ? 'bg-[#ECFDF5] text-[#047857] ring-1 ring-[#059669]/25'
+                    : 'bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#E8E8ED]'
+                }`}
+              >
+                {watched ? (
+                  <BellRing className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  <Bell className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                {watched ? 'Dipantau' : 'Pantau'}
+              </button>
+              <button
+                type="button"
                 onClick={() => toggleCompare(shoe.slug)}
                 className={`inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold transition-colors sm:flex-1 ${
                   compared
@@ -432,7 +453,7 @@ export function ShoeDetailModal({
                 ) : (
                   <Scale className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
-                {compared ? 'Dibandingkan' : 'Bandingkan'}
+                {compared ? 'Banding' : 'Bandingkan'}
               </button>
               <Link
                 href={`/mirip/?shoe=${shoe.slug}`}
@@ -440,14 +461,14 @@ export function ShoeDetailModal({
                 className="inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#F5F5F7] px-3 text-xs font-semibold text-[#1D1D1F] transition-colors hover:bg-[#E8E8ED] sm:flex-1"
               >
                 <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
-                Cari Mirip
+                Mirip
               </Link>
               <Link
                 href={`/sepatu/${shoe.slug}`}
                 onClick={onClose}
-                className="col-span-2 inline-flex h-10 items-center justify-center gap-1 whitespace-nowrap rounded-full bg-[#FFF4F0] px-3.5 text-xs font-semibold text-[#FF4D1C] transition-colors hover:bg-[#FFE9E1] sm:col-span-1 sm:bg-transparent sm:hover:bg-[#FFF1ED]"
+                className="inline-flex h-10 items-center justify-center gap-1 whitespace-nowrap rounded-full bg-[#FFF4F0] px-3.5 text-xs font-semibold text-[#FF4D1C] transition-colors hover:bg-[#FFE9E1] sm:bg-transparent sm:hover:bg-[#FFF1ED]"
               >
-                <span className="sm:hidden">Halaman Detail</span>
+                <span className="sm:hidden">Detail</span>
                 <span className="hidden sm:inline">Detail</span>
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>

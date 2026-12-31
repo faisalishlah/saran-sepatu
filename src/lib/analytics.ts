@@ -13,7 +13,9 @@ export type AnalyticsEventName =
   | 'share_whatsapp'
   | 'price_history_window'
   | 'price_target_simulate'
-  | 'duel_complete';
+  | 'duel_complete'
+  | 'watchlist_save_target'
+  | 'pwa_install_click';
 
 export type AnalyticsPayload = Record<string, string | number | boolean | null | undefined>;
 

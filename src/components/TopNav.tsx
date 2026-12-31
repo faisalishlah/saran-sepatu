@@ -16,12 +16,21 @@ import {
   Grid2X2,
   BookOpen,
   Scale,
+  Bell,
 } from 'lucide-react';
 import { useCompare } from '@/context/CompareContext';
+import { useWatchlist } from '@/context/WatchlistContext';
 import { getEnabledCategories } from '@/data/categories/registry';
 import { BrandLogo } from '@/components/BrandLogo';
 
 const TOOL_ITEMS = [
+  {
+    href: '/pantauan',
+    matchPath: '/pantauan',
+    label: 'Pantauan Harga',
+    description: 'Watchlist, target & promo real',
+    icon: Bell,
+  },
   {
     href: '/rotasi',
     matchPath: '/rotasi',
@@ -48,6 +57,7 @@ const TOOL_ITEMS = [
 export function TopNav() {
   const pathname = usePathname();
   const { compareSlugs, openSearch, isSearchOpen } = useCompare();
+  const { items: watchItems, reachedCount } = useWatchlist();
   const [toolsOpen, setToolsOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const toolsContainerRef = useRef<HTMLDivElement>(null);
@@ -256,6 +266,9 @@ export function TopNav() {
                 }`}
               >
                 <span>Alat</span>
+                {reachedCount > 0 && (
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" aria-label="Ada target harga tercapai" />
+                )}
                 <ChevronDown
                   className={`h-3.5 w-3.5 transition-transform duration-200 ${
                     toolsOpen ? 'rotate-180 text-[#1D1D1F]' : ''
@@ -273,6 +286,7 @@ export function TopNav() {
                   {TOOL_ITEMS.map((item) => {
                     const active = isActive(item.matchPath);
                     const Icon = item.icon;
+                    const isWatch = item.matchPath === '/pantauan' && watchItems.length > 0;
                     return (
                       <Link
                         key={item.href}
@@ -302,6 +316,15 @@ export function TopNav() {
                             {item.description}
                           </span>
                         </span>
+                        {isWatch && (
+                          <span
+                            className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 font-mono text-[10px] font-bold text-white ${
+                              reachedCount > 0 ? 'bg-[#059669]' : 'bg-[#1D1D1F]'
+                            }`}
+                          >
+                            {watchItems.length}
+                          </span>
+                        )}
                         {active && (
                           <Check
                             className="h-4 w-4 shrink-0 text-[#FF4D1C]"
@@ -351,9 +374,13 @@ export function TopNav() {
             ) : (
               <Menu className="h-4 w-4" aria-hidden="true" />
             )}
-            {!mobileMenuOpen && compareSlugs.length > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#FF4D1C] px-1 font-mono text-[9.5px] font-bold text-white ring-2 ring-white">
-                {compareSlugs.length}
+            {!mobileMenuOpen && (compareSlugs.length > 0 || reachedCount > 0) && (
+              <span
+                className={`absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 font-mono text-[9.5px] font-bold text-white ring-2 ring-white ${
+                  compareSlugs.length > 0 ? 'bg-[#FF4D1C]' : 'bg-[#059669]'
+                }`}
+              >
+                {compareSlugs.length > 0 ? compareSlugs.length : reachedCount}
               </span>
             )}
           </button>
@@ -434,6 +461,7 @@ export function TopNav() {
               {TOOL_ITEMS.map((item) => {
                 const active = isActive(item.matchPath);
                 const Icon = item.icon;
+                const isWatch = item.matchPath === '/pantauan' && watchItems.length > 0;
                 return (
                   <Link
                     key={item.href}
@@ -463,6 +491,15 @@ export function TopNav() {
                         {item.description}
                       </span>
                     </span>
+                    {isWatch && (
+                      <span
+                        className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 font-mono text-[10px] font-bold text-white ${
+                          reachedCount > 0 ? 'bg-[#059669]' : 'bg-[#1D1D1F]'
+                        }`}
+                      >
+                        {watchItems.length}
+                      </span>
+                    )}
                     {active && (
                       <Check
                         className="h-4 w-4 shrink-0 text-[#FF4D1C]"

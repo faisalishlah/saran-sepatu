@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ExternalLink, Scale, Check, Shuffle, ShieldCheck } from 'lucide-react';
+import { ExternalLink, Scale, Check, Shuffle, ShieldCheck, Bell, BellRing } from 'lucide-react';
 import type { RunningShoe } from '@/lib/types';
 import {
   MARKETPLACE_SAFETY_TIP,
@@ -12,6 +12,7 @@ import {
 } from '@/lib/affiliate';
 import { trackEvent } from '@/lib/analytics';
 import { useCompare } from '@/context/CompareContext';
+import { useWatchlist } from '@/context/WatchlistContext';
 
 export function TrackedShopeeLink({
   href,
@@ -52,7 +53,9 @@ export function TrackedShopeeLink({
 
 export function ShoePageActions({ shoe }: { shoe: RunningShoe }) {
   const { isInCompare, toggleCompare } = useCompare();
+  const { isWatched, toggleWatch } = useWatchlist();
   const compared = isInCompare(shoe.slug);
+  const watched = isWatched(shoe.slug);
   const shopeeUrl = getShopeeLink(shoe);
   const hasDirectShopeeProduct = Boolean(shoe.buyLinks.shopeeUrl);
   const shopeeOfficialStoreUrl = hasDirectShopeeProduct
@@ -119,25 +122,37 @@ export function ShoePageActions({ shoe }: { shoe: RunningShoe }) {
         </span>
       </div>
 
-      <div className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-2">
+      <div className="grid grid-cols-3 gap-2 pt-1">
+        <button
+          type="button"
+          onClick={() => toggleWatch(shoe.slug)}
+          className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors ${
+            watched
+              ? 'bg-[#ECFDF5] text-[#047857] ring-1 ring-[#059669]/25'
+              : 'bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#E8E8ED]'
+          }`}
+        >
+          {watched ? <BellRing className="h-3.5 w-3.5" /> : <Bell className="h-3.5 w-3.5" />}
+          {watched ? 'Dipantau' : 'Pantau'}
+        </button>
         <button
           type="button"
           onClick={() => toggleCompare(shoe.slug)}
-          className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors ${
+          className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors ${
             compared
               ? 'bg-[#1D1D1F] text-white'
               : 'bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#E8E8ED]'
           }`}
         >
           {compared ? <Check className="h-3.5 w-3.5" /> : <Scale className="h-3.5 w-3.5" />}
-          {compared ? 'Dibandingkan' : 'Bandingkan'}
+          {compared ? 'Banding' : 'Bandingkan'}
         </button>
         <Link
           href={`/mirip/?shoe=${shoe.slug}`}
-          className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#F5F5F7] px-4 text-xs font-semibold text-[#1D1D1F] transition-colors hover:bg-[#E8E8ED]"
+          className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#F5F5F7] px-3 text-xs font-semibold text-[#1D1D1F] transition-colors hover:bg-[#E8E8ED]"
         >
           <Shuffle className="h-3.5 w-3.5" />
-          Cari Mirip
+          Mirip
         </Link>
       </div>
     </div>

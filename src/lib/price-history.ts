@@ -56,7 +56,7 @@ export interface RealShoePriceRecord {
   history: RealPricePoint[];
 }
 
-interface RealPriceSnapshotFile {
+export interface RealPriceSnapshotFile {
   schemaVersion: number;
   lastRunAt: string | null;
   bySlug: Record<string, RealShoePriceRecord>;

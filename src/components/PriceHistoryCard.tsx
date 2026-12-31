@@ -172,14 +172,18 @@ function RealPriceDayOneCard({
           {latest.inStock
             ? hasSizeCounts
               ? `Tersedia · ${latest.availableSizes}/${latest.totalSizes} ukuran`
-              : 'Tersedia di Web Resmi'
-            : 'Stok web resmi habis'}
+              : latest.source === 'official_web'
+              ? 'Tersedia di Web Resmi'
+              : 'Tersedia di Shopee'
+            : latest.source === 'official_web'
+            ? 'Stok web resmi habis'
+            : 'Stok Shopee habis'}
         </span>
       </div>
 
       <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6E6E73]">
         <span>Grafik tren harga otomatis muncul mulai hari ke-2 pantauan.</span>
-        {latest.productUrl && (
+        {latest.source === 'official_web' && latest.productUrl && (
           <a
             href={latest.productUrl}
             target="_blank"

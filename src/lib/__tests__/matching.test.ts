@@ -65,8 +65,11 @@ import {
   hasRealPriceHistory,
 } from '@/lib/price-history';
 import {
+  buildBraveBookmarkletCode,
   draftsToCsv,
   getPriorityQueueShoes,
+  isPlainShopeeProductUrl,
+  isShopeeAffiliateUrl,
   mergeAdminDrafts,
   parseSharedShopeeInput,
 } from '@/lib/admin-price-logger';
@@ -1026,6 +1029,92 @@ describe('Admin price logger pure helpers', () => {
     const queue = getPriorityQueueShoes(RUNNING_SHOES, {}, 'priority_shopee');
     expect(queue.some((s) => s.slug === 'mills-enermax-nanoknit')).toBe(false);
     expect(queue.length).toBeGreaterThan(100);
+  });
+
+  it('classifies Shopee affiliate links separately from plain Shopee product URLs', () => {
+    expect(isShopeeAffiliateUrl('https://s.shopee.co.id/abc123')).toBe(true);
+    expect(isShopeeAffiliateUrl('https://shope.ee/xyz789')).toBe(true);
+    expect(
+      isShopeeAffiliateUrl('https://shopee.co.id/item-i.1.2?utm_medium=affiliates&af_siteid=1')
+    ).toBe(true);
+    expect(
+      isShopeeAffiliateUrl('https://shopee.co.id/Ortuseight-Hyperblast-2.1-i.123.456?sp_atk=abc')
+    ).toBe(false);
+
+    expect(
+      isPlainShopeeProductUrl('https://shopee.co.id/Ortuseight-Hyperblast-2.1-i.123.456?sp_atk=abc')
+    ).toBe(true);
+    expect(isPlainShopeeProductUrl('https://m.shopee.co.id/product-i.12.34')).toBe(true);
+    expect(isPlainShopeeProductUrl('https://s.shopee.co.id/abc123')).toBe(false);
+    expect(isPlainShopeeProductUrl('https://www.kanky.com/products/123')).toBe(false);
+  });
+
+  it('parses Brave Bookmarklet params, strips tracking noise, and matches via URL slug fallback', () => {
+    const parsed = parseSharedShopeeInput(
+      {
+        from: 'bookmarklet',
+        title: 'Jual Sepatu Lari Terbaik | Shopee Indonesia',
+        price: '549000',
+        regularPrice: '699000',
+        stock: 'out',
+        url: 'https://shopee.co.id/Ortuseight-Hyperblast-2.1-i.12345.67890?sp_atk=noise&xptdk=123',
+      },
+      RUNNING_SHOES
+    );
+    expect(parsed.matchedSlug).toBe('ortuseight-hyperblast-2-1');
+    expect(parsed.priceHintIdr).toBe(549_000);
+    expect(parsed.regularPriceHintIdr).toBe(699_000);
+    expect(parsed.availabilityHint).toBe('discontinued');
+    expect(parsed.sourceHint).toBe('shopee_manual');
+    expect(parsed.shopeeUrl).toBeUndefined();
+    expect(parsed.productUrl).toBe(
+      'https://shopee.co.id/Ortuseight-Hyperblast-2.1-i.12345.67890'
+    );
+  });
+
+  it('never overwrites an existing s.shopee.co.id affiliate link with a plain Shopee URL', () => {
+    const target = getShoeBySlug('ortuseight-hyperblast-2-1')!;
+    const shoesWithAffiliate = RUNNING_SHOES.map((s) =>
+      s.slug === target.slug
+        ? { ...s, buyLinks: { ...s.buyLinks, shopeeUrl: 'https://s.shopee.co.id/KEEP_ME' } }
+        : s
+    );
+    const { nextShoes, nextSnapshots, appliedCount } = mergeAdminDrafts(
+      shoesWithAffiliate,
+      { schemaVersion: 1, lastRunAt: '2026-12-30T00:00:00Z', bySlug: {} },
+      [
+        {
+          slug: target.slug,
+          date: '2026-12-31',
+          priceIdr: 549_000,
+          regularPriceIdr: 649_000,
+          source: 'shopee_manual',
+          inStock: true,
+          productUrl: 'https://shopee.co.id/Ortuseight-Hyperblast-2.1-i.11.22?sp_atk=x',
+          shopeeUrl: 'https://shopee.co.id/Ortuseight-Hyperblast-2.1-i.11.22?sp_atk=y',
+          availability: 'available',
+          updatedAtIso: '2026-12-31T08:00:00Z',
+        },
+      ]
+    );
+    expect(appliedCount).toBe(1);
+    const updatedShoe = nextShoes.find((s) => s.slug === target.slug)!;
+    expect(updatedShoe.buyLinks.shopeeUrl).toBe('https://s.shopee.co.id/KEEP_ME');
+    expect(nextSnapshots.bySlug[target.slug].latest.productUrl).toBe(
+      'https://shopee.co.id/Ortuseight-Hyperblast-2.1-i.11.22'
+    );
+  });
+
+  it('builds a compact, safe, parseable Brave Mobile bookmarklet URL', () => {
+    const code = buildBraveBookmarkletCode('https://saransepatu.id');
+    expect(code.startsWith('javascript:')).toBe(true);
+    expect(code.includes('\n')).toBe(false);
+    expect(code.includes('//')).toBe(false);
+    expect(code.includes('%')).toBe(false);
+    expect(code.includes('[.,]0+$')).toBe(false);
+    expect(code.includes('[|-–—]')).toBe(false);
+    expect(Buffer.byteLength(code, 'utf8')).toBeLessThan(2048);
+    expect(() => new Function(code.slice('javascript:'.length))).not.toThrow();
   });
 });
 

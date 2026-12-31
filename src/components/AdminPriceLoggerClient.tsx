@@ -6,8 +6,11 @@ import Link from 'next/link';
 import {
   ArrowLeft,
   ArrowRight,
+  Bookmark,
   Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   ClipboardPaste,
   Copy,
   Download,
@@ -23,9 +26,12 @@ import {
 import rawPriceSnapshots from '@/data/categories/running/price-snapshots.json';
 import { RUNNING_SHOES, getShoeBySlug } from '@/data/categories/running';
 import {
+  buildBraveBookmarkletCode,
   draftsToCsv,
   getJakartaTodayIso,
   getPriorityQueueShoes,
+  getSavedTrackingUrl,
+  isPlainShopeeProductUrl,
   parseSharedShopeeInput,
   type AdminPriceDraft,
   type QueueFilterKey,
@@ -40,7 +46,11 @@ import {
   getShopeeLink,
   getShopeeOfficialStoreLink,
 } from '@/lib/affiliate';
-import { formatIsoDateId, type RealPriceSnapshotFile } from '@/lib/price-history';
+import {
+  formatIsoDateId,
+  type RealPriceSnapshotFile,
+  type RealPriceSource,
+} from '@/lib/price-history';
 import { formatIdr, formatPriceRange } from '@/lib/format';
 import type { RunningShoe, ShoeAvailability } from '@/lib/types';
 import { ShoeVisual } from '@/components/ShoeVisual';
@@ -66,6 +76,15 @@ const QUEUE_TABS: { key: QueueFilterKey; label: string }[] = [
 
 const NOTE_CHIPS = ['Harga Normal', 'Flash Sale', 'Payday Sale', 'Tanggal Kembar'];
 
+interface PendingCapture {
+  priceIdr?: number;
+  regularPriceIdr?: number;
+  productUrl?: string;
+  shopeeUrl?: string;
+  availabilityHint?: ShoeAvailability;
+  sourceHint?: RealPriceSource;
+}
+
 function getStoreActionInfo(shoe: RunningShoe): { url: string; label: string } {
   const official = getShopeeOfficialStoreLink(shoe);
   if (official) return { url: official, label: 'Official Store Shopee' };
@@ -90,13 +109,17 @@ export function AdminPriceLoggerClient() {
   const [ghConfig, setGhConfig] = useState<GitHubSyncConfig>(DEFAULT_GH_CONFIG);
   const [hydrated, setHydrated] = useState(false);
 
-  // Share target state
+  // Share target / Bookmarklet state
   const [shareBanner, setShareBanner] = useState<string | null>(null);
+  const [pendingCapture, setPendingCapture] = useState<PendingCapture | null>(null);
 
   // Form fields
   const [priceInput, setPriceInput] = useState('');
   const [regularPriceInput, setRegularPriceInput] = useState('');
+  const [trackingUrlInput, setTrackingUrlInput] = useState('');
   const [shopeeUrlInput, setShopeeUrlInput] = useState('');
+  const [sourceInput, setSourceInput] = useState<RealPriceSource>('shopee_manual');
+  const [showAffiliateField, setShowAffiliateField] = useState(false);
   const [availability, setAvailability] = useState<ShoeAvailability>('available');
   const [replacedBySlug, setReplacedBySlug] = useState('');
   const [noteInput, setNoteInput] = useState('');
@@ -104,6 +127,8 @@ export function AdminPriceLoggerClient() {
   // Status feedback
   const [toast, setToast] = useState<string | null>(null);
   const [copiedCsv, setCopiedCsv] = useState(false);
+  const [copiedBookmarklet, setCopiedBookmarklet] = useState(false);
+  const [showBookmarkletCode, setShowBookmarkletCode] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [syncResult, setSyncResult] = useState<{
     ok: boolean;
@@ -112,6 +137,11 @@ export function AdminPriceLoggerClient() {
   } | null>(null);
   const [testingConn, setTestingConn] = useState(false);
   const [connStatus, setConnStatus] = useState<{ ok: boolean; message: string } | null>(null);
+
+  const bookmarkletCode = useMemo(
+    () => buildBraveBookmarkletCode('https://saransepatu.id'),
+    []
+  );
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -185,10 +215,15 @@ export function AdminPriceLoggerClient() {
   );
 
   const loadShoeIntoForm = (shoe: RunningShoe, existing?: AdminPriceDraft) => {
+    setShowAffiliateField(false);
     if (existing) {
       setPriceInput(String(existing.priceIdr));
       setRegularPriceInput(existing.regularPriceIdr ? String(existing.regularPriceIdr) : '');
+      setTrackingUrlInput(
+        existing.productUrl ?? getSavedTrackingUrl(shoe.slug, SNAPSHOTS_FILE.bySlug ?? {}) ?? ''
+      );
       setShopeeUrlInput(existing.shopeeUrl ?? shoe.buyLinks.shopeeUrl ?? '');
+      setSourceInput(existing.source ?? 'shopee_manual');
       setAvailability(existing.availability ?? (existing.inStock ? 'available' : 'discontinued'));
       setReplacedBySlug(existing.replacedBySlug ?? shoe.replacedBySlug ?? '');
       setNoteInput(existing.note ?? '');
@@ -202,16 +237,26 @@ export function AdminPriceLoggerClient() {
         ? String(latest.regularPriceIdr)
         : ''
     );
+    setTrackingUrlInput(getSavedTrackingUrl(shoe.slug, SNAPSHOTS_FILE.bySlug ?? {}) ?? '');
     setShopeeUrlInput(shoe.buyLinks.shopeeUrl ?? '');
+    setSourceInput('shopee_manual');
     setAvailability(shoe.availability ?? 'available');
     setReplacedBySlug(shoe.replacedBySlug ?? '');
     setNoteInput('');
   };
 
-  // Sync form when switching activeShoe manually (avoid wiping Share Target prefill)
+  // Sync form when switching activeShoe manually (avoid wiping Share Target / Bookmarklet prefill)
   const lastLoadedSlugRef = useRef<string>('');
   useEffect(() => {
-    if (!hydrated || shareHandledRef.current === false && (searchParams.get('url') || searchParams.get('text') || searchParams.get('title'))) {
+    const hasIncomingParams = Boolean(
+      searchParams.get('url') ||
+        searchParams.get('text') ||
+        searchParams.get('title') ||
+        searchParams.get('price') ||
+        searchParams.get('regularPrice') ||
+        searchParams.get('stock')
+    );
+    if (!hydrated || (shareHandledRef.current === false && hasIncomingParams)) {
       return;
     }
     if (lastLoadedSlugRef.current === activeShoe.slug) return;
@@ -219,22 +264,27 @@ export function AdminPriceLoggerClient() {
     loadShoeIntoForm(activeShoe, drafts.find((d) => d.slug === activeShoe.slug));
   }, [activeShoe, drafts, hydrated, searchParams]);
 
-  // Handle Android Web Share Target & direct ?slug= link once on mount
+  // Handle Android Web Share Target, Brave Bookmarklet, & direct ?slug= link once on mount
   useEffect(() => {
     if (!hydrated || shareHandledRef.current) return;
     const directSlug = searchParams.get('slug');
     const title = searchParams.get('title');
     const text = searchParams.get('text');
     const url = searchParams.get('url');
+    const price = searchParams.get('price');
+    const regularPrice = searchParams.get('regularPrice');
+    const stock = searchParams.get('stock');
+    const from = searchParams.get('from');
+    const hasPayload = Boolean(title || text || url || price || regularPrice || stock);
 
-    if (!directSlug && !title && !text && !url) {
+    if (!directSlug && !hasPayload) {
       shareHandledRef.current = true;
       return;
     }
 
     shareHandledRef.current = true;
 
-    if (directSlug && getShoeBySlug(directSlug)) {
+    if (directSlug && !hasPayload && getShoeBySlug(directSlug)) {
       const target = getShoeBySlug(directSlug)!;
       setSelectedSlug(target.slug);
       lastLoadedSlugRef.current = target.slug;
@@ -242,29 +292,61 @@ export function AdminPriceLoggerClient() {
       return;
     }
 
-    const parsed = parseSharedShopeeInput({ title, text, url }, RUNNING_SHOES);
+    const parsed = parseSharedShopeeInput(
+      { title, text, url, price, regularPrice, stock, slug: directSlug, from },
+      RUNNING_SHOES
+    );
+    const isBookmarklet = from === 'bookmarklet';
+
     if (parsed.matchedSlug) {
       const target = getShoeBySlug(parsed.matchedSlug)!;
       setSelectedSlug(target.slug);
       lastLoadedSlugRef.current = target.slug;
       setPriceInput(parsed.priceHintIdr ? String(parsed.priceHintIdr) : '');
-      setRegularPriceInput('');
+      setRegularPriceInput(parsed.regularPriceHintIdr ? String(parsed.regularPriceHintIdr) : '');
+      setTrackingUrlInput(
+        parsed.productUrl ?? getSavedTrackingUrl(target.slug, SNAPSHOTS_FILE.bySlug ?? {}) ?? ''
+      );
       setShopeeUrlInput(parsed.shopeeUrl ?? target.buyLinks.shopeeUrl ?? '');
-      setAvailability(target.availability ?? 'available');
+      setShowAffiliateField(Boolean(parsed.shopeeUrl));
+      setAvailability(parsed.availabilityHint ?? target.availability ?? 'available');
       setReplacedBySlug(target.replacedBySlug ?? '');
+      setSourceInput(parsed.sourceHint ?? 'shopee_manual');
       setNoteInput('');
+      setPendingCapture(null);
       setShareBanner(
-        `Data diterima dari Share Shopee · cocok dengan ${target.brand} ${target.name}.`
+        isBookmarklet
+          ? `Harga dari Brave Mobile masuk · cocok dengan ${target.brand} ${target.name}${
+              parsed.priceHintIdr ? ` (${formatIdr(parsed.priceHintIdr)})` : ''
+            }. Cek sebentar lalu Simpan.`
+          : `Data diterima dari Share Shopee · cocok dengan ${target.brand} ${target.name}.`
       );
     } else {
-      if (parsed.shopeeUrl) setShopeeUrlInput(parsed.shopeeUrl);
+      setPendingCapture({
+        priceIdr: parsed.priceHintIdr,
+        regularPriceIdr: parsed.regularPriceHintIdr,
+        productUrl: parsed.productUrl,
+        shopeeUrl: parsed.shopeeUrl,
+        availabilityHint: parsed.availabilityHint,
+        sourceHint: parsed.sourceHint,
+      });
       if (parsed.priceHintIdr) setPriceInput(String(parsed.priceHintIdr));
+      if (parsed.regularPriceHintIdr) setRegularPriceInput(String(parsed.regularPriceHintIdr));
+      if (parsed.productUrl) setTrackingUrlInput(parsed.productUrl);
+      if (parsed.shopeeUrl) {
+        setShopeeUrlInput(parsed.shopeeUrl);
+        setShowAffiliateField(true);
+      }
+      if (parsed.availabilityHint) setAvailability(parsed.availabilityHint);
+      if (parsed.sourceHint) setSourceInput(parsed.sourceHint);
       if (parsed.rawTitle) {
         setShoeSearch(parsed.rawTitle);
         setSearchFocused(true);
       }
       setShareBanner(
-        'Data diterima dari Share Shopee · pilih model sepatu yang sesuai di kotak cari.'
+        isBookmarklet
+          ? 'Harga dari Brave Mobile masuk · pilih model sepatu di kotak cari.'
+          : 'Data diterima dari Share Shopee · pilih model sepatu yang sesuai di kotak cari.'
       );
     }
     setActiveTab('input');
@@ -304,13 +386,19 @@ export function AdminPriceLoggerClient() {
       : 0;
 
   const latestReal = SNAPSHOTS_FILE.bySlug?.[activeShoe.slug]?.latest;
+  const savedShopeeProductUrl =
+    trackingUrlInput || getSavedTrackingUrl(activeShoe.slug, SNAPSHOTS_FILE.bySlug ?? {});
   const primaryStore = getStoreActionInfo(activeShoe);
   const searchShopeeUrl = getShopeeLink(activeShoe);
+  const hasSavedAffiliate = Boolean(
+    shopeeUrlInput.trim() && !isPlainShopeeProductUrl(shopeeUrlInput.trim())
+  );
 
   const handleSelectQueueFilter = (next: QueueFilterKey) => {
     setQueueFilter(next);
     setQueueIndex(0);
     setSelectedSlug('');
+    setPendingCapture(null);
     lastLoadedSlugRef.current = '';
   };
 
@@ -322,6 +410,7 @@ export function AdminPriceLoggerClient() {
     const nextIdx = (baseIdx + delta + queueShoes.length) % queueShoes.length;
     setSelectedSlug('');
     setQueueIndex(nextIdx);
+    setPendingCapture(null);
     const nextShoe = queueShoes[nextIdx];
     if (nextShoe) {
       lastLoadedSlugRef.current = nextShoe.slug;
@@ -334,11 +423,25 @@ export function AdminPriceLoggerClient() {
       const clip = await navigator.clipboard.readText();
       if (clip) {
         const parsed = parseSharedShopeeInput({ text: clip }, RUNNING_SHOES);
-        setShopeeUrlInput(parsed.shopeeUrl ?? clip.trim());
+        const rawTrim = clip.trim();
+        if (parsed.productUrl && isPlainShopeeProductUrl(parsed.productUrl)) {
+          setTrackingUrlInput(parsed.productUrl);
+          if (parsed.priceHintIdr && !priceInput) {
+            setPriceInput(String(parsed.priceHintIdr));
+          }
+          showToast('Link produk tracking ditempel (affiliate aman)');
+          return;
+        }
+        if (isPlainShopeeProductUrl(rawTrim)) {
+          setTrackingUrlInput(rawTrim);
+          showToast('Link produk tracking ditempel (affiliate aman)');
+          return;
+        }
+        setShopeeUrlInput(parsed.shopeeUrl ?? rawTrim);
         if (parsed.priceHintIdr && !priceInput) {
           setPriceInput(String(parsed.priceHintIdr));
         }
-        showToast('Link ditempel');
+        showToast('Link affiliate ditempel');
       }
     } catch {
       showToast('Izin clipboard ditolak — tempel manual');
@@ -348,20 +451,34 @@ export function AdminPriceLoggerClient() {
   const handleSaveAndNext = (e: React.FormEvent) => {
     e.preventDefault();
     if (!numericPrice || numericPrice < 50_000) {
-      showToast('Masukkan harga Shopee yang valid (min Rp 50.000)');
+      showToast('Masukkan harga yang valid (min Rp 50.000)');
       return;
     }
 
     const today = getJakartaTodayIso();
-    const cleanedUrl = shopeeUrlInput.trim();
+    const cleanedAffiliate = shopeeUrlInput.trim();
+    const cleanedTracking = trackingUrlInput.trim();
+    const affiliateIsPlainShopee = isPlainShopeeProductUrl(cleanedAffiliate);
+    const finalTrackingUrl =
+      cleanedTracking && cleanedTracking.startsWith('https://')
+        ? cleanedTracking
+        : affiliateIsPlainShopee
+        ? cleanedAffiliate
+        : undefined;
+    const finalAffiliateUrl =
+      cleanedAffiliate && cleanedAffiliate.startsWith('https://') && !affiliateIsPlainShopee
+        ? cleanedAffiliate
+        : undefined;
+
     const draft: AdminPriceDraft = {
       slug: activeShoe.slug,
       date: today,
       priceIdr: Math.round(numericPrice),
       ...(numericRegular > numericPrice ? { regularPriceIdr: Math.round(numericRegular) } : {}),
-      source: 'shopee_manual',
+      source: sourceInput,
       inStock: availability !== 'discontinued',
-      ...(cleanedUrl && cleanedUrl.startsWith('https://') ? { shopeeUrl: cleanedUrl } : {}),
+      ...(finalTrackingUrl ? { productUrl: finalTrackingUrl } : {}),
+      ...(finalAffiliateUrl ? { shopeeUrl: finalAffiliateUrl } : {}),
       availability,
       ...(availability !== 'available' && replacedBySlug ? { replacedBySlug } : {}),
       ...(noteInput.trim() ? { note: noteInput.trim() } : {}),
@@ -373,6 +490,7 @@ export function AdminPriceLoggerClient() {
       return [draft, ...rest];
     });
     setShareBanner(null);
+    setPendingCapture(null);
     showToast(`Tersimpan: ${activeShoe.name} (${formatIdr(draft.priceIdr)})`);
     handleStepQueue(1);
   };
@@ -381,6 +499,7 @@ export function AdminPriceLoggerClient() {
     const shoe = getShoeBySlug(draft.slug);
     if (!shoe) return;
     setSelectedSlug(shoe.slug);
+    setPendingCapture(null);
     lastLoadedSlugRef.current = shoe.slug;
     loadShoeIntoForm(shoe, draft);
     setActiveTab('input');
@@ -388,6 +507,18 @@ export function AdminPriceLoggerClient() {
 
   const handleDeleteDraft = (slug: string) => {
     setDrafts((prev) => prev.filter((d) => d.slug !== slug));
+  };
+
+  const handleCopyBookmarklet = async () => {
+    try {
+      await navigator.clipboard.writeText(bookmarkletCode);
+      setCopiedBookmarklet(true);
+      setTimeout(() => setCopiedBookmarklet(false), 2000);
+      showToast('Kode Bookmarklet disalin');
+    } catch {
+      setShowBookmarkletCode(true);
+      showToast('Gagal menyalin otomatis — salin dari kotak kode di bawah');
+    }
   };
 
   const handleDownloadCsv = () => {
@@ -627,7 +758,41 @@ export function AdminPriceLoggerClient() {
                         setShoeSearch('');
                         setSearchFocused(false);
                         lastLoadedSlugRef.current = shoe.slug;
-                        loadShoeIntoForm(shoe, drafts.find((d) => d.slug === shoe.slug));
+                        if (pendingCapture) {
+                          setPriceInput(
+                            pendingCapture.priceIdr ? String(pendingCapture.priceIdr) : ''
+                          );
+                          setRegularPriceInput(
+                            pendingCapture.regularPriceIdr
+                              ? String(pendingCapture.regularPriceIdr)
+                              : ''
+                          );
+                          setTrackingUrlInput(
+                            pendingCapture.productUrl ??
+                              getSavedTrackingUrl(shoe.slug, SNAPSHOTS_FILE.bySlug ?? {}) ??
+                              ''
+                          );
+                          setShopeeUrlInput(
+                            pendingCapture.shopeeUrl ?? shoe.buyLinks.shopeeUrl ?? ''
+                          );
+                          setShowAffiliateField(Boolean(pendingCapture.shopeeUrl));
+                          setAvailability(
+                            pendingCapture.availabilityHint ?? shoe.availability ?? 'available'
+                          );
+                          setReplacedBySlug(shoe.replacedBySlug ?? '');
+                          setSourceInput(pendingCapture.sourceHint ?? 'shopee_manual');
+                          setNoteInput('');
+                          setPendingCapture(null);
+                          setShareBanner(
+                            `Cocok dengan ${shoe.brand} ${shoe.name}${
+                              pendingCapture.priceIdr
+                                ? ` (${formatIdr(pendingCapture.priceIdr)})`
+                                : ''
+                            }. Cek sebentar lalu Simpan.`
+                          );
+                        } else {
+                          loadShoeIntoForm(shoe, drafts.find((d) => d.slug === shoe.slug));
+                        }
                       }}
                       className="flex w-full items-center gap-2.5 rounded-[14px] px-2.5 py-2 text-left hover:bg-[#F5F5F7]"
                     >
@@ -700,15 +865,27 @@ export function AdminPriceLoggerClient() {
             </div>
 
             <div className="mt-3.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <a
-                href={primaryStore.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-[#1D1D1F] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#333336]"
-              >
-                {primaryStore.label}
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
+              {savedShopeeProductUrl ? (
+                <a
+                  href={savedShopeeProductUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-[#1D1D1F] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#333336]"
+                >
+                  Buka Produk Tersimpan
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              ) : (
+                <a
+                  href={primaryStore.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-[#1D1D1F] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#333336]"
+                >
+                  {primaryStore.label}
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              )}
               <a
                 href={searchShopeeUrl}
                 target="_blank"
@@ -725,13 +902,43 @@ export function AdminPriceLoggerClient() {
           <form onSubmit={handleSaveAndNext} className="space-y-4">
             {/* Price Input */}
             <div>
-              <div className="flex items-center justify-between gap-2">
-                <label
-                  htmlFor="admin-price-idr"
-                  className="text-xs font-semibold text-[#1D1D1F]"
-                >
-                  Harga Shopee (Rp)
-                </label>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <label
+                    htmlFor="admin-price-idr"
+                    className="text-xs font-semibold text-[#1D1D1F]"
+                  >
+                    {sourceInput === 'official_web' ? 'Harga Web Resmi (Rp)' : 'Harga Shopee (Rp)'}
+                  </label>
+                  <div
+                    className="inline-flex items-center rounded-full bg-[#F5F5F7] p-0.5 text-[10px] font-semibold"
+                    role="group"
+                    aria-label="Sumber harga"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setSourceInput('shopee_manual')}
+                      className={`rounded-full px-2 py-0.5 transition-colors ${
+                        sourceInput !== 'official_web'
+                          ? 'bg-white text-[#1D1D1F] shadow-sm'
+                          : 'text-[#6E6E73]'
+                      }`}
+                    >
+                      Shopee
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSourceInput('official_web')}
+                      className={`rounded-full px-2 py-0.5 transition-colors ${
+                        sourceInput === 'official_web'
+                          ? 'bg-white text-[#1D1D1F] shadow-sm'
+                          : 'text-[#6E6E73]'
+                      }`}
+                    >
+                      Web Resmi
+                    </button>
+                  </div>
+                </div>
                 {numericPrice > 0 && (
                   <span className="font-mono-nums text-xs font-bold text-[#FF4D1C]">
                     {formatIdr(numericPrice)}
@@ -795,32 +1002,58 @@ export function AdminPriceLoggerClient() {
               />
             </div>
 
-            {/* Affiliate URL + Paste button */}
-            <div>
-              <label
-                htmlFor="admin-shopee-url"
-                className="block text-xs font-semibold text-[#1D1D1F]"
+            {/* Collapsible Affiliate URL (fill once later) */}
+            <div className="rounded-[18px] bg-[#F5F5F7] px-3.5 py-2.5">
+              <button
+                type="button"
+                onClick={() => setShowAffiliateField((prev) => !prev)}
+                aria-expanded={showAffiliateField}
+                className="flex w-full items-center justify-between gap-2 text-left"
               >
-                Link Affiliate Shopee (opsional)
-              </label>
-              <div className="mt-1.5 flex items-center gap-2">
-                <input
-                  id="admin-shopee-url"
-                  type="url"
-                  value={shopeeUrlInput}
-                  onChange={(e) => setShopeeUrlInput(e.target.value)}
-                  placeholder="https://s.shopee.co.id/..."
-                  className="h-11 min-w-0 flex-1 rounded-[16px] bg-[#F5F5F7] px-4 text-xs text-[#1D1D1F] placeholder:text-[#86868B] focus:outline-none focus:ring-2 focus:ring-[#FF4D1C]/30"
-                />
-                <button
-                  type="button"
-                  onClick={handlePasteClipboard}
-                  className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-[16px] bg-[#F5F5F7] px-3.5 text-xs font-semibold text-[#1D1D1F] hover:bg-[#E8E8ED]"
+                <span
+                  className={`text-xs font-semibold ${
+                    hasSavedAffiliate ? 'text-[#047857]' : 'text-[#6E6E73]'
+                  }`}
                 >
-                  <ClipboardPaste className="h-3.5 w-3.5" aria-hidden="true" />
-                  Tempel
-                </button>
-              </div>
+                  {hasSavedAffiliate
+                    ? 'Link affiliate tersimpan ✓'
+                    : 'Link Affiliate (isi sekali saja nanti)'}
+                </span>
+                <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-[#1D1D1F]">
+                  {showAffiliateField ? 'Tutup' : hasSavedAffiliate ? 'Ubah' : 'Isi'}
+                  {showAffiliateField ? (
+                    <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
+                    <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                </span>
+              </button>
+              {showAffiliateField && (
+                <div className="mt-2.5 space-y-1.5">
+                  <div className="flex items-center gap-2">
+                    <input
+                      id="admin-shopee-url"
+                      type="url"
+                      value={shopeeUrlInput}
+                      onChange={(e) => setShopeeUrlInput(e.target.value)}
+                      placeholder="https://s.shopee.co.id/..."
+                      className="h-10 min-w-0 flex-1 rounded-[14px] bg-white px-3.5 text-xs text-[#1D1D1F] ring-1 ring-black/[0.06] placeholder:text-[#86868B] focus:outline-none focus:ring-2 focus:ring-[#FF4D1C]/30"
+                    />
+                    <button
+                      type="button"
+                      onClick={handlePasteClipboard}
+                      className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-[14px] bg-white px-3 text-xs font-semibold text-[#1D1D1F] ring-1 ring-black/[0.06] hover:bg-[#E8E8ED]"
+                    >
+                      <ClipboardPaste className="h-3.5 w-3.5" aria-hidden="true" />
+                      Tempel
+                    </button>
+                  </div>
+                  <p className="text-[10.5px] leading-snug text-[#6E6E73]">
+                    Update harga harian dari Bookmarklet tidak akan menimpa link affiliate{' '}
+                    <code className="font-mono">s.shopee.co.id</code>.
+                  </p>
+                </div>
+              )}
             </div>
 
             {/* Stock Status Toggle */}
@@ -1074,6 +1307,76 @@ export function AdminPriceLoggerClient() {
       {/* TAB 3: PENGATURAN */}
       {activeTab === 'settings' && (
         <div className="mt-4 space-y-4">
+          <div className="space-y-3 rounded-[24px] bg-[#F5F5F7] p-4 sm:p-5">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <h2 className="flex items-center gap-1.5 font-display text-base font-bold text-[#1D1D1F]">
+                  <Bookmark className="h-4 w-4 shrink-0 text-[#FF4D1C]" aria-hidden="true" />
+                  Bookmarklet Brave Mobile (1 Tap Ambil Harga)
+                </h2>
+                <p className="mt-0.5 text-[11px] leading-snug text-[#6E6E73]">
+                  Ambil harga &amp; nama produk langsung dari tab Brave yang terbuka tanpa mengetik ulang.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={handleCopyBookmarklet}
+                className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#FF4D1C] px-4 text-xs font-bold text-white transition-colors hover:bg-[#E53E10]"
+              >
+                {copiedBookmarklet ? (
+                  <>
+                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                    Kode Tersalin
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                    Salin Kode Bookmarklet
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowBookmarkletCode((prev) => !prev)}
+                className="inline-flex h-10 shrink-0 items-center justify-center gap-1 rounded-full bg-white px-4 text-xs font-semibold text-[#1D1D1F] ring-1 ring-black/[0.06] hover:bg-[#E8E8ED]"
+              >
+                {showBookmarkletCode ? 'Sembunyikan Kode' : 'Lihat Kode'}
+              </button>
+            </div>
+
+            {showBookmarkletCode && (
+              <textarea
+                readOnly
+                value={bookmarkletCode}
+                onFocus={(e) => e.currentTarget.select()}
+                aria-label="Kode Bookmarklet Brave Mobile"
+                rows={4}
+                className="w-full rounded-[14px] bg-white p-3 font-mono text-[10.5px] leading-relaxed text-[#1D1D1F] ring-1 ring-black/[0.06] focus:outline-none focus:ring-2 focus:ring-[#FF4D1C]/30"
+              />
+            )}
+
+            <ol className="list-decimal space-y-1.5 pl-4 text-xs leading-relaxed text-[#424245]">
+              <li>
+                Matikan <span className="font-semibold text-[#1D1D1F]">Allow app links to open in apps</span> di Settings Brave agar link Shopee tetap terbuka di Brave.
+              </li>
+              <li>
+                Simpan bookmark baru bernama <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[#1D1D1F]">lacak</code> dengan URL berisi kode bookmarklet di atas.
+              </li>
+              <li>
+                Buka halaman produk Shopee di Brave → ketuk address bar → ketik{' '}
+                <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[#1D1D1F]">lacak</code> → pilih bookmark tersebut.
+              </li>
+              <li>
+                Harga &amp; sepatu otomatis terisi di sini → tekan{' '}
+                <span className="font-semibold text-[#1D1D1F]">Simpan &amp; Lanjut</span> lalu{' '}
+                <span className="font-semibold text-[#1D1D1F]">Sync ke GitHub</span>.
+              </li>
+            </ol>
+          </div>
+
           <div className="space-y-3 rounded-[24px] bg-[#F5F5F7] p-4 sm:p-5">
             <h2 className="font-display text-base font-bold text-[#1D1D1F]">
               Koneksi GitHub (Sync Otomatis)

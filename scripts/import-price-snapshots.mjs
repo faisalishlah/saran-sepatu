@@ -56,6 +56,36 @@ function parsePositiveInt(value) {
   return Number.isInteger(num) && num > 0 ? num : null;
 }
 
+function isShopeeAffiliateUrl(url) {
+  if (!url || !url.startsWith('https://')) return false;
+  try {
+    const parsed = new URL(url.trim());
+    const host = parsed.hostname.toLowerCase();
+    if (host === 's.shopee.co.id' || host === 'shope.ee') return true;
+    if (host === 'shopee.co.id' || host.endsWith('.shopee.co.id')) {
+      const sp = parsed.searchParams;
+      return (
+        sp.get('utm_medium')?.toLowerCase() === 'affiliates' ||
+        sp.has('af_siteid') ||
+        sp.has('mmp_pid')
+      );
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+function isPlainShopeeProductUrl(url) {
+  if (!url || !url.startsWith('https://') || isShopeeAffiliateUrl(url)) return false;
+  try {
+    const host = new URL(url.trim()).hostname.toLowerCase();
+    return host === 'shopee.co.id' || host === 'm.shopee.co.id' || host === 'www.shopee.co.id';
+  } catch {
+    return false;
+  }
+}
+
 function pickLatest(history) {
   const sorted = [...history].sort((a, b) => {
     if (a.date !== b.date) return a.date.localeCompare(b.date);
@@ -139,13 +169,27 @@ async function main() {
 
     let shoeMutated = false;
 
+    let trackingUrl = '';
+    if (row.productUrl) {
+      if (!row.productUrl.startsWith('https://')) {
+        errors.push(`${lineLabel}: productUrl harus diawali https://`);
+        continue;
+      }
+      trackingUrl = row.productUrl.trim();
+    }
+
     if (row.shopeeUrl) {
       if (!row.shopeeUrl.startsWith('https://')) {
         errors.push(`${lineLabel}: shopeeUrl harus diawali https://`);
         continue;
       }
-      shoe.buyLinks = { ...(shoe.buyLinks || {}), shopeeUrl: row.shopeeUrl };
-      shoeMutated = true;
+      if (!isPlainShopeeProductUrl(row.shopeeUrl)) {
+        shoe.buyLinks = { ...(shoe.buyLinks || {}), shopeeUrl: row.shopeeUrl };
+        shoeMutated = true;
+      }
+      if (!trackingUrl) {
+        trackingUrl = row.shopeeUrl.trim();
+      }
     }
 
     if (row.availability) {
@@ -187,7 +231,7 @@ async function main() {
         ...(regularPriceIdr && regularPriceIdr > priceIdr ? { regularPriceIdr } : {}),
         source,
         inStock,
-        ...(row.shopeeUrl ? { productUrl: row.shopeeUrl } : {}),
+        ...(trackingUrl ? { productUrl: trackingUrl } : {}),
         ...(row.note ? { note: row.note } : {}),
       };
 

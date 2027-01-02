@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "lastRunAt": "2027-01-02T03:13:20.336Z",
+  "lastRunAt": "2027-01-02T13:20:24.230Z",
   "bySlug": {
     "910-nineten-haze-vision": {
       "latest": {
@@ -1008,13 +1008,10 @@
       "latest": {
         "date": "2027-01-02",
         "priceIdr": 244300,
-        "regularPriceIdr": 349000,
-        "source": "official_web",
+        "source": "shopee_manual",
         "inStock": true,
-        "availableSizes": 4,
-        "totalSizes": 9,
-        "productUrl": "https://mills.co.id/products/mills-treximo-omega-whitegold-9100103",
-        "storeName": "Mills Official Web"
+        "productUrl": "https://shopee.co.id/product/86615202/24762368425",
+        "storeName": "MILLS OFFICIAL Shop"
       },
       "history": [
         {
@@ -1060,6 +1057,14 @@
           "totalSizes": 9,
           "productUrl": "https://mills.co.id/products/mills-treximo-omega-whitegold-9100103",
           "storeName": "Mills Official Web"
+        },
+        {
+          "date": "2027-01-02",
+          "priceIdr": 244300,
+          "source": "shopee_manual",
+          "inStock": true,
+          "productUrl": "https://shopee.co.id/product/86615202/24762368425",
+          "storeName": "MILLS OFFICIAL Shop"
         }
       ]
     },
@@ -1126,13 +1131,10 @@
       "latest": {
         "date": "2027-01-02",
         "priceIdr": 611100,
-        "regularPriceIdr": 679000,
-        "source": "official_web",
+        "source": "shopee_manual",
         "inStock": true,
-        "availableSizes": 2,
-        "totalSizes": 8,
-        "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-enerstrike-fly-m3-black-phantom-black-9108905",
-        "storeName": "Mills Official Web"
+        "productUrl": "https://shopee.co.id/product/86615202/43329716274",
+        "storeName": "MILLS OFFICIAL Shop"
       },
       "history": [
         {
@@ -1178,6 +1180,14 @@
           "totalSizes": 8,
           "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-enerstrike-fly-m3-black-phantom-black-9108905",
           "storeName": "Mills Official Web"
+        },
+        {
+          "date": "2027-01-02",
+          "priceIdr": 611100,
+          "source": "shopee_manual",
+          "inStock": true,
+          "productUrl": "https://shopee.co.id/product/86615202/43329716274",
+          "storeName": "MILLS OFFICIAL Shop"
         }
       ]
     },
@@ -1185,12 +1195,10 @@
       "latest": {
         "date": "2027-01-02",
         "priceIdr": 1299000,
-        "source": "official_web",
+        "source": "shopee_manual",
         "inStock": true,
-        "availableSizes": 8,
-        "totalSizes": 8,
-        "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-enerpro-r26-flash-yellow-black-9104603",
-        "storeName": "Mills Official Web"
+        "productUrl": "https://shopee.co.id/product/86615202/46819893620",
+        "storeName": "MILLS OFFICIAL Shop"
       },
       "history": [
         {
@@ -1232,6 +1240,14 @@
           "totalSizes": 8,
           "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-enerpro-r26-flash-yellow-black-9104603",
           "storeName": "Mills Official Web"
+        },
+        {
+          "date": "2027-01-02",
+          "priceIdr": 1299000,
+          "source": "shopee_manual",
+          "inStock": true,
+          "productUrl": "https://shopee.co.id/product/86615202/46819893620",
+          "storeName": "MILLS OFFICIAL Shop"
         }
       ]
     },
@@ -1298,12 +1314,11 @@
       "latest": {
         "date": "2027-01-02",
         "priceIdr": 649000,
-        "source": "official_web",
+        "source": "shopee_manual",
         "inStock": true,
-        "availableSizes": 6,
-        "totalSizes": 11,
-        "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-dynaplate-rush-m2-white-steel-blue-acid-green-9104906",
-        "storeName": "Mills Official Web"
+        "productUrl": "https://shopee.co.id/product/86615202/51812401498",
+        "storeName": "MILLS OFFICIAL Shop",
+        "note": "4 colorway Shopee Official"
       },
       "history": [
         {
@@ -1345,6 +1360,15 @@
           "totalSizes": 11,
           "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-dynaplate-rush-m2-white-steel-blue-acid-green-9104906",
           "storeName": "Mills Official Web"
+        },
+        {
+          "date": "2027-01-02",
+          "priceIdr": 649000,
+          "source": "shopee_manual",
+          "inStock": true,
+          "productUrl": "https://shopee.co.id/product/86615202/51812401498",
+          "storeName": "MILLS OFFICIAL Shop",
+          "note": "4 colorway Shopee Official"
         }
       ]
     },
@@ -1352,12 +1376,10 @@
       "latest": {
         "date": "2027-01-02",
         "priceIdr": 549000,
-        "source": "official_web",
+        "source": "shopee_manual",
         "inStock": true,
-        "availableSizes": 7,
-        "totalSizes": 11,
-        "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-treximo-fury-white-steel-blue-acid-green-9109602",
-        "storeName": "Mills Official Web"
+        "productUrl": "https://shopee.co.id/product/86615202/42884568908",
+        "storeName": "MILLS OFFICIAL Shop"
       },
       "history": [
         {
@@ -1399,6 +1421,14 @@
           "totalSizes": 11,
           "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-treximo-fury-white-steel-blue-acid-green-9109602",
           "storeName": "Mills Official Web"
+        },
+        {
+          "date": "2027-01-02",
+          "priceIdr": 549000,
+          "source": "shopee_manual",
+          "inStock": true,
+          "productUrl": "https://shopee.co.id/product/86615202/42884568908",
+          "storeName": "MILLS OFFICIAL Shop"
         }
       ]
     },
@@ -1406,12 +1436,10 @@
       "latest": {
         "date": "2027-01-02",
         "priceIdr": 449000,
-        "source": "official_web",
+        "source": "shopee_manual",
         "inStock": true,
-        "availableSizes": 6,
-        "totalSizes": 10,
-        "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-treximo-wave-all-black-9108505",
-        "storeName": "Mills Official Web"
+        "productUrl": "https://shopee.co.id/product/86615202/53362398707",
+        "storeName": "MILLS OFFICIAL Shop"
       },
       "history": [
         {
@@ -1453,6 +1481,14 @@
           "totalSizes": 10,
           "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-treximo-wave-all-black-9108505",
           "storeName": "Mills Official Web"
+        },
+        {
+          "date": "2027-01-02",
+          "priceIdr": 449000,
+          "source": "shopee_manual",
+          "inStock": true,
+          "productUrl": "https://shopee.co.id/product/86615202/53362398707",
+          "storeName": "MILLS OFFICIAL Shop"
         }
       ]
     },
@@ -1599,13 +1635,11 @@
       "latest": {
         "date": "2027-01-02",
         "priceIdr": 314100,
-        "regularPriceIdr": 349000,
-        "source": "official_web",
+        "source": "shopee_manual",
         "inStock": true,
-        "availableSizes": 3,
-        "totalSizes": 11,
-        "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-echo-triple-black-9702304",
-        "storeName": "Mills Official Web"
+        "productUrl": "https://shopee.co.id/product/86615202/26388212607",
+        "storeName": "MILLS OFFICIAL Shop",
+        "note": "3 colorway Shopee Official"
       },
       "history": [
         {
@@ -1651,6 +1685,15 @@
           "totalSizes": 11,
           "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-echo-triple-black-9702304",
           "storeName": "Mills Official Web"
+        },
+        {
+          "date": "2027-01-02",
+          "priceIdr": 314100,
+          "source": "shopee_manual",
+          "inStock": true,
+          "productUrl": "https://shopee.co.id/product/86615202/26388212607",
+          "storeName": "MILLS OFFICIAL Shop",
+          "note": "3 colorway Shopee Official"
         }
       ]
     },
@@ -1717,13 +1760,10 @@
       "latest": {
         "date": "2027-01-02",
         "priceIdr": 319200,
-        "regularPriceIdr": 399000,
-        "source": "official_web",
+        "source": "shopee_manual",
         "inStock": true,
-        "availableSizes": 1,
-        "totalSizes": 11,
-        "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-treximo-vision-all-white-9103411",
-        "storeName": "Mills Official Web"
+        "productUrl": "https://shopee.co.id/product/86615202/29055063279",
+        "storeName": "MILLS OFFICIAL Shop"
       },
       "history": [
         {
@@ -1769,6 +1809,14 @@
           "totalSizes": 11,
           "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-treximo-vision-all-white-9103411",
           "storeName": "Mills Official Web"
+        },
+        {
+          "date": "2027-01-02",
+          "priceIdr": 319200,
+          "source": "shopee_manual",
+          "inStock": true,
+          "productUrl": "https://shopee.co.id/product/86615202/29055063279",
+          "storeName": "MILLS OFFICIAL Shop"
         }
       ]
     },
@@ -1776,12 +1824,11 @@
       "latest": {
         "date": "2027-01-02",
         "priceIdr": 499000,
-        "source": "official_web",
+        "source": "shopee_manual",
         "inStock": true,
-        "availableSizes": 5,
-        "totalSizes": 11,
-        "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-treximo-axelo-phantom-black-steel-grey-9109204",
-        "storeName": "Mills Official Web"
+        "productUrl": "https://shopee.co.id/product/86615202/45322540112",
+        "storeName": "MILLS OFFICIAL Shop",
+        "note": "4 colorway Shopee Official"
       },
       "history": [
         {
@@ -1823,6 +1870,15 @@
           "totalSizes": 11,
           "productUrl": "https://mills.co.id/products/mills-sepatu-lari-running-shoes-treximo-axelo-phantom-black-steel-grey-9109204",
           "storeName": "Mills Official Web"
+        },
+        {
+          "date": "2027-01-02",
+          "priceIdr": 499000,
+          "source": "shopee_manual",
+          "inStock": true,
+          "productUrl": "https://shopee.co.id/product/86615202/45322540112",
+          "storeName": "MILLS OFFICIAL Shop",
+          "note": "4 colorway Shopee Official"
         }
       ]
     },

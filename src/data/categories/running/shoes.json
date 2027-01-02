@@ -752,7 +752,7 @@
     "name": "Treximo Omega",
     "brand": "Mills",
     "brandOrigin": "local",
-    "priceIdr": 349000,
+    "priceIdr": 244300,
     "terrain": [
       "road"
     ],
@@ -793,7 +793,7 @@
       "officialStoreUrl": "https://mills.co.id/products/mills-sepatu-treximo-omega-blue-neon-green-9100116"
     },
     "priceMinIdr": 244300,
-    "priceMaxIdr": 400000,
+    "priceMaxIdr": 354235,
     "consId": [
       "Responsivitas dan keawetan busa standar untuk jarak > 10 km",
       "Sensasi pijakan dan fit bisa berbeda tiap bentuk kaki — cek ukuran cm sebelum membeli"
@@ -805,7 +805,7 @@
     "heavyRunnerFriendly": true,
     "isDarkPhoto": false,
     "priceUpdatedAt": "2027-01-02",
-    "priceSource": "official_web"
+    "priceSource": "shopee_manual"
   },
   {
     "id": "run-14",
@@ -875,7 +875,7 @@
     "name": "Enerstrike Fly M3",
     "brand": "Mills",
     "brandOrigin": "local",
-    "priceIdr": 679000,
+    "priceIdr": 611100,
     "terrain": [
       "road",
       "track"
@@ -927,7 +927,7 @@
     "heavyRunnerFriendly": false,
     "isDarkPhoto": true,
     "priceUpdatedAt": "2027-01-02",
-    "priceSource": "official_web"
+    "priceSource": "shopee_manual"
   },
   {
     "id": "run-16",
@@ -3962,7 +3962,7 @@
     "heavyRunnerFriendly": false,
     "isDarkPhoto": false,
     "priceUpdatedAt": "2027-01-02",
-    "priceSource": "official_web"
+    "priceSource": "shopee_manual"
   },
   {
     "id": "mills-enerstrike-zenith-m2",
@@ -4087,7 +4087,7 @@
     "heavyRunnerFriendly": false,
     "isDarkPhoto": false,
     "priceUpdatedAt": "2027-01-02",
-    "priceSource": "official_web"
+    "priceSource": "shopee_manual"
   },
   {
     "id": "mills-treximo-fury",
@@ -4148,7 +4148,7 @@
     "heavyRunnerFriendly": false,
     "isDarkPhoto": false,
     "priceUpdatedAt": "2027-01-02",
-    "priceSource": "official_web"
+    "priceSource": "shopee_manual"
   },
   {
     "id": "mills-treximo-wave",
@@ -4210,7 +4210,7 @@
     "heavyRunnerFriendly": false,
     "isDarkPhoto": false,
     "priceUpdatedAt": "2027-01-02",
-    "priceSource": "official_web"
+    "priceSource": "shopee_manual"
   },
   {
     "id": "mills-specter-2-0",
@@ -6865,7 +6865,7 @@
     "name": "Echo",
     "brand": "Mills",
     "brandOrigin": "local",
-    "priceIdr": 349000,
+    "priceIdr": 314100,
     "priceMinIdr": 295000,
     "priceMaxIdr": 370000,
     "terrain": [
@@ -6918,7 +6918,7 @@
     },
     "isDarkPhoto": true,
     "priceUpdatedAt": "2027-01-02",
-    "priceSource": "official_web"
+    "priceSource": "shopee_manual"
   },
   {
     "id": "mills-enermax-stream",
@@ -6991,7 +6991,7 @@
     "name": "Treximo Vision",
     "brand": "Mills",
     "brandOrigin": "local",
-    "priceIdr": 399000,
+    "priceIdr": 319200,
     "priceMinIdr": 310000,
     "priceMaxIdr": 420000,
     "terrain": [
@@ -7045,7 +7045,7 @@
     },
     "isDarkPhoto": true,
     "priceUpdatedAt": "2027-01-02",
-    "priceSource": "official_web"
+    "priceSource": "shopee_manual"
   },
   {
     "id": "mills-treximo-axelo",
@@ -7108,7 +7108,7 @@
     },
     "isDarkPhoto": false,
     "priceUpdatedAt": "2027-01-02",
-    "priceSource": "official_web"
+    "priceSource": "shopee_manual"
   },
   {
     "id": "910-nineten-yuza",

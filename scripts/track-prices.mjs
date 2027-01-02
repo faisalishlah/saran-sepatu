@@ -446,6 +446,12 @@ function upsertSnapshot(snapshots, slug, point) {
   };
 }
 
+function shouldSyncOfficialMetadata(shoe, today) {
+  if (!shoe.priceUpdatedAt) return true;
+  if (today > shoe.priceUpdatedAt) return true;
+  return (SOURCE_PRIORITY[shoe.priceSource] ?? 0) <= SOURCE_PRIORITY.official_web;
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const dryRun = args.includes('--dry-run');
@@ -535,7 +541,7 @@ async function main() {
       if (match.inStock) totalInStock += 1;
       else totalOos += 1;
 
-      if (syncShoes) {
+      if (syncShoes && shouldSyncOfficialMetadata(shoe, today)) {
         shoe.priceUpdatedAt = today;
         shoe.priceSource = 'official_web';
         if (match.inStock) {
@@ -589,7 +595,7 @@ async function main() {
         if (match.inStock) totalInStock += 1;
         else totalOos += 1;
 
-        if (syncShoes) {
+        if (syncShoes && shouldSyncOfficialMetadata(shoe, today)) {
           shoe.priceUpdatedAt = today;
           shoe.priceSource = 'official_web';
           if (match.inStock) {
@@ -652,7 +658,7 @@ async function main() {
         if (match.inStock) totalInStock += 1;
         else totalOos += 1;
 
-        if (syncShoes) {
+        if (syncShoes && shouldSyncOfficialMetadata(shoe, today)) {
           shoe.priceUpdatedAt = today;
           shoe.priceSource = 'official_web';
           if (match.inStock) {

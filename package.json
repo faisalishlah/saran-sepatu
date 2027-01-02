@@ -13,6 +13,8 @@
     "prices:track": "node scripts/track-prices.mjs --sync-shoes",
     "prices:track:dry": "node scripts/track-prices.mjs --dry-run",
     "prices:import": "node scripts/import-price-snapshots.mjs",
+    "prices:sync-shopee": "node scripts/sync-shopee-sheet.mjs",
+    "prices:sync-shopee:dry": "node scripts/sync-shopee-sheet.mjs --dry-run",
     "images:check": "node scripts/check-images.mjs --write"
   },
   "dependencies": {

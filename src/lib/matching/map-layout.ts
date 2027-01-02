@@ -69,21 +69,104 @@ const PRICE_STOPS: Array<{ value: number; label: string; pct: number; hideOnMobi
 export const PRICE_TICKS: AxisTick[] = PRICE_STOPS;
 export const LOCAL_VALUE_ZONE_MAX_PRICE = 1_050_000;
 
-export function priceToXPct(priceIdr: number): number {
-  const first = PRICE_STOPS[0];
-  const last = PRICE_STOPS[PRICE_STOPS.length - 1];
-  if (priceIdr <= first.value) return first.pct;
-  if (priceIdr >= last.value) return last.pct;
+export interface PriceAxisDomain {
+  ticks: AxisTick[];
+  mapPriceToXPct: (priceIdr: number) => number;
+  minPrice: number;
+  maxPrice: number;
+  isFocused: boolean;
+}
 
-  for (let i = 0; i < PRICE_STOPS.length - 1; i += 1) {
-    const a = PRICE_STOPS[i];
-    const b = PRICE_STOPS[i + 1];
+function interpolatePriceStops(
+  priceIdr: number,
+  stops: Array<{ value: number; pct: number }>,
+  extrapolateHigh = false
+): number {
+  const first = stops[0];
+  const last = stops[stops.length - 1];
+  if (priceIdr <= first.value) return first.pct;
+  if (priceIdr >= last.value) {
+    if (!extrapolateHigh || stops.length < 2) return last.pct;
+    const prev = stops[stops.length - 2];
+    const slope = (last.pct - prev.pct) / (last.value - prev.value);
+    return last.pct + (priceIdr - last.value) * slope;
+  }
+
+  for (let i = 0; i < stops.length - 1; i += 1) {
+    const a = stops[i];
+    const b = stops[i + 1];
     if (priceIdr >= a.value && priceIdr <= b.value) {
       const t = (priceIdr - a.value) / (b.value - a.value);
       return a.pct + t * (b.pct - a.pct);
     }
   }
   return 50;
+}
+
+export function priceToXPct(priceIdr: number): number {
+  return interpolatePriceStops(priceIdr, PRICE_STOPS, false);
+}
+
+const FOCUSED_PRICE_STOPS_350K: AxisTick[] = [
+  { value: 200_000, label: '~200rb', pct: 8 },
+  { value: 300_000, label: '~300rb', pct: 44 },
+  { value: 400_000, label: '~400rb', pct: 72 },
+  { value: 500_000, label: '~500rb', pct: 92 },
+];
+
+const FOCUSED_PRICE_STOPS_550K: AxisTick[] = [
+  { value: 250_000, label: '~250rb', pct: 8 },
+  { value: 400_000, label: '~400rb', pct: 34 },
+  { value: 550_000, label: '~550rb', pct: 60 },
+  { value: 700_000, label: '~700rb', pct: 78, hideOnMobile: true },
+  { value: 850_000, label: '~850rb', pct: 92 },
+];
+
+const FOCUSED_PRICE_STOPS_1200K: AxisTick[] = [
+  { value: 250_000, label: '~250rb', pct: 8 },
+  { value: 500_000, label: '~500rb', pct: 28 },
+  { value: 750_000, label: '~750rb', pct: 48, hideOnMobile: true },
+  { value: 1_000_000, label: '~1 jt', pct: 68 },
+  { value: 1_250_000, label: '~1,25 jt', pct: 82, hideOnMobile: true },
+  { value: 1_500_000, label: '~1,5 jt', pct: 93 },
+];
+
+const FOCUSED_PRICE_STOPS_2500K: AxisTick[] = [
+  { value: 250_000, label: '~250rb', pct: 7 },
+  { value: 750_000, label: '~750rb', pct: 26 },
+  { value: 1_250_000, label: '~1,25 jt', pct: 46, hideOnMobile: true },
+  { value: 1_800_000, label: '~1,8 jt', pct: 66 },
+  { value: 2_200_000, label: '~2,2 jt', pct: 80, hideOnMobile: true },
+  { value: 2_600_000, label: '~2,6 jt', pct: 93 },
+];
+
+export function getPriceAxisDomain(budgetMax?: number | null): PriceAxisDomain {
+  if (budgetMax == null || budgetMax <= 0 || budgetMax >= 2_500_000) {
+    return {
+      ticks: PRICE_TICKS,
+      mapPriceToXPct: priceToXPct,
+      minPrice: PRICE_STOPS[0].value,
+      maxPrice: PRICE_STOPS[PRICE_STOPS.length - 1].value,
+      isFocused: false,
+    };
+  }
+
+  const stops =
+    budgetMax <= 350_000
+      ? FOCUSED_PRICE_STOPS_350K
+      : budgetMax <= 550_000
+      ? FOCUSED_PRICE_STOPS_550K
+      : budgetMax <= 1_200_000
+      ? FOCUSED_PRICE_STOPS_1200K
+      : FOCUSED_PRICE_STOPS_2500K;
+
+  return {
+    ticks: stops,
+    mapPriceToXPct: (priceIdr: number) => interpolatePriceStops(priceIdr, stops, true),
+    minPrice: stops[0].value,
+    maxPrice: stops[stops.length - 1].value,
+    isFocused: true,
+  };
 }
 
 function weightToPct(weightGrams: number, axis: 'x' | 'y'): number {
@@ -301,18 +384,24 @@ export function getYCoordinate(shoe: RunningShoe, score: number, mode: MapMode):
 export function computeMapLayout(
   allShoes: RunningShoe[],
   matchResults: MatchResult[],
-  mode: MapMode
+  mode: MapMode,
+  budgetMax?: number | null
 ): MapNode[] {
   const matchMap = new Map<string, { result: MatchResult; rank: number }>();
   matchResults.forEach((result, rank) => {
     matchMap.set(result.shoe.id, { result, rank });
   });
 
+  const modeConfig = getMapModeConfig(mode);
+  const priceDomain = modeConfig.usesPriceX ? getPriceAxisDomain(budgetMax) : null;
   const showAllAsSprites = matchResults.length <= 16;
 
   const nodes: MapNode[] = allShoes.map((shoe) => {
     const entry = matchMap.get(shoe.id);
-    const rawXPct = getXCoordinate(shoe, mode);
+    const rawXPct =
+      priceDomain && priceDomain.isFocused
+        ? priceDomain.mapPriceToXPct(shoe.priceIdr)
+        : getXCoordinate(shoe, mode);
     const rawYPct = getYCoordinate(shoe, entry?.result.score ?? 50, mode);
 
     if (!entry) {
@@ -428,6 +517,10 @@ export function computeMapLayout(
   }
 
   for (const n of nodes) {
+    if (n.isMatched && n.displayMode === 'compact-dot') {
+      n.xPct = Math.max(8, Math.min(91, n.xPct));
+      n.yPct = Math.max(13, Math.min(82, n.yPct));
+    }
     n.calloutSide = n.xPct > 58 ? 'left' : 'right';
   }
 

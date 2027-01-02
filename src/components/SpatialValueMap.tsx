@@ -23,9 +23,10 @@ import type { FinderAnswers, MatchResult, RunningShoe } from '@/lib/types';
 import {
   PRIMARY_MAP_MODES,
   ADVANCED_MAP_MODES,
+  LOCAL_VALUE_ZONE_MAX_PRICE,
   computeMapLayout,
   getMapModeConfig,
-  priceToXPct,
+  getPriceAxisDomain,
   type MapMode,
   type MapNode,
 } from '@/lib/matching/map-layout';
@@ -34,6 +35,7 @@ import {
   MAP_MAX_ZOOM,
   MAP_MIN_ZOOM,
   clampCamera,
+  computeHoverPopoverPosition,
   panCamera,
   pinchCamera,
   projectPercentToPx,
@@ -77,6 +79,7 @@ interface SpatialValueMapProps {
   answers: FinderAnswers;
   hasAnyAnswer: boolean;
   mapMode: MapMode;
+  bottomSafeInsetPx?: number;
   onChangeMapMode: (mode: MapMode) => void;
   onSelectShoe: (shoe: RunningShoe, match?: MatchResult) => void;
   onRemoveExtraFilter?: (filter: RemovableFilterKey) => void;
@@ -109,6 +112,7 @@ export function SpatialValueMap({
   answers,
   hasAnyAnswer,
   mapMode,
+  bottomSafeInsetPx = 0,
   onChangeMapMode,
   onSelectShoe,
   onRemoveExtraFilter,
@@ -121,9 +125,9 @@ export function SpatialValueMap({
   const [viewMode, setViewMode] = useState<'map' | 'list' | 'duel'>('map');
   const [listVisibleCount, setListVisibleCount] = useState(LIST_PAGE_SIZE);
   const [copiedLink, setCopiedLink] = useState(false);
-  const [advancedModesOpen, setAdvancedModesOpen] = useState(false);
+  const [axisMenuOpen, setAxisMenuOpen] = useState(false);
   const lastScrollTopRef = useRef(0);
-  const advancedMenuRef = useRef<HTMLDivElement>(null);
+  const axisMenuRef = useRef<HTMLDivElement>(null);
 
   // Semantic 2D camera state for zoom, pan, and mobile pinch-to-zoom
   const [camera, setCamera] = useState<MapCamera>(DEFAULT_MAP_CAMERA);
@@ -136,6 +140,8 @@ export function SpatialValueMap({
   const stageRef = useRef<HTMLDivElement>(null);
   const [stageSize, setStageSize] = useState<{ width: number; height: number } | null>(null);
   const stageSizeRef = useRef<{ width: number; height: number } | null>(null);
+  const bottomSafeInsetRef = useRef<number>(bottomSafeInsetPx);
+  const effectiveHeightRef = useRef<number | null>(null);
   const [motionReady, setMotionReady] = useState(false);
 
   const extraFilters: Array<{ key: RemovableFilterKey; label: string }> = [];
@@ -167,28 +173,40 @@ export function SpatialValueMap({
 
   useEffect(() => {
     stageSizeRef.current = stageSize;
-  }, [stageSize]);
+    bottomSafeInsetRef.current = bottomSafeInsetPx;
+    if (stageSize) {
+      const effH = Math.max(220, stageSize.height - bottomSafeInsetPx);
+      effectiveHeightRef.current = effH;
+      setCamera((prev) => {
+        const clamped = clampCamera(prev, stageSize.width, effH);
+        cameraRef.current = clamped;
+        return clamped;
+      });
+    } else {
+      effectiveHeightRef.current = null;
+    }
+  }, [stageSize, bottomSafeInsetPx]);
 
-  // Close advanced mode popover on view switch, outside click, or Escape
+  // Close axis mode popover on view switch, outside click, or Escape
   useEffect(() => {
     if (viewMode !== 'map') {
-      setAdvancedModesOpen(false);
+      setAxisMenuOpen(false);
     }
   }, [viewMode]);
 
   useEffect(() => {
-    if (!advancedModesOpen) return;
+    if (!axisMenuOpen) return;
 
     const handlePointerDown = (e: MouseEvent | TouchEvent) => {
-      if (advancedMenuRef.current && !advancedMenuRef.current.contains(e.target as Node)) {
-        setAdvancedModesOpen(false);
+      if (axisMenuRef.current && !axisMenuRef.current.contains(e.target as Node)) {
+        setAxisMenuOpen(false);
       }
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        setAdvancedModesOpen(false);
+        setAxisMenuOpen(false);
       }
     };
 
@@ -200,9 +218,7 @@ export function SpatialValueMap({
       document.removeEventListener('touchstart', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [advancedModesOpen]);
-
-  const activeAdvancedMode = ADVANCED_MAP_MODES.find((m) => m.id === mapMode) ?? null;
+  }, [axisMenuOpen]);
 
   const applyCamera = (next: MapCamera) => {
     cameraRef.current = next;
@@ -259,10 +275,12 @@ export function SpatialValueMap({
       const rect = el.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
         const nextSize = { width: rect.width, height: rect.height };
+        const effH = Math.max(220, nextSize.height - bottomSafeInsetRef.current);
         stageSizeRef.current = nextSize;
+        effectiveHeightRef.current = effH;
         setStageSize(nextSize);
         setCamera((prev) => {
-          const clamped = clampCamera(prev, nextSize.width, nextSize.height);
+          const clamped = clampCamera(prev, nextSize.width, effH);
           cameraRef.current = clamped;
           return clamped;
         });
@@ -294,11 +312,12 @@ export function SpatialValueMap({
   const zoomByFactor = (factor: number, focalX?: number, focalY?: number) => {
     const size = stageSizeRef.current;
     if (!size) return;
+    const effH = effectiveHeightRef.current ?? Math.max(220, size.height - bottomSafeInsetRef.current);
     setIsInteracting(false);
     const fx = focalX ?? size.width / 2;
-    const fy = focalY ?? size.height / 2;
+    const fy = focalY ?? effH / 2;
     applyCamera(
-      zoomCameraAtPoint(cameraRef.current, cameraRef.current.scale * factor, fx, fy, size.width, size.height)
+      zoomCameraAtPoint(cameraRef.current, cameraRef.current.scale * factor, fx, fy, size.width, effH)
     );
   };
 
@@ -388,6 +407,7 @@ export function SpatialValueMap({
 
       if (e.touches.length === 2 && pinchState) {
         e.preventDefault();
+        const effH = effectiveHeightRef.current ?? Math.max(220, size.height - bottomSafeInsetRef.current);
         const { midX, midY, dist } = getTouchDistanceAndMid(e.touches[0], e.touches[1]);
         const next = pinchCamera(
           pinchState.startCamera,
@@ -398,7 +418,7 @@ export function SpatialValueMap({
           midY,
           dist,
           size.width,
-          size.height
+          effH
         );
         didGesture = true;
         applyCamera(next);
@@ -417,11 +437,12 @@ export function SpatialValueMap({
           }
           if (touchPanState.moved) {
             e.preventDefault();
+            const effH = effectiveHeightRef.current ?? Math.max(220, size.height - bottomSafeInsetRef.current);
             const dx = pt.x - touchPanState.lastX;
             const dy = pt.y - touchPanState.lastY;
             touchPanState.lastX = pt.x;
             touchPanState.lastY = pt.y;
-            applyCamera(panCamera(cameraRef.current, dx, dy, size.width, size.height));
+            applyCamera(panCamera(cameraRef.current, dx, dy, size.width, effH));
           }
         }
       }
@@ -460,14 +481,16 @@ export function SpatialValueMap({
             lastTapTime = 0;
             suppressClickUntilRef.current = now + 220;
             setIsInteracting(false);
+            const effH = effectiveHeightRef.current ?? Math.max(220, size.height - bottomSafeInsetRef.current);
+            const fy = Math.max(0, Math.min(effH, pt.y));
             const currentScale = cameraRef.current.scale;
             if (currentScale < 2.2) {
               applyCamera(
-                zoomCameraAtPoint(cameraRef.current, 2.8, pt.x, pt.y, size.width, size.height)
+                zoomCameraAtPoint(cameraRef.current, 2.8, pt.x, fy, size.width, effH)
               );
             } else if (currentScale < 5.5) {
               applyCamera(
-                zoomCameraAtPoint(cameraRef.current, 6.0, pt.x, pt.y, size.width, size.height)
+                zoomCameraAtPoint(cameraRef.current, 6.0, pt.x, fy, size.width, effH)
               );
             } else {
               applyCamera(DEFAULT_MAP_CAMERA);
@@ -501,14 +524,16 @@ export function SpatialValueMap({
       if (!size) return;
 
       e.preventDefault();
+      const effH = effectiveHeightRef.current ?? Math.max(220, size.height - bottomSafeInsetRef.current);
       const pt = getLocalPoint(e.clientX, e.clientY);
+      const fy = Math.max(0, Math.min(effH, pt.y));
       const multiplier = e.ctrlKey
         ? Math.exp(-e.deltaY * 0.01)
         : Math.exp(-Math.max(-120, Math.min(120, e.deltaY)) * 0.0024);
       const nextScale = cameraRef.current.scale * multiplier;
 
       setIsInteracting(true);
-      applyCamera(zoomCameraAtPoint(cameraRef.current, nextScale, pt.x, pt.y, size.width, size.height));
+      applyCamera(zoomCameraAtPoint(cameraRef.current, nextScale, pt.x, fy, size.width, effH));
 
       if (wheelIdleTimerRef.current) clearTimeout(wheelIdleTimerRef.current);
       wheelIdleTimerRef.current = setTimeout(() => setIsInteracting(false), 140);
@@ -554,11 +579,12 @@ export function SpatialValueMap({
       }
 
       if (mouseDrag.moved) {
+        const effH = effectiveHeightRef.current ?? Math.max(220, size.height - bottomSafeInsetRef.current);
         const dx = pt.x - mouseDrag.lastX;
         const dy = pt.y - mouseDrag.lastY;
         mouseDrag.lastX = pt.x;
         mouseDrag.lastY = pt.y;
-        applyCamera(panCamera(cameraRef.current, dx, dy, size.width, size.height));
+        applyCamera(panCamera(cameraRef.current, dx, dy, size.width, effH));
       }
     };
 
@@ -617,6 +643,9 @@ export function SpatialValueMap({
         return;
       }
       const size = stageSizeRef.current;
+      const effH = size
+        ? effectiveHeightRef.current ?? Math.max(220, size.height - bottomSafeInsetRef.current)
+        : 0;
       if (e.key === '+' || e.key === '=') {
         e.preventDefault();
         if (!size) return;
@@ -626,9 +655,9 @@ export function SpatialValueMap({
             cameraRef.current,
             cameraRef.current.scale * 1.5,
             size.width / 2,
-            size.height / 2,
+            effH / 2,
             size.width,
-            size.height
+            effH
           )
         );
       } else if (e.key === '-' || e.key === '_') {
@@ -640,9 +669,9 @@ export function SpatialValueMap({
             cameraRef.current,
             cameraRef.current.scale / 1.5,
             size.width / 2,
-            size.height / 2,
+            effH / 2,
             size.width,
-            size.height
+            effH
           )
         );
       } else if (e.key === '0') {
@@ -662,9 +691,16 @@ export function SpatialValueMap({
 
   const modeConfig = useMemo(() => getMapModeConfig(mapMode), [mapMode]);
 
+  const priceDomain = useMemo(
+    () => getPriceAxisDomain(modeConfig.usesPriceX ? deferredBudgetMax : null),
+    [modeConfig.usesPriceX, deferredBudgetMax]
+  );
+
+  const activeXTicks = modeConfig.usesPriceX ? priceDomain.ticks : modeConfig.xTicks;
+
   const nodes = useMemo(
-    () => computeMapLayout(allShoes, deferredResults, mapMode),
-    [allShoes, deferredResults, mapMode]
+    () => computeMapLayout(allShoes, deferredResults, mapMode, deferredBudgetMax),
+    [allShoes, deferredResults, mapMode, deferredBudgetMax]
   );
 
   const matchById = useMemo(() => {
@@ -675,7 +711,7 @@ export function SpatialValueMap({
 
   const budgetLinePct =
     modeConfig.usesPriceX && deferredBudgetMax && deferredBudgetMax > 0
-      ? priceToXPct(deferredBudgetMax)
+      ? priceDomain.mapPriceToXPct(deferredBudgetMax)
       : null;
 
   const hoveredNode: MapNode | null = useMemo(
@@ -716,6 +752,7 @@ export function SpatialValueMap({
     const size = stageSizeRef.current;
     const el = stageRef.current;
     if (!size || !el) return;
+    const effH = effectiveHeightRef.current ?? Math.max(220, size.height - bottomSafeInsetRef.current);
     const rect = el.getBoundingClientRect();
     const fx = e.clientX - rect.left;
     const fy = e.clientY - rect.top;
@@ -723,9 +760,9 @@ export function SpatialValueMap({
     setSelectedMobileId(null);
     const currentScale = cameraRef.current.scale;
     if (currentScale < 2.2) {
-      applyCamera(zoomCameraAtPoint(cameraRef.current, 2.8, fx, fy, size.width, size.height));
+      applyCamera(zoomCameraAtPoint(cameraRef.current, 2.8, fx, fy, size.width, effH));
     } else if (currentScale < 5.5) {
-      applyCamera(zoomCameraAtPoint(cameraRef.current, 6.0, fx, fy, size.width, size.height));
+      applyCamera(zoomCameraAtPoint(cameraRef.current, 6.0, fx, fy, size.width, effH));
     } else {
       applyCamera(DEFAULT_MAP_CAMERA);
     }
@@ -749,9 +786,14 @@ export function SpatialValueMap({
   const nodeMotionClass =
     motionReady && !isInteracting ? 'map-node' : 'map-node map-node-instant';
 
+  const effectiveHeight = stageSize
+    ? Math.max(220, stageSize.height - bottomSafeInsetPx)
+    : null;
+
   const getScreenPoint = (xPct: number, yPct: number) => {
     if (!stageSize) return null;
-    return projectPercentToPx(xPct, yPct, stageSize.width, stageSize.height, camera);
+    const effH = effectiveHeight ?? stageSize.height;
+    return projectPercentToPx(xPct, yPct, stageSize.width, effH, camera);
   };
 
   const getNodeStyle = (xPct: number, yPct: number, scale = 1): React.CSSProperties => {
@@ -771,13 +813,27 @@ export function SpatialValueMap({
   };
 
   const zone = modeConfig.highlightZone;
+  const effectiveZone =
+    modeConfig.usesPriceX && priceDomain.isFocused
+      ? {
+          ...zone,
+          widthPct: Math.max(
+            12,
+            Math.min(
+              93,
+              priceDomain.mapPriceToXPct(LOCAL_VALUE_ZONE_MAX_PRICE) - zone.leftPct
+            )
+          ),
+        }
+      : zone;
+
   const zoneStyles =
-    zone.tone === 'emerald'
+    effectiveZone.tone === 'emerald'
       ? {
           box: 'bg-[#059669]/[0.045] ring-1 ring-[#059669]/15',
           badge: 'bg-white/90 text-[#047857]',
         }
-      : zone.tone === 'blaze'
+      : effectiveZone.tone === 'blaze'
       ? {
           box: 'bg-[#FF4D1C]/[0.045] ring-1 ring-[#FF4D1C]/15',
           badge: 'bg-white/90 text-[#FF4D1C]',
@@ -787,44 +843,82 @@ export function SpatialValueMap({
           badge: 'bg-white/90 text-[#424245]',
         };
 
-  const projectedZone = stageSize
-    ? (() => {
-        const tl = projectPercentToPx(zone.leftPct, zone.topPct, stageSize.width, stageSize.height, camera);
-        const br = projectPercentToPx(
-          zone.leftPct + zone.widthPct,
-          zone.topPct + zone.heightPct,
-          stageSize.width,
-          stageSize.height,
-          camera
-        );
-        return {
-          left: tl.x,
-          top: tl.y,
-          width: Math.max(0, br.x - tl.x),
-          height: Math.max(0, br.y - tl.y),
-        };
-      })()
-    : null;
+  const projectedZone =
+    stageSize && effectiveHeight !== null
+      ? (() => {
+          const tl = projectPercentToPx(
+            effectiveZone.leftPct,
+            effectiveZone.topPct,
+            stageSize.width,
+            effectiveHeight,
+            camera
+          );
+          const br = projectPercentToPx(
+            effectiveZone.leftPct + effectiveZone.widthPct,
+            effectiveZone.topPct + effectiveZone.heightPct,
+            stageSize.width,
+            effectiveHeight,
+            camera
+          );
+          return {
+            left: tl.x,
+            top: tl.y,
+            width: Math.max(0, br.x - tl.x),
+            height: Math.max(0, br.y - tl.y),
+          };
+        })()
+      : null;
 
   const budgetPx =
-    budgetLinePct !== null && stageSize
-      ? projectPercentToPx(budgetLinePct, 0, stageSize.width, stageSize.height, camera).x
+    budgetLinePct !== null && stageSize && effectiveHeight !== null
+      ? projectPercentToPx(budgetLinePct, 0, stageSize.width, effectiveHeight, camera).x
       : null;
 
   const hoveredScreen =
-    hoveredNode && stageSize
-      ? projectPercentToPx(hoveredNode.xPct, hoveredNode.yPct, stageSize.width, stageSize.height, camera)
+    hoveredNode && stageSize && effectiveHeight !== null
+      ? projectPercentToPx(
+          hoveredNode.xPct,
+          hoveredNode.yPct,
+          stageSize.width,
+          effectiveHeight,
+          camera
+        )
       : null;
 
   const selectedMobileScreen =
-    selectedMobileNode && stageSize
+    selectedMobileNode && stageSize && effectiveHeight !== null
       ? projectPercentToPx(
           selectedMobileNode.xPct,
           selectedMobileNode.yPct,
           stageSize.width,
-          stageSize.height,
+          effectiveHeight,
           camera
         )
+      : null;
+
+  const hoverGap =
+    hoveredNode &&
+    (hoveredNode.displayMode === 'sprite' ||
+      (hoveredNode.displayMode === 'compact-dot' && upgradeDotsToSprites))
+      ? 54
+      : 22;
+
+  const hoverPopoverPos =
+    hoveredNode &&
+    hoveredNode.displayMode !== 'hero' &&
+    hoveredScreen &&
+    stageSize &&
+    effectiveHeight !== null
+      ? computeHoverPopoverPosition({
+          anchorX: hoveredScreen.x,
+          anchorY: hoveredScreen.y,
+          stageWidth: stageSize.width,
+          effectiveHeight,
+          cardWidth: 272,
+          cardHeight: 168,
+          gap: hoverGap,
+          margin: 12,
+        })
       : null;
 
   const activePreviewScreen = hoveredScreen ?? selectedMobileScreen;
@@ -839,136 +933,147 @@ export function SpatialValueMap({
       {/* Frosted Apple Sporty Map Toolbar */}
       <div className="apple-glass relative z-30 border-b border-black/[0.06] px-2 py-2 sm:px-4 lg:px-6">
         <div className="flex flex-wrap items-center justify-between gap-2 sm:flex-nowrap">
-          {/* Mobile live match count badge */}
-          <span
-            className={`order-1 inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 font-mono-nums text-[11px] font-semibold sm:hidden ${
-              overBudgetFallback
-                ? 'bg-amber-50 text-amber-800'
-                : 'bg-[#F5F5F7] text-[#1D1D1F]'
-            }`}
-          >
-            <span
-              className={`h-1.5 w-1.5 rounded-full ${
-                overBudgetFallback ? 'bg-amber-500' : 'bg-[#059669]'
-              }`}
-            />
-            {overBudgetFallback ? 'Terdekat' : `${totalMatched} cocok`}
-          </span>
-
-          {/* 3+1 Beginner-Friendly Map Mode Segmented Pill */}
-          <div
-            className={`order-3 w-full sm:order-1 sm:w-auto sm:min-w-0 sm:flex-1 ${
-              viewMode !== 'map' ? 'hidden sm:block' : 'block'
-            }`}
-          >
-            <div className="flex items-center">
-              <div
-                className="inline-flex w-full items-center justify-between gap-0.5 rounded-full bg-[#F5F5F7] p-0.5 sm:w-auto sm:justify-start"
-                role="tablist"
-                aria-label="Mode visualisasi peta"
-              >
-                {PRIMARY_MAP_MODES.map((m) => {
-                  const active = m.id === mapMode && viewMode === 'map';
-                  return (
-                    <button
-                      key={m.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => {
-                        setAdvancedModesOpen(false);
-                        onChangeMapMode(m.id);
-                        switchViewMode('map');
-                      }}
-                      title={m.description}
-                      className={`flex-1 whitespace-nowrap rounded-full px-2.5 py-1.5 text-center text-[11px] font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D1C] sm:flex-none sm:px-3 sm:py-1 sm:text-[11.5px] ${
-                        active
-                          ? 'bg-white text-[#1D1D1F] shadow-[0_1px_4px_rgba(0,0,0,0.08)]'
-                          : 'text-[#6E6E73] hover:text-[#1D1D1F]'
-                      }`}
-                    >
-                      <span className="hidden lg:inline">{m.label}</span>
-                      <span className="lg:hidden">{m.shortLabel}</span>
-                    </button>
-                  );
-                })}
-
-                {/* Advanced Technical Specs Popover */}
-                <div ref={advancedMenuRef} className="relative shrink-0">
-                  <button
-                    type="button"
-                    aria-haspopup="menu"
-                    aria-expanded={advancedModesOpen}
-                    aria-controls="advanced-map-modes-menu"
-                    onClick={() => setAdvancedModesOpen((prev) => !prev)}
-                    className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D1C] sm:px-3 sm:py-1 sm:text-[11.5px] ${
-                      activeAdvancedMode && viewMode === 'map'
-                        ? 'bg-white text-[#1D1D1F] shadow-[0_1px_4px_rgba(0,0,0,0.08)]'
-                        : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+          {/* Left side: single axis dropdown (Peta mode) + mobile count + subtle desktop hint */}
+          <div className="order-1 flex min-w-0 items-center gap-2 sm:flex-1">
+            {viewMode === 'map' && (
+              <div ref={axisMenuRef} className="relative shrink-0">
+                <button
+                  type="button"
+                  aria-haspopup="menu"
+                  aria-expanded={axisMenuOpen}
+                  aria-controls="map-axis-modes-menu"
+                  onClick={() => setAxisMenuOpen((prev) => !prev)}
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#F5F5F7] px-3 py-1.5 text-[11px] font-semibold text-[#1D1D1F] transition-all hover:bg-[#EAEAEF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D1C] sm:py-1 sm:text-[11.5px]"
+                >
+                  <span className="hidden sm:inline">{modeConfig.label}</span>
+                  <span className="sm:hidden">{modeConfig.shortLabel}</span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 shrink-0 text-[#6E6E73] transition-transform duration-200 ${
+                      axisMenuOpen ? 'rotate-180 text-[#1D1D1F]' : ''
                     }`}
-                  >
-                    <span>{activeAdvancedMode ? activeAdvancedMode.shortLabel : 'Spek'}</span>
-                    <ChevronDown
-                      className={`h-3 w-3 shrink-0 transition-transform duration-200 ${
-                        advancedModesOpen ? 'rotate-180 text-[#1D1D1F]' : ''
-                      }`}
-                      aria-hidden="true"
-                    />
-                  </button>
+                    aria-hidden="true"
+                  />
+                </button>
 
-                  {advancedModesOpen && (
-                    <div
-                      id="advanced-map-modes-menu"
-                      role="menu"
-                      aria-label="Mode lanjutan (spek teknis)"
-                      className="absolute right-0 top-[calc(100%+8px)] z-50 w-64 rounded-[20px] bg-white/95 p-1.5 shadow-[0_18px_44px_rgba(0,0,0,0.16)] ring-1 ring-black/[0.08] backdrop-blur-xl animate-modal-in sm:left-0 sm:right-auto"
-                    >
-                      <div className="px-2.5 pb-1.5 pt-1 text-[10px] font-semibold uppercase tracking-wider text-[#6E6E73]">
-                        Mode lanjutan (spek teknis)
-                      </div>
-                      <div className="space-y-0.5">
-                        {ADVANCED_MAP_MODES.map((m) => {
-                          const active = m.id === mapMode && viewMode === 'map';
-                          return (
-                            <button
-                              key={m.id}
-                              type="button"
-                              role="menuitemradio"
-                              aria-checked={active}
-                              onClick={() => {
-                                setAdvancedModesOpen(false);
-                                onChangeMapMode(m.id);
-                                switchViewMode('map');
-                              }}
-                              className={`flex w-full items-start gap-2.5 rounded-[14px] px-2.5 py-2 text-left transition-colors ${
-                                active
-                                  ? 'bg-[#FFF4F0] text-[#1D1D1F]'
-                                  : 'text-[#1D1D1F] hover:bg-[#F5F5F7]'
-                              }`}
-                            >
-                              <div className="min-w-0 flex-1">
-                                <div className="text-[12px] font-semibold leading-tight text-[#1D1D1F]">
-                                  {m.label}
-                                </div>
-                                <div className="mt-0.5 text-[10.5px] leading-snug text-[#6E6E73]">
-                                  {m.description}
-                                </div>
-                              </div>
-                              {active && (
-                                <Check
-                                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FF4D1C]"
-                                  aria-hidden="true"
-                                />
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
+                {axisMenuOpen && (
+                  <div
+                    id="map-axis-modes-menu"
+                    role="menu"
+                    aria-label="Pilih sumbu peta"
+                    className="absolute left-0 top-[calc(100%+8px)] z-50 w-68 rounded-[20px] bg-white/95 p-1.5 shadow-[0_18px_44px_rgba(0,0,0,0.16)] ring-1 ring-black/[0.08] backdrop-blur-xl animate-modal-in"
+                  >
+                    <div className="px-2.5 pb-1 pt-1 text-[10px] font-semibold uppercase tracking-wider text-[#6E6E73]">
+                      Tampilan Utama
                     </div>
-                  )}
-                </div>
+                    <div className="space-y-0.5">
+                      {PRIMARY_MAP_MODES.map((m) => {
+                        const active = m.id === mapMode;
+                        return (
+                          <button
+                            key={m.id}
+                            type="button"
+                            role="menuitemradio"
+                            aria-checked={active}
+                            onClick={() => {
+                              setAxisMenuOpen(false);
+                              onChangeMapMode(m.id);
+                              switchViewMode('map');
+                            }}
+                            className={`flex w-full items-start gap-2.5 rounded-[14px] px-2.5 py-2 text-left transition-colors ${
+                              active
+                                ? 'bg-[#FFF4F0] text-[#1D1D1F]'
+                                : 'text-[#1D1D1F] hover:bg-[#F5F5F7]'
+                            }`}
+                          >
+                            <div className="min-w-0 flex-1">
+                              <div className="text-[12px] font-semibold leading-tight text-[#1D1D1F]">
+                                {m.label}
+                              </div>
+                              <div className="mt-0.5 text-[10.5px] leading-snug text-[#6E6E73]">
+                                {m.description}
+                              </div>
+                            </div>
+                            {active && (
+                              <Check
+                                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FF4D1C]"
+                                aria-hidden="true"
+                              />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="my-1.5 border-t border-black/[0.06]" />
+
+                    <div className="px-2.5 pb-1 pt-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#6E6E73]">
+                      Spek Teknis
+                    </div>
+                    <div className="space-y-0.5">
+                      {ADVANCED_MAP_MODES.map((m) => {
+                        const active = m.id === mapMode;
+                        return (
+                          <button
+                            key={m.id}
+                            type="button"
+                            role="menuitemradio"
+                            aria-checked={active}
+                            onClick={() => {
+                              setAxisMenuOpen(false);
+                              onChangeMapMode(m.id);
+                              switchViewMode('map');
+                            }}
+                            className={`flex w-full items-start gap-2.5 rounded-[14px] px-2.5 py-2 text-left transition-colors ${
+                              active
+                                ? 'bg-[#FFF4F0] text-[#1D1D1F]'
+                                : 'text-[#1D1D1F] hover:bg-[#F5F5F7]'
+                            }`}
+                          >
+                            <div className="min-w-0 flex-1">
+                              <div className="text-[12px] font-semibold leading-tight text-[#1D1D1F]">
+                                {m.label}
+                              </div>
+                              <div className="mt-0.5 text-[10.5px] leading-snug text-[#6E6E73]">
+                                {m.description}
+                              </div>
+                            </div>
+                            {active && (
+                              <Check
+                                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FF4D1C]"
+                                aria-hidden="true"
+                              />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
-            </div>
+            )}
+
+            {/* Mobile live match count badge */}
+            <span
+              className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 font-mono-nums text-[10.5px] font-semibold sm:hidden ${
+                overBudgetFallback
+                  ? 'bg-amber-50 text-amber-800'
+                  : 'bg-[#F5F5F7] text-[#1D1D1F]'
+              }`}
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  overBudgetFallback ? 'bg-amber-500' : 'bg-[#059669]'
+                }`}
+              />
+              {overBudgetFallback ? 'Terdekat' : totalMatched}
+            </span>
+
+            {/* Whisper-quiet first-time desktop hint */}
+            {viewMode === 'map' && !hasAnyAnswer && !isZoomed && (
+              <span className="hidden truncate text-[11px] font-medium text-[#86868B] lg:inline">
+                Pilih budget di bawah · klik sepatu untuk detail &amp; bandingkan
+              </span>
+            )}
           </div>
 
           <div className="order-2 flex shrink-0 items-center gap-2 sm:order-2">
@@ -1077,7 +1182,8 @@ export function SpatialValueMap({
             }
             lastScrollTopRef.current = top;
           }}
-          className="flex-1 overflow-y-auto bg-white px-3 pb-6 pt-4 sm:px-6 sm:py-5 subtle-scroll animate-step-in"
+          className="flex-1 overflow-y-auto bg-white px-3 pt-4 sm:px-6 sm:pt-5 subtle-scroll animate-step-in"
+          style={{ paddingBottom: `${bottomSafeInsetPx + 24}px` }}
         >
           <div className="mx-auto max-w-6xl">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 sm:mb-4">
@@ -1367,6 +1473,7 @@ export function SpatialValueMap({
         <ShoeDuelView
           results={results}
           hasAnyAnswer={hasAnyAnswer}
+          bottomSafeInsetPx={bottomSafeInsetPx}
           onSelectShoe={onSelectShoe}
           onCompareSlugs={handleCompareSlugs}
         />
@@ -1388,7 +1495,10 @@ export function SpatialValueMap({
           <div className="pointer-events-none absolute left-2 top-3 z-20 hidden -rotate-180 items-center font-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-[#86868B] [writing-mode:vertical-rl] sm:flex">
             {modeConfig.yTopLabel}
           </div>
-          <div className="pointer-events-none absolute bottom-9 left-2 z-20 hidden -rotate-180 items-center font-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-[#86868B] [writing-mode:vertical-rl] sm:flex">
+          <div
+            className="pointer-events-none absolute left-2 z-20 hidden -rotate-180 items-center font-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-[#86868B] [writing-mode:vertical-rl] sm:flex"
+            style={{ bottom: `${bottomSafeInsetPx + 32}px` }}
+          >
             {modeConfig.yBottomLabel}
           </div>
 
@@ -1403,51 +1513,33 @@ export function SpatialValueMap({
             {modeConfig.axisHint}
           </div>
 
-          {/* Projected Horizontal Hairline Grid & Y Ticks */}
-          {modeConfig.yTicks.map((tick) => {
-            const py = stageSize
-              ? projectPercentToPx(0, tick.pct, stageSize.width, stageSize.height, camera).y
-              : null;
-            if (stageSize !== null && py !== null && (py < -8 || py > stageSize.height + 8)) {
-              return null;
-            }
-            return (
-              <div
-                key={`${mapMode}-y-${tick.value}`}
-                className="pointer-events-none absolute inset-x-0 border-t border-black/[0.055]"
-                style={{ top: py !== null ? `${py.toFixed(1)}px` : `${tick.pct}%` }}
-              >
-                <span className="absolute left-2 top-0 -translate-y-1/2 rounded bg-white/85 px-1 font-mono-nums text-[9px] font-medium text-[#86868B] sm:left-5 sm:text-[10px]">
-                  {tick.label}
-                </span>
-              </div>
-            );
-          })}
-
-          {/* Projected Vertical Hairline Grid & X Ticks */}
-          {modeConfig.xTicks.map((tick) => {
+          {/* Projected Vertical Hairline Grid & X Ticks (full-bleed) */}
+          {activeXTicks.map((tick) => {
+            const effH = effectiveHeight ?? stageSize?.height ?? 0;
             const px = stageSize
-              ? projectPercentToPx(tick.pct, 0, stageSize.width, stageSize.height, camera).x
+              ? projectPercentToPx(tick.pct, 0, stageSize.width, effH, camera).x
               : null;
             if (stageSize !== null && px !== null && (px < -8 || px > stageSize.width + 8)) {
               return null;
             }
-            const rightGuardPx = isZoomed ? 168 : 124;
+            const rightGuardPx =
+              stageSize && stageSize.width >= 1200 ? 44 : isZoomed ? 168 : 124;
             const leftGuardPx = stageSize && stageSize.width >= 640 ? 64 : 48;
             const nearRightControls =
               stageSize !== null && px !== null && px > stageSize.width - rightGuardPx;
             const nearLeftEdge = px !== null && px < leftGuardPx;
             return (
               <div
-                key={`${mapMode}-x-${tick.value}`}
+                key={`${mapMode}-${priceDomain.isFocused ? 'f' : 'd'}-x-${tick.value}`}
                 className="pointer-events-none absolute inset-y-0 border-l border-black/[0.05]"
                 style={{ left: px !== null ? `${px.toFixed(1)}px` : `${tick.pct}%` }}
               >
                 {!nearRightControls && !nearLeftEdge && (
                   <span
-                    className={`absolute bottom-2 -translate-x-1/2 whitespace-nowrap rounded bg-white/85 px-1 font-mono-nums text-[9px] font-medium text-[#86868B] sm:text-[10px] ${
+                    className={`absolute z-[21] -translate-x-1/2 whitespace-nowrap rounded bg-white/85 px-1 font-mono-nums text-[9px] font-medium text-[#86868B] sm:text-[10px] ${
                       tick.hideOnMobile && !isZoomed ? 'hidden sm:inline' : ''
                     }`}
+                    style={{ bottom: `${bottomSafeInsetPx + 8}px` }}
                   >
                     {tick.label}
                   </span>
@@ -1456,45 +1548,7 @@ export function SpatialValueMap({
             );
           })}
 
-          {/* Projected Mode Highlight Zone */}
-          {(() => {
-            const avoidBudgetPill =
-              budgetLinePct !== null && budgetLinePct < zone.leftPct + zone.widthPct + 14;
-            return (
-              <div
-                className={`pointer-events-none absolute rounded-[24px] ${zoneStyles.box}`}
-                style={
-                  projectedZone
-                    ? {
-                        left: `${projectedZone.left.toFixed(1)}px`,
-                        top: `${projectedZone.top.toFixed(1)}px`,
-                        width: `${projectedZone.width.toFixed(1)}px`,
-                        height: `${projectedZone.height.toFixed(1)}px`,
-                      }
-                    : {
-                        left: `${zone.leftPct}%`,
-                        top: `${zone.topPct}%`,
-                        width: `${zone.widthPct}%`,
-                        height: `${zone.heightPct}%`,
-                      }
-                }
-              >
-                <div
-                  className={`pl-10 pr-2 sm:pl-3 ${
-                    avoidBudgetPill ? 'pt-8 sm:pt-9' : 'py-2 sm:pt-3'
-                  }`}
-                >
-                  <span
-                    className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 font-mono text-[8.5px] font-semibold uppercase tracking-[0.08em] shadow-xs backdrop-blur-xs sm:text-[9px] ${zoneStyles.badge}`}
-                  >
-                    {zone.label}
-                  </span>
-                </div>
-              </div>
-            );
-          })()}
-
-          {/* Projected Dynamic Budget Cutoff Overlay */}
+          {/* Projected Dynamic Budget Cutoff Overlay (full-bleed) */}
           {budgetLinePct !== null && (
             <>
               <div
@@ -1531,26 +1585,22 @@ export function SpatialValueMap({
             </>
           )}
 
-          {/* Hover / Touch Selection Crosshair Guides */}
+          {/* Hover / Touch Selection Vertical Crosshair Guide (full-bleed) */}
           {activePreviewNode && activePreviewScreen && (
-            <>
-              <div
-                className="pointer-events-none absolute inset-x-0 z-[18] border-t border-dashed border-[#FF4D1C]/40"
-                style={{ top: `${activePreviewScreen.y.toFixed(1)}px` }}
-              />
-              <div
-                className="pointer-events-none absolute inset-y-0 z-[18] border-l border-dashed border-[#FF4D1C]/40"
-                style={{ left: `${activePreviewScreen.x.toFixed(1)}px` }}
-              />
-            </>
+            <div
+              className="pointer-events-none absolute inset-y-0 z-[18] border-l border-dashed border-[#FF4D1C]/40"
+              style={{ left: `${activePreviewScreen.x.toFixed(1)}px` }}
+            />
           )}
 
-          {/* Auto-flipping Apple Frosted Hover Preview Card (Desktop) */}
-          {hoveredNode && hoveredNode.displayMode !== 'hero' && hoveredScreen && (
+          {/* Anchored Apple Frosted Hover Preview Card (Desktop) */}
+          {hoveredNode && hoveredNode.displayMode !== 'hero' && hoverPopoverPos && (
             <div
-              className={`pointer-events-none absolute top-3 z-[42] hidden w-68 rounded-[22px] bg-white/94 p-3 shadow-[0_16px_44px_rgba(0,0,0,0.12)] ring-1 ring-black/[0.06] backdrop-blur-xl animate-modal-in sm:block ${
-                hoveredScreen.x > (stageSize?.width ?? 1000) * 0.55 ? 'left-3' : 'right-3'
-              }`}
+              className="pointer-events-none absolute z-[42] hidden w-[272px] rounded-[22px] bg-white/94 p-3 shadow-[0_16px_44px_rgba(0,0,0,0.12)] ring-1 ring-black/[0.06] backdrop-blur-xl animate-modal-in sm:block"
+              style={{
+                left: `${hoverPopoverPos.left.toFixed(1)}px`,
+                top: `${hoverPopoverPos.top.toFixed(1)}px`,
+              }}
             >
               <div className="flex items-center gap-2.5">
                 <div className="flex h-14 w-22 shrink-0 items-center justify-center rounded-2xl bg-[#F5F5F7] p-1.5">
@@ -1584,6 +1634,9 @@ export function SpatialValueMap({
                   {hoveredNode.reasons[0]}
                 </div>
               )}
+              <div className="mt-1.5 border-t border-black/[0.04] pt-1 text-[9.5px] font-medium text-[#86868B]">
+                Klik untuk detail &amp; bandingkan
+              </div>
             </div>
           )}
 
@@ -1592,10 +1645,13 @@ export function SpatialValueMap({
             <div
               data-map-control="true"
               className={`absolute inset-x-3 z-[42] rounded-[20px] bg-white/95 p-2.5 shadow-[0_14px_38px_rgba(0,0,0,0.16)] ring-1 ring-black/[0.08] backdrop-blur-xl animate-modal-in sm:hidden ${
-                selectedMobileScreen.y > (stageSize?.height ?? 440) * 0.52
-                  ? 'top-2.5'
-                  : 'bottom-[62px]'
+                selectedMobileScreen.y > (effectiveHeight ?? 440) * 0.52 ? 'top-2.5' : ''
               }`}
+              style={
+                selectedMobileScreen.y > (effectiveHeight ?? 440) * 0.52
+                  ? undefined
+                  : { bottom: `${bottomSafeInsetPx + 62}px` }
+              }
             >
               <div className="flex items-center gap-2.5">
                 <button
@@ -1666,13 +1722,100 @@ export function SpatialValueMap({
             </div>
           )}
 
-          {/* ALL SHOE NODES (Semantic GPU-composited translate3d) */}
+          {/* Safe-area clipped layer above floating dock for horizontal grid, highlight zone, horizontal crosshair & shoe nodes */}
+          <div
+            data-map-safe-area="true"
+            className="pointer-events-none absolute inset-x-0 top-0 z-[18] overflow-hidden"
+            style={
+              effectiveHeight !== null
+                ? { height: `${effectiveHeight}px` }
+                : { bottom: `${bottomSafeInsetPx}px` }
+            }
+          >
+            {/* Projected Horizontal Hairline Grid & Y Ticks */}
+            {modeConfig.yTicks.map((tick) => {
+              const effH = effectiveHeight ?? stageSize?.height ?? 0;
+              const py = stageSize
+                ? projectPercentToPx(0, tick.pct, stageSize.width, effH, camera).y
+                : null;
+              if (stageSize !== null && py !== null && (py < -8 || py > effH - 2)) {
+                return null;
+              }
+              return (
+                <div
+                  key={`${mapMode}-y-${tick.value}`}
+                  className="pointer-events-none absolute inset-x-0 border-t border-black/[0.055]"
+                  style={{ top: py !== null ? `${py.toFixed(1)}px` : `${tick.pct}%` }}
+                >
+                  <span className="absolute left-2 top-0 -translate-y-1/2 rounded bg-white/85 px-1 font-mono-nums text-[9px] font-medium text-[#86868B] sm:left-5 sm:text-[10px]">
+                    {tick.label}
+                  </span>
+                </div>
+              );
+            })}
+
+            {/* Projected Mode Highlight Zone */}
+            {(() => {
+              const avoidBudgetPill =
+                budgetLinePct !== null &&
+                budgetLinePct < effectiveZone.leftPct + effectiveZone.widthPct + 14;
+              return (
+                <div
+                  className={`pointer-events-none absolute rounded-[24px] ${zoneStyles.box}`}
+                  style={
+                    projectedZone
+                      ? {
+                          left: `${projectedZone.left.toFixed(1)}px`,
+                          top: `${projectedZone.top.toFixed(1)}px`,
+                          width: `${projectedZone.width.toFixed(1)}px`,
+                          height: `${projectedZone.height.toFixed(1)}px`,
+                        }
+                      : {
+                          left: `${effectiveZone.leftPct}%`,
+                          top: `${effectiveZone.topPct}%`,
+                          width: `${effectiveZone.widthPct}%`,
+                          height: `${effectiveZone.heightPct}%`,
+                        }
+                  }
+                >
+                  <div
+                    className={`pl-10 pr-2 sm:pl-3 ${
+                      avoidBudgetPill ? 'pt-8 sm:pt-9' : 'py-2 sm:pt-3'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 font-mono text-[8.5px] font-semibold uppercase tracking-[0.08em] shadow-xs backdrop-blur-xs sm:text-[9px] ${zoneStyles.badge}`}
+                    >
+                      {effectiveZone.label}
+                    </span>
+                  </div>
+                </div>
+              );
+            })()}
+
+            {/* Hover / Touch Selection Horizontal Crosshair Guide */}
+            {activePreviewNode && activePreviewScreen && (
+              <div
+                className="pointer-events-none absolute inset-x-0 z-[18] border-t border-dashed border-[#FF4D1C]/40"
+                style={{ top: `${activePreviewScreen.y.toFixed(1)}px` }}
+              />
+            )}
+
+            {/* ALL SHOE NODES (Semantic GPU-composited translate3d) */}
           {nodes.map((node) => {
             const { shoe, isMatched, rank, score, displayMode, xPct, yPct } = node;
             const isHovered = hoveredId === shoe.id;
             const isSelectedMobile = selectedMobileId === shoe.id;
             const isActive = isHovered || isSelectedMobile;
             const isDimmed = activePreviewNode !== null && !isActive;
+            if (
+              displayMode === 'filtered-out' &&
+              modeConfig.usesPriceX &&
+              priceDomain.isFocused &&
+              (xPct > 103 || xPct < -3)
+            ) {
+              return null;
+            }
             const nodeScreen = getScreenPoint(xPct, yPct);
             const isInViewport =
               !stageSize ||
@@ -1681,7 +1824,7 @@ export function SpatialValueMap({
               (nodeScreen.x >= -120 &&
                 nodeScreen.x <= stageSize.width + 120 &&
                 nodeScreen.y >= -120 &&
-                nodeScreen.y <= stageSize.height + 120);
+                nodeScreen.y <= (effectiveHeight ?? stageSize.height) + 48);
             if (!isInViewport) return null;
 
             const flipLeft =
@@ -1696,7 +1839,7 @@ export function SpatialValueMap({
                   onPointerEnter={(e) => handlePinPointerEnter(shoe.id, e)}
                   onPointerLeave={(e) => handlePinPointerLeave(shoe.id, e)}
                   style={getNodeStyle(xPct, yPct, isActive ? 1.85 : 1)}
-                  className={`${nodeMotionClass} absolute h-2 w-2 rounded-full after:absolute after:-inset-1.5 after:content-[''] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D1C] sm:after:hidden ${
+                  className={`${nodeMotionClass} pointer-events-auto absolute h-2 w-2 rounded-full after:absolute after:-inset-1.5 after:content-[''] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D1C] sm:after:hidden ${
                     hasAnyAnswer && !isZoomed && !isSelectedMobile ? 'hidden sm:block' : ''
                   } ${
                     isActive
@@ -1727,7 +1870,7 @@ export function SpatialValueMap({
                     onPointerEnter={(e) => handlePinPointerEnter(shoe.id, e)}
                     onPointerLeave={(e) => handlePinPointerLeave(shoe.id, e)}
                     style={getNodeStyle(xPct, yPct, isActive ? zoomBoost * 1.12 : zoomBoost)}
-                    className={`${nodeMotionClass} group absolute flex flex-col items-center focus:outline-none focus-visible:rounded-xl focus-visible:ring-2 focus-visible:ring-[#FF4D1C] ${
+                    className={`${nodeMotionClass} pointer-events-auto group absolute flex flex-col items-center focus:outline-none focus-visible:rounded-xl focus-visible:ring-2 focus-visible:ring-[#FF4D1C] ${
                       isActive ? 'z-40 opacity-100' : isDimmed ? 'z-10 opacity-25' : 'z-12 opacity-95'
                     }`}
                     aria-label={`${shoe.brand} ${shoe.name} (${score}%)`}
@@ -1762,7 +1905,7 @@ export function SpatialValueMap({
                   onPointerEnter={(e) => handlePinPointerEnter(shoe.id, e)}
                   onPointerLeave={(e) => handlePinPointerLeave(shoe.id, e)}
                   style={getNodeStyle(xPct, yPct, isActive ? 1.65 : zoomBoost)}
-                  className={`${nodeMotionClass} absolute h-2.5 w-2.5 rounded-full border-[1.5px] border-white shadow-xs after:absolute after:-inset-2.5 after:content-[''] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D1C] sm:h-3 sm:w-3 sm:border-2 sm:after:hidden ${
+                  className={`${nodeMotionClass} pointer-events-auto absolute h-2.5 w-2.5 rounded-full border-[1.5px] border-white shadow-xs after:absolute after:-inset-2.5 after:content-[''] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D1C] sm:h-3 sm:w-3 sm:border-2 sm:after:hidden ${
                     isActive
                       ? 'z-40 bg-[#FF4D1C] opacity-100 ring-2 ring-[#FF4D1C]/30'
                       : shoe.brandOrigin === 'local'
@@ -1787,7 +1930,7 @@ export function SpatialValueMap({
                   onPointerEnter={(e) => handlePinPointerEnter(shoe.id, e)}
                   onPointerLeave={(e) => handlePinPointerLeave(shoe.id, e)}
                   style={getNodeStyle(xPct, yPct, isActive ? zoomBoost * 1.14 : zoomBoost)}
-                  className={`${nodeMotionClass} group absolute flex flex-col items-center focus:outline-none focus-visible:rounded-xl focus-visible:ring-2 focus-visible:ring-[#FF4D1C] ${
+                  className={`${nodeMotionClass} pointer-events-auto group absolute flex flex-col items-center focus:outline-none focus-visible:rounded-xl focus-visible:ring-2 focus-visible:ring-[#FF4D1C] ${
                     isActive
                       ? 'z-40 opacity-100'
                       : isDimmed
@@ -1874,7 +2017,7 @@ export function SpatialValueMap({
               <div
                 key={shoe.id}
                 style={getNodeStyle(xPct, yPct, isActive ? zoomBoost * 1.04 : zoomBoost)}
-                className={`${nodeMotionClass} absolute ${
+                className={`${nodeMotionClass} pointer-events-auto absolute ${
                   isActive
                     ? 'z-40 opacity-100'
                     : isDimmed
@@ -1943,12 +2086,18 @@ export function SpatialValueMap({
                 </div>
               </div>
             );
-          })}
+            })}
+          </div>
 
           {/* Floating Apple Glass Zoom Pill */}
           <div
             data-map-control="true"
-            className="apple-glass absolute bottom-3 right-3 z-30 inline-flex items-center gap-0.5 rounded-full p-1 shadow-[0_6px_24px_rgba(0,0,0,0.09)] ring-1 ring-black/[0.08]"
+            className="apple-glass absolute z-30 inline-flex items-center gap-0.5 rounded-full p-1 shadow-[0_6px_24px_rgba(0,0,0,0.09)] ring-1 ring-black/[0.08]"
+            style={
+              stageSize && stageSize.width >= 1200
+                ? { bottom: '16px', right: '16px' }
+                : { bottom: `${bottomSafeInsetPx + 10}px`, right: '12px' }
+            }
             aria-label="Kontrol zoom peta"
           >
             <button

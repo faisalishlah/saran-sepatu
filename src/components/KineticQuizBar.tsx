@@ -415,11 +415,11 @@ export function KineticQuizBar({
   return (
     <section
       aria-label="Kontrol pencari sepatu lari"
-      className="mx-auto w-full max-w-5xl px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-4"
+      className="pointer-events-none mx-auto w-full max-w-4xl px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-4"
     >
-      {/* Mobile Collapsed Compact Pill Dock */}
+      {/* Collapsed Compact Floating Pill Dock (Mobile & Desktop) */}
       {mobileCollapsed && (
-        <div className="apple-dark-glass flex items-center justify-between gap-2 rounded-full p-1.5 shadow-[0_14px_40px_rgba(0,0,0,0.22)] ring-1 ring-white/[0.1] sm:hidden">
+        <div className="apple-dark-glass pointer-events-auto mx-auto flex items-center justify-between gap-2 rounded-full p-1.5 shadow-[0_14px_40px_rgba(0,0,0,0.22)] ring-1 ring-white/[0.1] sm:max-w-md">
           <button
             type="button"
             onClick={onToggleMobileCollapse}
@@ -464,8 +464,8 @@ export function KineticQuizBar({
       )}
 
       <div
-        className={`apple-dark-glass relative overflow-hidden rounded-[24px] p-3.5 shadow-[0_20px_50px_rgba(0,0,0,0.22)] ring-1 ring-white/[0.1] sm:rounded-[28px] sm:p-4 ${
-          mobileCollapsed ? 'hidden sm:block' : 'block'
+        className={`apple-dark-glass pointer-events-auto relative overflow-hidden rounded-[24px] p-3.5 shadow-[0_20px_50px_rgba(0,0,0,0.22)] ring-1 ring-white/[0.1] sm:rounded-[28px] sm:p-4 ${
+          mobileCollapsed ? 'hidden' : 'block'
         }`}
       >
         {/* Whisper-thin desktop top progress hairline */}
@@ -614,6 +614,16 @@ export function KineticQuizBar({
             >
               <RotateCcw className="h-3 w-3" />
               <span>Reset</span>
+            </button>
+            <button
+              type="button"
+              onClick={onToggleMobileCollapse}
+              className="inline-flex h-7 items-center gap-1 rounded-full bg-white/[0.12] px-2.5 text-[11px] font-medium text-white/90 transition-colors hover:bg-white/[0.2] hover:text-white"
+              aria-label="Sembunyikan filter"
+              title="Sembunyikan filter"
+            >
+              <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden md:inline">Sembunyikan</span>
             </button>
           </div>
         </div>

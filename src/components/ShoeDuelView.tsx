@@ -72,6 +72,7 @@ export function computeDuelAdvantages(shoe: RunningShoe, opponent: RunningShoe):
 interface ShoeDuelViewProps {
   results: MatchResult[];
   hasAnyAnswer: boolean;
+  bottomSafeInsetPx?: number;
   onSelectShoe: (shoe: RunningShoe, match?: MatchResult) => void;
   onCompareSlugs: (slugs: string[]) => void;
 }
@@ -79,6 +80,7 @@ interface ShoeDuelViewProps {
 export function ShoeDuelView({
   results,
   hasAnyAnswer,
+  bottomSafeInsetPx = 0,
   onSelectShoe,
   onCompareSlugs,
 }: ShoeDuelViewProps) {
@@ -106,7 +108,10 @@ export function ShoeDuelView({
 
   if (pool.length === 0) {
     return (
-      <div className="flex flex-1 items-center justify-center bg-white px-6 py-12 text-center">
+      <div
+        className="flex flex-1 items-center justify-center bg-white px-6 pt-12 text-center"
+        style={{ paddingBottom: `${bottomSafeInsetPx + 24}px` }}
+      >
         <div className="max-w-sm rounded-[24px] bg-[#F5F5F7] px-6 py-10">
           <p className="font-display text-base font-bold text-[#1D1D1F]">
             Belum ada sepatu untuk diadu
@@ -133,7 +138,10 @@ export function ShoeDuelView({
       .filter((item): item is MatchResult => Boolean(item));
 
     return (
-      <div className="flex-1 overflow-y-auto bg-white px-3 pb-6 pt-4 sm:px-6 sm:py-6 subtle-scroll animate-step-in">
+      <div
+        className="flex-1 overflow-y-auto bg-white px-3 pt-4 sm:px-6 sm:pt-6 subtle-scroll animate-step-in"
+        style={{ paddingBottom: `${bottomSafeInsetPx + 24}px` }}
+      >
         <div className="mx-auto max-w-2xl">
           <div className="overflow-hidden rounded-[28px] bg-white shadow-[0_14px_44px_rgba(0,0,0,0.08)] ring-[1.5px] ring-[#FF4D1C]/40">
             <div className="flex flex-col items-center bg-[#F5F5F7] px-5 pb-5 pt-5 text-center sm:px-8 sm:pt-6">
@@ -358,7 +366,10 @@ export function ShoeDuelView({
   );
 
   return (
-    <div className="flex-1 overflow-y-auto bg-white px-3 pb-5 pt-3 sm:px-6 sm:py-5 subtle-scroll animate-step-in">
+    <div
+      className="flex-1 overflow-y-auto bg-white px-3 pt-3 sm:px-6 sm:pt-5 subtle-scroll animate-step-in"
+      style={{ paddingBottom: `${bottomSafeInsetPx + 24}px` }}
+    >
       <div className="mx-auto max-w-4xl">
         <div className="mb-3 flex items-center justify-center gap-2 sm:mb-4">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F5F7] px-3 py-1 text-[11px] font-semibold text-[#424245]">

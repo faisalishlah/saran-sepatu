@@ -149,3 +149,49 @@ export function projectPercentToPx(
     y: (yPct / 100) * height * camera.scale + camera.ty,
   };
 }
+
+export function computeHoverPopoverPosition(params: {
+  anchorX: number;
+  anchorY: number;
+  stageWidth: number;
+  effectiveHeight: number;
+  cardWidth?: number;
+  cardHeight?: number;
+  gap?: number;
+  margin?: number;
+}): { left: number; top: number; side: 'right' | 'left' } {
+  const {
+    anchorX,
+    anchorY,
+    stageWidth,
+    effectiveHeight,
+    cardWidth = 272,
+    cardHeight = 148,
+    gap = 22,
+    margin = 12,
+  } = params;
+
+  const fitsRight = anchorX + gap + cardWidth + margin <= stageWidth;
+  const fitsLeft = anchorX - gap - cardWidth >= margin;
+  const spaceRight = stageWidth - anchorX;
+  const spaceLeft = anchorX;
+
+  let side: 'right' | 'left';
+  if (fitsRight) {
+    side = 'right';
+  } else if (fitsLeft) {
+    side = 'left';
+  } else {
+    side = spaceRight >= spaceLeft ? 'right' : 'left';
+  }
+
+  const rawLeft = side === 'right' ? anchorX + gap : anchorX - gap - cardWidth;
+  const maxLeft = Math.max(margin, stageWidth - cardWidth - margin);
+  const left = Math.max(margin, Math.min(maxLeft, rawLeft));
+
+  const rawTop = anchorY - cardHeight / 2;
+  const maxTop = Math.max(margin, effectiveHeight - cardHeight - margin);
+  const top = Math.max(margin, Math.min(maxTop, rawTop));
+
+  return { left, top, side };
+}

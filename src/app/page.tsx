@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ACTIVE_RUNNING_SHOES, getAllBrands } from '@/data/categories/running';
 import { RUNNING_FINDER_STEPS, applyActivityChoice } from '@/data/categories/running/config';
 import { getActivityAvailability, matchRunningShoes } from '@/lib/matching/running-matcher';
@@ -19,7 +19,9 @@ export default function FinderPage() {
   const [stepIndex, setStepIndex] = useState(0);
   const [mapMode, setMapMode] = useState<MapMode>('price-weight');
   const [hydrated, setHydrated] = useState(false);
-  const [mobileBarCollapsed, setMobileBarCollapsed] = useState(false);
+  const [dockCollapsed, setDockCollapsed] = useState(false);
+  const [dockInsetPx, setDockInsetPx] = useState(184);
+  const dockWrapRef = useRef<HTMLDivElement>(null);
   const [activeDetail, setActiveDetail] = useState<{
     shoe: RunningShoe;
     match?: MatchResult;
@@ -27,6 +29,24 @@ export default function FinderPage() {
 
   const isMobileViewport = () =>
     typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches;
+
+  // Measure floating dock height live so map, list, and duel views never hide behind it
+  useEffect(() => {
+    const el = dockWrapRef.current;
+    if (!el) return;
+
+    const measure = () => {
+      const nextHeight = Math.ceil(el.getBoundingClientRect().height);
+      if (nextHeight > 0) {
+        setDockInsetPx(nextHeight);
+      }
+    };
+
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [dockCollapsed, stepIndex, hydrated]);
 
   // Hydrate answers from URL hash (supports shared links and legacy guide hashes)
   useEffect(() => {
@@ -37,7 +57,7 @@ export default function FinderPage() {
         if (resetIfEmpty) {
           setAnswers({});
           setStepIndex(0);
-          setMobileBarCollapsed(false);
+          setDockCollapsed(false);
         }
         return;
       }
@@ -52,7 +72,7 @@ export default function FinderPage() {
       const shouldOpenResults = hasExtraFilter || keys.length >= 2;
       if (shouldOpenResults) {
         setStepIndex(RUNNING_FINDER_STEPS.length);
-        if (isMobileViewport()) setMobileBarCollapsed(true);
+        if (isMobileViewport()) setDockCollapsed(true);
       } else if (parsed.budgetMax !== undefined) {
         setStepIndex(1);
       } else {
@@ -119,7 +139,7 @@ export default function FinderPage() {
   const handleFinishEarly = () => {
     setStepIndex(RUNNING_FINDER_STEPS.length);
     if (isMobileViewport()) {
-      setMobileBarCollapsed(true);
+      setDockCollapsed(true);
     }
     trackEvent('quiz_complete', {
       matched: matchOutput.totalMatched,
@@ -138,7 +158,7 @@ export default function FinderPage() {
     setStepIndex(nextIdx);
     if (nextIdx === RUNNING_FINDER_STEPS.length) {
       if (isMobileViewport()) {
-        setMobileBarCollapsed(true);
+        setDockCollapsed(true);
       }
       trackEvent('quiz_complete', {
         matched: matchOutput.totalMatched,
@@ -154,7 +174,7 @@ export default function FinderPage() {
   const handleReset = () => {
     setAnswers({});
     setStepIndex(0);
-    setMobileBarCollapsed(false);
+    setDockCollapsed(false);
     window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
   };
 
@@ -184,7 +204,7 @@ export default function FinderPage() {
 
   return (
     <main className="relative flex h-[calc(100dvh-3.5rem)] flex-col overflow-hidden bg-white md:min-h-[620px]">
-      {/* Interactive 2D Spatial Value Map + Peringkat + Mode Adu */}
+      {/* Full-bleed Interactive 2D Spatial Value Map + Peringkat + Mode Adu */}
       <div className="relative min-h-0 flex-1">
         <SpatialValueMap
           allShoes={ACTIVE_RUNNING_SHOES}
@@ -194,17 +214,18 @@ export default function FinderPage() {
           answers={answers}
           hasAnyAnswer={hasAnyAnswer}
           mapMode={mapMode}
+          bottomSafeInsetPx={dockInsetPx}
           onChangeMapMode={setMapMode}
           onSelectShoe={(shoe, match) => setActiveDetail({ shoe, match })}
           onRemoveExtraFilter={handleRemoveExtraFilter}
           onListScrollCollapse={() => {
-            if (isMobileViewport()) setMobileBarCollapsed(true);
+            if (isMobileViewport()) setDockCollapsed(true);
           }}
         />
       </div>
 
-      {/* Sleek Dark Floating Command Console */}
-      <div className="relative z-20 shrink-0">
+      {/* Sleek Dark Floating Command Console (overlays full-bleed map canvas) */}
+      <div ref={dockWrapRef} className="pointer-events-none absolute inset-x-0 bottom-0 z-20">
         <KineticQuizBar
           stepIndex={stepIndex}
           answers={answers}
@@ -215,8 +236,8 @@ export default function FinderPage() {
           totalMatched={matchOutput.totalMatched}
           overBudgetFallback={matchOutput.overBudgetFallback}
           activityAvailability={activityAvailability}
-          mobileCollapsed={mobileBarCollapsed}
-          onToggleMobileCollapse={() => setMobileBarCollapsed((prev) => !prev)}
+          mobileCollapsed={dockCollapsed}
+          onToggleMobileCollapse={() => setDockCollapsed((prev) => !prev)}
           onJumpToStep={setStepIndex}
           onSelectActivity={handleSelectActivity}
           onUpdateAnswers={handleUpdateAnswers}

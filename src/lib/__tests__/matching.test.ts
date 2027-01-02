@@ -32,6 +32,7 @@ import {
 import {
   MAP_MODES,
   computeMapLayout,
+  getPriceAxisDomain,
   getXCoordinate,
   getYCoordinate,
   priceToXPct,
@@ -41,6 +42,7 @@ import {
   MAP_MAX_ZOOM,
   MAP_MIN_ZOOM,
   clampCamera,
+  computeHoverPopoverPosition,
   panCamera,
   pinchCamera,
   projectPercentToPx,
@@ -1115,6 +1117,86 @@ describe('Admin price logger pure helpers', () => {
     expect(code.includes('[|-–—]')).toBe(false);
     expect(Buffer.byteLength(code, 'utf8')).toBeLessThan(2048);
     expect(() => new Function(code.slice('javascript:'.length))).not.toThrow();
+  });
+});
+
+describe('Floating dock hover anchoring & dynamic budget price domain', () => {
+  it('anchors hover popover near left/right edges and strictly clamps vertically inside effectiveHeight', () => {
+    const leftShoe = computeHoverPopoverPosition({
+      anchorX: 180,
+      anchorY: 300,
+      stageWidth: 1440,
+      effectiveHeight: 620,
+      cardWidth: 272,
+      cardHeight: 168,
+      gap: 22,
+      margin: 12,
+    });
+    expect(leftShoe.side).toBe('right');
+    expect(leftShoe.left).toBe(202);
+    expect(leftShoe.top).toBeGreaterThanOrEqual(12);
+    expect(leftShoe.top + 168).toBeLessThanOrEqual(620 - 12);
+
+    const rightShoe = computeHoverPopoverPosition({
+      anchorX: 1320,
+      anchorY: 590,
+      stageWidth: 1440,
+      effectiveHeight: 620,
+      cardWidth: 272,
+      cardHeight: 168,
+      gap: 22,
+      margin: 12,
+    });
+    expect(rightShoe.side).toBe('left');
+    expect(rightShoe.left + 272).toBeLessThan(1320);
+    expect(rightShoe.top).toBe(620 - 168 - 12);
+
+    const topShoe = computeHoverPopoverPosition({
+      anchorX: 400,
+      anchorY: 20,
+      stageWidth: 1440,
+      effectiveHeight: 620,
+      cardWidth: 272,
+      cardHeight: 168,
+      gap: 54,
+      margin: 12,
+    });
+    expect(topShoe.side).toBe('right');
+    expect(topShoe.left).toBe(454);
+    expect(topShoe.top).toBe(12);
+  });
+
+  it('focuses price axis domain when budgetMax <= 300k and spreads matched shoes horizontally', () => {
+    const defaultDomain = getPriceAxisDomain(null);
+    expect(defaultDomain.isFocused).toBe(false);
+    expect(defaultDomain.ticks[0].label).toBe('~250rb');
+    expect(defaultDomain.ticks[defaultDomain.ticks.length - 1].label).toBe('~4,5 jt');
+
+    const focused300k = getPriceAxisDomain(300_000);
+    expect(focused300k.isFocused).toBe(true);
+    expect(focused300k.ticks.map((t) => t.label)).toEqual([
+      '~200rb',
+      '~300rb',
+      '~400rb',
+      '~500rb',
+    ]);
+
+    const output = matchRunningShoes(ACTIVE_RUNNING_SHOES, { budgetMax: 300_000 });
+    const nodes = computeMapLayout(ACTIVE_RUNNING_SHOES, output.results, 'price-weight', 300_000);
+    const matched = nodes.filter((n) => n.isMatched);
+    expect(matched.length).toBeGreaterThan(2);
+    const xs = matched.map((n) => n.xPct);
+    const minX = Math.min(...xs);
+    const maxX = Math.max(...xs);
+    expect(maxX - minX).toBeGreaterThan(25);
+    for (const n of matched) {
+      if (n.displayMode === 'compact-dot') {
+        expect(n.xPct).toBeGreaterThanOrEqual(8);
+        expect(n.xPct).toBeLessThanOrEqual(91);
+        expect(n.yPct).toBeGreaterThanOrEqual(13);
+        expect(n.yPct).toBeLessThanOrEqual(82);
+      }
+    }
   });
 });
 
